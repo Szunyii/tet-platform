@@ -12,6 +12,12 @@ import { signIn } from '../../../lib/auth-client';
 // betűnél az iOS fókuszkor ránagyít az oldalra.
 const MEZO = 'h-11 px-3.5 transition-[border-color,box-shadow] duration-150 focus-visible:ring-ring/20 md:text-[15px]';
 
+// A közös `Button` négy alapját írja felül, ezért egyik sem törölhető: a `bg-clip-border` nélkül a
+// `bg-clip-padding` két oldalt 1-1 px-szel keskenyebb gombot ad a mezőknél; a `hover:bg-[#234a86]` nélkül a
+// közös `hover:bg-primary/80` kifakítja a kéket; az `active:…translate-y-0` a közös 1 px-es lesüllyedést
+// törli (a nyomás visszajelzése a `scale`); a `disabled:opacity-100` miatt a gomb beküldés közben nem halványul.
+const GOMB = 'relative h-11 bg-clip-border text-[15px] transition-[scale,background-color] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#234a86] active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100 motion-safe:active:scale-[0.98]';
+
 function hibaSzoveg(error: { code?: string; status?: number }): string {
   if (error.code === 'BANNED_USER') return 'A fiók le van tiltva.';
   if (error.status === 429) return 'Túl sok próbálkozás. Várj néhány másodpercet, majd próbáld újra.';
@@ -99,12 +105,9 @@ export default function LoginForm({ next }: { next: string }) {
           </p>
         )}
       </div>
-      <Button
-        type="submit"
-        disabled={pending}
-        className="relative h-11 bg-clip-border text-[15px] transition-[scale,background-color] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#234a86] active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100 motion-safe:active:scale-[0.98]"
-      >
+      <Button type="submit" disabled={pending} className={GOMB}>
         {pending ? 'Bejelentkezés…' : 'Bejelentkezés'}
+        {/* Az ikon abszolút pozíciójú, hogy a felirat középen maradjon. */}
         {pending && (
           <Loader2Icon aria-hidden className="absolute right-4 animate-spin [animation-duration:600ms] motion-reduce:hidden" />
         )}
