@@ -1,7 +1,7 @@
 # Bejelentkező oldal: új megjelenés – tervezési spec
 
 Dátum: 2026-12-01
-Állapot: jóváhagyásra vár
+Állapot: jóváhagyva (2026-12-01), megvalósítás alatt; terv: `docs/superpowers/plans/2026-12-01-login-dizajn.md`
 Ág: `login-dizajn`
 Előzmény: `2026-09-07-login-felhasznalok-design.md` (a belépés működése; az itt nem változik).
 
@@ -38,7 +38,8 @@ telefonon, mozgással):
   közepe mögött van. Szélessége `max(1500px, 118vw)`, a kilógó része nem görgethető. A pontok színe
   `#aab6c8`, a szélek felé halványulnak.
 - **Kártya:** a meglévő shadcn `Card`, legfeljebb 396 px széles, 18 px-es lekerekítéssel, halvány
-  kerettel és lágy árnyékkal. A belső margó 36 px (felül 40 px), telefonon 24 px.
+  kerettel és lágy árnyékkal. A belső margó 36 px (felül 40 px), 640 px
+  alatt 24 px (felül 32 px).
 - **Szövegek, középre zárva:**
   - „Nemzeti Innovációs Ügynökség” – 13 px, halvány
   - **„TéT Platform”** – az oldal `h1`-e, 36 px, félkövér, −0,035 em betűköz
@@ -51,7 +52,8 @@ telefonon, mozgással):
   felülír öt meglévő tokent, így a shadcn komponensek maguktól követik: `--card-foreground`
   `#10151d`, `--muted-foreground` `#566171`, `--primary` az oldalsáv kékje
   (`var(--sidebar-primary)`), `--ring` `#1f4e9c` (az alkalmazás linkszíne), `--input` `#c5ccd6`
-  (a térkép palettájából). A gomb így kék, a fókuszgyűrű is.
+  (a térkép palettájából). A gomb így kék, a fókuszgyűrű is; egérmutató alatt a gomb `#234a86`,
+  mert a közös gomb áttetsző `hover` színe kifakítaná.
 - **Kis és alacsony képernyő:** 320 px szélességtől nincs vízszintes görgetés. Ha a kártya nem fér
   ki, az oldal függőlegesen görgethető. A magasság `100svh`-hoz igazodik, ezért a mobilböngésző
   címsora nem takar ki semmit.
