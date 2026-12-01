@@ -30,7 +30,7 @@ A spec által nem említett helyzetek, a legvalószínűbbel kezdve. Mindet a 3.
 
 1. **Beküldés a JavaScript betöltődése előtt** (lassú hálózat): az űrlap látszik, és a natív beküldés nem teszi az e-mailt vagy a jelszót az URL-be (f/1).
 2. **200%-os nagyítás vagy nagyon alacsony ablak** (640×320): a kártya teteje nem vágódik le, a gombig le lehet görgetni (f/2).
-3. **Ugyanaz a hiba kétszer egymás után:** a `role="alert"` elem új DOM-elem, ezért a képernyőolvasó újra felolvassa (f/3).
+3. **Ugyanaz a szerverhiba kétszer egymás után:** a `role="alert"` elem új DOM-elem, ezért a képernyőolvasó újra felolvassa (f/3).
 4. **A rajz nem töltődik be:** a kártya a helyén marad, nincs törött-kép ikon (f/4).
 5. **Kényszerített színek** (Windows nagy kontraszt): a mezőknek és a gombnak látható kerete van (f/5).
 
@@ -45,7 +45,7 @@ A spec által nem említett helyzetek, a legvalószínűbbel kezdve. Mindet a 3.
 
 **Interfaces:**
 - Consumes: `HAZAI_KOD`, `orszagByKod(kod)` (`lib/orszagok.ts`; az ország `lonlat`-ja `[hosszúság, szélesség]`).
-- Produces: `export function Vilagterkep()` a `app/login/components/Vilagterkep.tsx`-ben, propok nélkül, Server Component (nincs `'use client'`). A szülőtől `relative isolate overflow-hidden`-t vár, abszolút pozícióval annak közepére kerül.
+- Produces: `export function Vilagterkep()` a `app/login/components/Vilagterkep.tsx`-ben, propok nélkül, Server Component (nincs `'use client'`). A szülőtől `relative isolate overflow-clip`-et vár, abszolút pozícióval annak közepére kerül.
 
 - [ ] **Step 1: A generáló script**
 
@@ -64,7 +64,10 @@ const KIMENET = resolve(process.cwd(), 'app/login/components/vilagterkep.svg');
 
 /** A Budapesttel átellenes pont távolsága (20 015 km) az SVG egységeiben, vagyis a vetület sugara. */
 const SUGAR = 2000;
-/** A gyűrűk, és egy gyűrűn a szomszédos pontok távolsága (260 km). */
+/**
+ * A gyűrűk távolsága (260 km). A rajzon nagyjából ennyi egy gyűrűn a szomszédos pontok köze is; a
+ * valóságban ez kifelé csökken (a szélső gyűrűn kb. 30 km).
+ */
 const KOZ = 26;
 /** Az utolsó gyűrű a sugár ennyiszerese; e fölött a széli halványulás miatt már nem látszana pont. */
 const SZEL = 0.9;
@@ -143,14 +146,14 @@ A statikusan importált SVG típusa a Nextben `any`, ezért az `src`-t típusosa
 ```tsx
 <picture
   aria-hidden
-  className="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[max(1500px,118vw)] -translate-1/2 select-none"
+  className="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[max(1500px,118vw)] -translate-1/2 select-none forced-colors:hidden"
 >
   <source media="(prefers-reduced-motion: reduce)" srcSet={`${src}#allo`} />
   <img src={src} alt="" fetchPriority="low" decoding="async" className="size-full max-w-none" />
 </picture>
 ```
 
-A komponens doc-kommentje írja le: mit ábrázol, és melyik script írja; hogy tiszta dekoráció, és mit vár a szülőtől; miért alacsony prioritású (az űrlap legyen kész előbb); miért az SVG-ben van az animáció (mindig a betöltéskor indul); és miért az oldal választ álló változatot (a képként betöltött SVG-ben a `prefers-reduced-motion` szabályt a Chromium figyelmen kívül hagyja).
+A komponens doc-kommentje írja le: mit ábrázol, és melyik script írja; hogy tiszta dekoráció, és mit vár a szülőtől; miért alacsony prioritású (az űrlap legyen kész előbb); miért az SVG-ben van az animáció (mindig a betöltéskor indul); és miért az oldal választ álló változatot (a DevTools és a Playwright szimulált csökkentett-mozgás beállítása nem jut el a képként betöltött SVG-be, ezért az SVG-n belüli szabály szimulációval nem ellenőrizhető; a böngésző valódi beállítását a Chromium az SVG-ben is érvényesíti).
 
 - [ ] **Step 4: Típusellenőrzés**
 
@@ -181,11 +184,11 @@ A `<main>` gyerekei sorrendben: `Card`, utána `<Vilagterkep />` (a DOM-ban az �
 
 | Elem | Osztályok |
 | --- | --- |
-| `main` | `relative isolate grid min-h-svh place-items-center overflow-hidden px-6 py-8` + a helyi tokenek: `[--card-foreground:#10151d] [--input:#c5ccd6] [--muted-foreground:#566171] [--primary:var(--sidebar-primary)] [--ring:#1f4e9c]` |
+| `main` | `relative isolate grid min-h-svh place-items-center overflow-clip px-6 py-8` + a helyi tokenek: `[--card-foreground:#10151d] [--input:#c5ccd6] [--muted-foreground:#566171] [--primary:var(--sidebar-primary)] [--ring:#1f4e9c]` |
 | `Card` | `w-full max-w-[396px] gap-8 rounded-2xl pt-8 shadow-[0_1px_2px_rgb(16_21_29/0.04),0_18px_44px_-20px_rgb(16_21_29/0.16)] [--card-spacing:--spacing(6)] sm:pt-10 sm:[--card-spacing:--spacing(9)]` |
 | `CardHeader` | `justify-items-center gap-2 text-center` |
 | `p` (szervezet, a `CardHeader` első gyereke) | `text-[13px] text-muted-foreground` |
-| `h1` (a `CardTitle`-ben) | `text-4xl leading-[1.05] font-semibold tracking-[-0.035em]` |
+| `h1` (a `CardTitle`-ben) | `text-[min(2.25rem,12vw)] leading-[1.05] font-semibold tracking-[-0.035em]` |
 | `CardDescription` (alcím) | `mt-1 max-w-[280px] text-[15px] leading-normal text-balance` |
 
 A `<main>` fölötti komment indokolja a helyi felülírást: csak ezen az oldalon érvényes, a komponensek maguktól követik, és a `globals.css` nem változik.
@@ -195,7 +198,7 @@ A `<main>` fölötti komment indokolja a helyi felülírást: csak ezen az oldal
 - A két `Input` ugyanazt a konstanst kapja: `const MEZO = 'h-11 px-3.5 transition-[border-color,box-shadow] duration-150 focus-visible:ring-ring/20 md:text-[15px]';` A fölötte lévő komment mondja el, hogy 768 px alatt az `Input` 16 px-es betűje marad, mert kisebbnél az iOS fókuszkor ránagyít.
 - `form`: `flex flex-col`; a két mezőcsoport: `flex flex-col gap-2`, a másodiké elé `mt-4`.
 - A hibaüzenet a jelszómező és a gomb között, **mindig jelen lévő** `<div className="flex min-h-9 items-center py-2">`-ben áll (a komment írja le, hogy így egysoros hibánál a középre zárt kártya nem mozdul). Maga a `<p id="login-hiba" role="alert">` továbbra is csak hibánál kerül a DOM-ba, osztályai: `text-sm text-destructive transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] starting:opacity-0 motion-safe:starting:-translate-y-1`
-- A gomb osztályai: `relative h-11 bg-clip-border text-[15px] transition-[scale,background-color] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#234a86] active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100 motion-safe:active:scale-[0.98]`. A felirat után, csak `pending` alatt: `<Loader2Icon aria-hidden className="absolute right-4 animate-spin [animation-duration:600ms] motion-reduce:hidden" />` (`lucide-react`; az abszolút pozíció miatt a felirat középen marad).
+- A gomb osztályai: `relative h-11 bg-clip-border text-[15px] transition-[scale,background-color] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#234a86] active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100 motion-safe:active:scale-[0.98] motion-reduce:active:bg-[#16305a]`. A felirat után, csak `pending` alatt: `<Loader2Icon aria-hidden className="absolute right-4 animate-spin [animation-duration:600ms] motion-reduce:hidden" />` (`lucide-react`; az abszolút pozíció miatt a felirat középen marad).
 - Miért kell két nem magától értetődő osztály: a `bg-clip-border` nélkül a közös gomb `bg-clip-padding`-je két oldalt 1-1 px-szel keskenyebb gombot ad a mezőknél; a `hover:bg-[#234a86]` nélkül a közös `hover:bg-primary/80` kifakítja a kéket.
 
 - [ ] **Step 3: Ellenőrzés**
@@ -227,9 +230,9 @@ git commit -m "feat(login): új bejelentkező oldal címmel, kártyával és pon
 - [ ] **Step 4:** Böngészős ellenőrzés (Chromium, éles build). Mind teljesüljön:
   - **a) Alap:** a rajz egyszer, süti nélkül töltődik be; egyetlen `h1`; a lapcím „Bejelentkezés · NIÜ · TéT Platform”; az e-mail mezőn van a fókusz; a Tab-sorrend e-mail → jelszó → gomb; a rajz és a kártya közepe 1 px-en belül egyezik; nincs konzolhiba; minden szöveg kontrasztja ≥ 4,5:1.
   - **b) Méretek:** 320×568, 375×667, 390×844, 820×1180, 1280×640, 1440×900, 1920×1080 – nincs vízszintes görgetés, a kártya középen áll (ha nem fér ki, a tetejétől görgethető), 768 px alatt a mezők betűje 16 px.
-  - **c) Hibák:** üres beküldés és valódi hibás jelszó után a kártya helye és mérete nem változik; a kétsoros hibáknál (429, hálózati hiba) legfeljebb egy sorral nő; a mezőkön `aria-invalid="true"` és `aria-describedby="login-hiba"`.
+  - **c) Hibák:** üres beküldés és valódi hibás jelszó után a kártya helye és mérete nem változik; a kétsoros hibáknál (429, hálózati hiba) 360 px szélességtől legfeljebb egy sorral nő; a mezőkön `aria-invalid="true"` és `aria-describedby="login-hiba"`.
   - **d) Küldés közben** (visszatartott válasz): „Bejelentkezés…”, a gomb tiltott, de nem halvány, szélessége változatlan, a felirat középen van; a jel 0,6 s-os fordulattal pörög, csökkentett mozgásnál rejtett; válasz után újra küldhető.
-  - **e) Belépés és mozgás:** sikeres belépés `?next=%2Fjelentesek`-kel → `/jelentesek`; belépve a `/login` a `/terkep`-re visz; csökkentett mozgásnál a rajz a `#allo` változat, különben nem; a gomb lenyomva 0,98-ra zsugorodik és nem csúszik le, csökkentett mozgásnál nem zsugorodik.
-  - **f) Review Focus:** 1. JavaScript nélkül az űrlap látszik, és beküldés után az URL-ben nincs sem e-mail, sem jelszó; 2. 640×320-on a kártya teteje nem vágódik le, a gomb görgetéssel elérhető; 3. két azonos hiba után a `#login-hiba` új DOM-elem; 4. letiltott rajznál a kártya a helyén marad, a kép `alt`-ja üres; 5. `forced-colors: active` mellett a mezőknek és a gombnak látható kerete van.
+  - **e) Belépés és mozgás:** sikeres belépés `?next=%2Fjelentesek`-kel → `/jelentesek`; belépve a `/login` a `/terkep`-re visz; csökkentett mozgásnál a rajz a `#allo` változat, különben nem; a gomb lenyomva 0,98-ra zsugorodik és nem csúszik le, csökkentett mozgásnál nem zsugorodik, hanem sötétebb kékre (`#16305a`) vált.
+  - **f) Review Focus:** 1. JavaScript nélkül az űrlap látszik, és beküldés után az URL-ben nincs sem e-mail, sem jelszó; 2. 640×320-on a kártya teteje nem vágódik le, a gomb görgetéssel elérhető; 3. két azonos szerverhiba után a `#login-hiba` új DOM-elem; 4. letiltott rajznál a kártya a helyén marad, a kép `alt`-ja üres; 5. `forced-colors: active` mellett a mezőknek és a gombnak látható kerete van.
 - [ ] **Step 5:** A végleges SVG a Safari motorjában (a macOS WebKitjében): az animált változat a végére teljesen kirajzolódik, a `#allo` változat az első képtől teljes.
 - [ ] **Step 6:** A szerver leállítása, a másolat törlése (a `.env.local` miatt kötelező). A spec „Állapot” sorának frissítése, commit.

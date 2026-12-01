@@ -42,7 +42,8 @@ telefonon, mozgással):
   alatt 24 px (felül 32 px).
 - **Szövegek, középre zárva:**
   - „Nemzeti Innovációs Ügynökség” – 13 px, halvány
-  - **„TéT Platform”** – az oldal `h1`-e, 36 px, félkövér, −0,035 em betűköz
+  - **„TéT Platform”** – az oldal `h1`-e, 36 px (legfeljebb a képernyő szélességének 12%-a, hogy
+    200%-os betűméretnél telefonon is elférjen), félkövér, −0,035 em betűköz
   - „A tudományos és technológiai attasék belső munkakörnyezete” – 15 px, halvány, kiegyensúlyozott
     sortöréssel
 - **Űrlap:** a címkék, a gomb felirata, a hibaüzenetek és a böngésző lapcíme változatlanok. A mezők
@@ -82,17 +83,20 @@ telefonon, mozgással):
 | Cím, kártya, űrlap | nem mozog | az e-mail mező rögtön fókuszt kap, azonnal lehessen gépelni |
 | Gomb lenyomása | `scale(0.98)`, 160 ms, `cubic-bezier(0.23, 1, 0.32, 1)`; a mai 1 px-es lecsúszás helyett | azonnali visszajelzés |
 | Mező fókusza | keret és gyűrű átmenete, 150 ms | ne ugorjon |
-| Hibaüzenet | 200 ms alatt halványodik be és 4 px-t lejjebb csúszik, minden sikertelen próbálkozásnál újra | látszik, hogy az új próbálkozás is sikertelen volt |
+| Hibaüzenet | 200 ms alatt halványodik be és 4 px-t lejjebb csúszik, minden sikertelen belépési kérésnél újra (ismételt üres beküldésnél nem) | látszik, hogy az új próbálkozás is sikertelen volt |
 | Folyamatban | a gomb jobb szélén pörgő jel (600 ms/fordulat); a felirat középen marad, a gomb nem halványodik el | a gomb dolgozik, nem tiltottnak látszik |
 
 **„Kevesebb mozgás” (`prefers-reduced-motion`):** a rajz az első képkockától teljes, a gomb nem
-zsugorodik, a hibaüzenet csak halványodik, a pörgő jel helyett csak a „Bejelentkezés…” felirat
-látszik.
+zsugorodik, hanem sötétebb kékre (`#16305a`) vált, a hibaüzenet csak halványodik, a pörgő jel helyett
+csak a „Bejelentkezés…” felirat látszik.
 
-Kipróbált buktató: ha a `prefers-reduced-motion` szabály az SVG-n **belül** van, a Chromium képként
-betöltve figyelmen kívül hagyja (mérés: az animáció ugyanúgy lefutott). Ezért az oldal választ: a
-`<picture>` `(prefers-reduced-motion: reduce)` forrása a fájl `#allo` töredékére mutat, az SVG-ben
-pedig a `:target path { animation: none }` szabály kikapcsolja az animációt. Chromiumban mindkét ág
+Miért az oldal választja az álló változatot, és miért nem az SVG-n belüli szabály: ha a
+`prefers-reduced-motion` szabály az SVG-ben van, és azt egy `<img>` tölti be, a Chromium a böngésző valódi
+beállítását figyelembe veszi, a DevTools és a Playwright szimulált beállítása viszont nem jut el az SVG-be
+(mérés: a `--force-prefers-reduced-motion` kapcsolóval a rajz az első képen teljes volt, szimulált
+beállítással az animáció lefutott). Az oldal választásával a működés szimulált beállítással is
+ellenőrizhető: a `<picture>` `(prefers-reduced-motion: reduce)` forrása a fájl `#allo` töredékére mutat,
+az SVG-ben pedig a `:target path { animation: none }` szabály kikapcsolja az animációt. Chromiumban mindkét ág
 működik (csökkentett mozgásnál 150 ms-nál már a teljes rajz látszott). A Safari motorjában (a macOS
 WebKitjében) az animált változat lefutott, a `#allo` változat pedig rögtön teljes volt; magát a
 `<picture>`-választást ott nem lehetett csökkentett mozgással kipróbálni. Chromiumban az animáció
@@ -101,8 +105,10 @@ alatt a leghosszabb képkocka 16,8 ms volt. Firefoxban nem volt kipróbálva.
 ## Űrlap-állapotok
 
 - **Hiba:** az üzenet a jelszómező és a gomb közé kerül, egy mindig fenntartott, legalább 36 px
-  magas helyre. Így egysoros üzenetnél a középre zárt kártya nem ugrik meg. A két kétsoros üzenetnél
-  (túl sok próbálkozás, nem elérhető szerver) a kártya legfeljebb egy sornyit nő.
+  magas helyre. Így egysoros üzenetnél a középre zárt kártya nem ugrik meg. 360 px szélességtől csak a
+  két hosszú üzenet (túl sok próbálkozás, nem elérhető szerver) kétsoros, ilyenkor a kártya 20 px-t nő.
+  320 px-en az üres beküldésé, az általános hibáé és a túl sok próbálkozásé is kétsoros (+20 px), a nem
+  elérhető szerveré háromsoros (+40 px).
 - **Változatlan:** a `LoginForm` logikája (ellenőrzés, `signIn.email`, hibaszövegek,
   `router.replace(next)`; küldés közben ma is csak a gomb tiltott), az `id`-k, az
   `aria-invalid` / `aria-describedby` / `role="alert"` és az autofókusz, valamint a page
@@ -121,6 +127,28 @@ alatt a leghosszabb képkocka 16,8 ms volt. Firefoxban nem volt kipróbálva.
 Nem változik: `globals.css`, `components/ui/*`, a gyökér layout, `proxy.ts`, az auth és az
 adatbázis. A `CLAUDE.md` sem, mert csak a bejelentkező oldal módosulhat, és a fájlban a felhasználó
 nem commitolt szerkesztései vannak. A tudnivalók a fájlok kommentjeibe kerülnek.
+
+## Megvalósítási eltérések
+
+A megvalósítás a záró átnézés nyomán a következőkben tér el a fenti leírástól vagy egészíti ki azt;
+mindegyik a záró átnézésből származik (a (g) a 2. task átnézéséből), a normál megjelenés nem változott.
+
+- (a) A csökkentett mozgásnál az álló változat választásának indoka helyesbítve: a Chromium a böngésző
+  valódi beállítását az SVG-ben is érvényesíti, csak a DevTools és a Playwright szimulált beállítása nem
+  jut el a képként betöltött SVG-be (lásd a Mozgás szakasz bekezdését). A működés ugyanaz maradt.
+- (b) A `Vilagterkep.tsx` első sora `/// <reference types="next/image-types/global" />`: a `*.svg`
+  típusát különben csak a Next által generált, a repóban nem követett `next-env.d.ts` adná, ezért a
+  `npx tsc --noEmit` friss klónban elbukna.
+- (c) A `<main>` `overflow-hidden` helyett `overflow-clip`: az előbbi mellett kódból (`scrollIntoView`)
+  görgethető maradt a kilógó rajz felé, az utóbbi mellett nem.
+- (d) A rajz kényszerített színeknél (`forced-colors:hidden`) rejtett: a böngésző a kép pontjait nem színezi
+  át, így sötét kontrasztmódban a rajz túl erős lenne.
+- (e) Csökkentett mozgásnál a gomb lenyomáskor sötétebb kékre (`#16305a`) vált, mert `scale` nélkül a
+  lenyomás nem látszana.
+- (f) A cím mérete `text-4xl` helyett `min(2.25rem, 12vw)`: alap betűméretnél 300 px szélességtől
+  változatlanul 36 px, 200%-os betűméretnél viszont telefonon sem lóg ki a kártyából.
+- (g) A gomb osztályai a `LoginForm`-ban egy `GOMB` konstansban állnak, mert a közös `Button` négy alapját
+  írják felül, és a fölötte lévő komment indokolja őket.
 
 ## Ellenőrzés
 
