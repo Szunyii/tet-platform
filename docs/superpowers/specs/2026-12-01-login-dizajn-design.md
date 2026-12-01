@@ -1,7 +1,9 @@
 # Bejelentkező oldal: új megjelenés – tervezési spec
 
 Dátum: 2026-12-01
-Állapot: jóváhagyva (2026-12-01), megvalósítás alatt; terv: `docs/superpowers/plans/2026-12-01-login-dizajn.md`
+Állapot: megvalósítva és átnézve (2026-12-01; taskonként és a teljes ágra), éles builden 47 böngészős
+ellenőrzéssel és WebKitben is kipróbálva; az eltérések a „Megvalósítási eltérések” szakaszban. Terv:
+`docs/superpowers/plans/2026-12-01-login-dizajn.md`
 Ág: `login-dizajn`
 Előzmény: `2026-09-07-login-felhasznalok-design.md` (a belépés működése; az itt nem változik).
 
