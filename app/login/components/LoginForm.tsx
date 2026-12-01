@@ -1,11 +1,16 @@
 'use client';
 
+import { Loader2Icon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { Label } from '../../../components/ui/label';
 import { signIn } from '../../../lib/auth-client';
+
+// A `md:text-[15px]` csak 768 px fölött kicsinyít: alatta az `Input` 16 px-es betűje marad, mert kisebb
+// betűnél az iOS fókuszkor ránagyít az oldalra.
+const MEZO = 'h-11 px-3.5 transition-[border-color,box-shadow] duration-150 focus-visible:ring-ring/20 md:text-[15px]';
 
 function hibaSzoveg(error: { code?: string; status?: number }): string {
   if (error.code === 'BANNED_USER') return 'A fiók le van tiltva.';
@@ -52,8 +57,8 @@ export default function LoginForm({ next }: { next: string }) {
   const hasError = Boolean(error);
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-      <div className="flex flex-col gap-1.5">
+    <form onSubmit={onSubmit} className="flex flex-col" noValidate>
+      <div className="flex flex-col gap-2">
         <Label htmlFor="email">E-mail cím</Label>
         <Input
           id="email"
@@ -65,9 +70,10 @@ export default function LoginForm({ next }: { next: string }) {
           aria-describedby={hasError ? 'login-hiba' : undefined}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          className={MEZO}
         />
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="mt-4 flex flex-col gap-2">
         <Label htmlFor="password">Jelszó</Label>
         <Input
           id="password"
@@ -78,15 +84,30 @@ export default function LoginForm({ next }: { next: string }) {
           aria-describedby={hasError ? 'login-hiba' : undefined}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          className={MEZO}
         />
       </div>
-      {error && (
-        <p id="login-hiba" role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      <Button type="submit" disabled={pending} className="mt-1">
+      {/* A hibasor helye mindig foglalt: egysoros hibánál a középre zárt kártya nem mozdul el. */}
+      <div className="flex min-h-9 items-center py-2">
+        {error && (
+          <p
+            id="login-hiba"
+            role="alert"
+            className="text-sm text-destructive transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] starting:opacity-0 motion-safe:starting:-translate-y-1"
+          >
+            {error}
+          </p>
+        )}
+      </div>
+      <Button
+        type="submit"
+        disabled={pending}
+        className="relative h-11 bg-clip-border text-[15px] transition-[scale,background-color] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#234a86] active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100 motion-safe:active:scale-[0.98]"
+      >
         {pending ? 'Bejelentkezés…' : 'Bejelentkezés'}
+        {pending && (
+          <Loader2Icon aria-hidden className="absolute right-4 animate-spin [animation-duration:600ms] motion-reduce:hidden" />
+        )}
       </Button>
     </form>
   );

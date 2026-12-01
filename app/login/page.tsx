@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { biztonsagosNext, type SearchParams } from '../../lib/routes';
 import { getSession } from '../../lib/session';
 import LoginForm from './components/LoginForm';
+import { Vilagterkep } from './components/Vilagterkep';
 
 export const metadata: Metadata = { title: 'Bejelentkezés' };
 
@@ -17,18 +18,24 @@ export default async function LoginPage({
   // cookie megléte (lásd proxy.ts kommentjét az elavult cookie-hurokról).
   if (await getSession()) redirect(next);
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/40 p-6">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
+    // A színtokenek helyi felülírása (kártyaszöveg, mezőkeret, halvány szöveg, kék, fókuszgyűrű): csak ezen
+    // az oldalon érvényes, a komponensek maguktól követik, ezért a globals.css nem változik.
+    <main className="relative isolate grid min-h-svh place-items-center overflow-hidden px-6 py-8 [--card-foreground:#10151d] [--input:#c5ccd6] [--muted-foreground:#566171] [--primary:var(--sidebar-primary)] [--ring:#1f4e9c]">
+      <Card className="w-full max-w-[396px] gap-8 rounded-2xl pt-8 shadow-[0_1px_2px_rgb(16_21_29/0.04),0_18px_44px_-20px_rgb(16_21_29/0.16)] [--card-spacing:--spacing(6)] sm:pt-10 sm:[--card-spacing:--spacing(9)]">
+        <CardHeader className="justify-items-center gap-2 text-center">
+          <p className="text-[13px] text-muted-foreground">Nemzeti Innovációs Ügynökség</p>
           <CardTitle>
-            <h1 className="text-base font-medium">NIÜ · TéT Platform</h1>
+            <h1 className="text-4xl leading-[1.05] font-semibold tracking-[-0.035em]">TéT Platform</h1>
           </CardTitle>
-          <CardDescription>Bejelentkezés a belső munkakörnyezetbe</CardDescription>
+          <CardDescription className="mt-1 max-w-[280px] text-[15px] leading-normal text-balance">
+            A tudományos és technológiai attasék belső munkakörnyezete
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm next={next} />
         </CardContent>
       </Card>
+      <Vilagterkep />
     </main>
   );
 }
