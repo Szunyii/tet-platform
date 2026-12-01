@@ -1,7 +1,8 @@
 /**
- * A bejelentkező oldal háttérrajzának előállítása: a szárazföld pontrácsa Budapest-középpontú, azimutális
- * egyentávolságú vetületben. A pontok koncentrikus gyűrűkön állnak (egy gyűrű a Budapesttől azonos
- * távolságra lévő pontok sora), minden gyűrű egy `<path>`, hogy az SVG CSS-e gyűrűnként tudja halványítani.
+ * A bejelentkező oldal háttérrajzának előállítása: a szárazföld pontrácsa Budapest-középpontú,
+ * távolságtartó azimutális vetületben. A pontok koncentrikus gyűrűkön állnak (egy gyűrű a Budapesttől
+ * azonos távolságra lévő pontok sora), minden gyűrű egy `<path>`, hogy az SVG CSS-e gyűrűnként tudja
+ * halványítani.
  *
  *   npx tsx scripts/login-vilagterkep.ts   – átírja az app/login/components/vilagterkep.svg-t
  *
@@ -22,7 +23,10 @@ const KIMENET = resolve(process.cwd(), 'app/login/components/vilagterkep.svg');
 
 /** A Budapesttel átellenes pont távolsága (20 015 km) az SVG egységeiben, vagyis a vetület sugara. */
 const SUGAR = 2000;
-/** A gyűrűk, és egy gyűrűn a szomszédos pontok távolsága (260 km). */
+/**
+ * A gyűrűk távolsága (260 km). A rajzon nagyjából ennyi egy gyűrűn a szomszédos pontok köze is; a
+ * valóságban ez kifelé csökken (a szélső gyűrűn kb. 30 km).
+ */
 const KOZ = 26;
 /** Az utolsó gyűrű a sugár ennyiszerese; e fölött a széli halványulás miatt már nem látszana pont. */
 const SZEL = 0.9;
