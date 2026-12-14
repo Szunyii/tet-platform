@@ -78,6 +78,9 @@ body {
   --lila: #5B3BB0; --lila-bg: #EEE8FB;
   /* A térkép iparág-szűrő által kizárt országa (lib/terkep-mutatok.ts TERKEP_SZINEK.halvany). */
   --terkep-halvany: var(--input);
+  /* A súlyozott iparág-nézet halványabb fokozatainak keverési alapja (lib/terkep-mutatok.ts fokozatSzin):
+     világosban a kártya fehérje felé halványul. */
+  --terkep-fokozat-alap: var(--card);
   /* A tartalom fölötti fejlécsáv. */
   --fejlec: radial-gradient(900px 420px at 80% 0%, rgba(91,130,238,.14), transparent 65%), linear-gradient(180deg, #F7F9FD, #EFF3FA);
   --fejlec-border: #E6EBF3;
@@ -114,6 +117,9 @@ body {
   --info: #9CC0FF; --info-bg: #16294A;
   --lila: #C9B6F5; --lila-bg: #2A1F4A;
   --terkep-halvany: var(--muted);
+  /* Sötétben a kártya felé keverve a gyengébb fokozatok a sötét szárazföldbe olvadnának (az Űripar-szürke már a
+     teljes színével is közel áll hozzá), ezért a világos szürkéskék felé fakulnak: a fokozat a telítettségen látszik. */
+  --terkep-fokozat-alap: var(--muted-foreground);
   --fejlec: radial-gradient(900px 380px at 80% 0%, rgba(76,120,230,.3), transparent 65%), linear-gradient(180deg, #0B1D3A, #0A1830);
   --fejlec-border: #1C3866;
   --arnyek-kartya: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.6);

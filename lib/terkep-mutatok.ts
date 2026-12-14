@@ -137,15 +137,19 @@ export interface HelyFokozat {
   cimke: string;
   /** A fokozat legnagyobb helyezése (a következő fokozat az ennél nagyobbakat kapja). */
   ig: number;
-  /** A színerősség százalékban: 100 = az iparág teljes színe, kevesebb = a kártya színével kevert, halványabb. */
+  /**
+   * A színerősség százalékban: 100 = az iparág teljes színe, kevesebb = a `--terkep-fokozat-alap` tokennel kevert,
+   * halványabb. Az arányok böngészőben, mindkét témában hangolva: a leghalványabb fokozat se olvadjon a szárazföldbe
+   * és a „nem emeli ki” színbe.
+   */
   arany: number;
 }
 
 /** Sorrendben az első, a középső és a hátsó fokozat; az utolsó `ig`-je végtelen, így minden helyezés kap fokozatot. */
 export const HELY_FOKOZATOK: readonly HelyFokozat[] = [
   { kulcs: 'elso', cimke: '1. helyen', ig: 1, arany: 100 },
-  { kulcs: 'kozep', cimke: '2–3. helyen', ig: 3, arany: 60 },
-  { kulcs: 'hatso', cimke: '4. helytől', ig: Infinity, arany: 30 },
+  { kulcs: 'kozep', cimke: '2–3. helyen', ig: 3, arany: 65 },
+  { kulcs: 'hatso', cimke: '4. helytől', ig: Infinity, arany: 40 },
 ];
 
 /** Az iparág 1-alapú helyezése az ország kiemelt iparágai között; null, ha nincs benne (vagy nincs iparág). */
@@ -161,11 +165,12 @@ export function helyFokozat(hely: number): HelyFokozat {
 }
 
 /**
- * Az iparág színe a fokozat erősségével: az első helyen maga a szín, lejjebb a kártya színével kevert (halványabb).
+ * Az iparág színe a fokozat erősségével: az első helyen maga a szín, lejjebb a `--terkep-fokozat-alap`-pal kevert
+ * (világosban a kártya fehérje, sötétben a világos szürkéskék felé fakul – globals.css).
  * CSS-érték (`color-mix`), a `TERKEP_SZINEK`-hez hasonlóan csak CSS-ként használható.
  */
 export function fokozatSzin(alap: string, f: HelyFokozat): string {
-  return f.arany === 100 ? alap : `color-mix(in oklab, ${alap} ${f.arany}%, var(--card))`;
+  return f.arany === 100 ? alap : `color-mix(in oklab, ${alap} ${f.arany}%, var(--terkep-fokozat-alap))`;
 }
 
 /** Súlyozott nézet: iparág szerinti mutató + kiválasztott iparág – ilyenkor a szín és a csoportok a helyezés-fokozatok. */
