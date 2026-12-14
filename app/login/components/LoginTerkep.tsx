@@ -85,6 +85,8 @@ export function LoginTerkep({
           />
         ))}
       </g>
+      {/* Pulzáló gyűrű Budapest körül (`pulzus`, globals.css): a skálázás a kör saját közepéről indul. */}
+      <circle cx={bx} cy={by} r={5.5} fill="none" stroke="#FFC845" strokeWidth={1.2} vectorEffect="non-scaling-stroke" className="pulzus" />
       <circle cx={bx} cy={by} r={9} fill="#FFC845" fillOpacity={0.14} />
       <circle cx={bx} cy={by} r={5.5} fill="none" stroke="#FFC845" strokeOpacity={0.45} strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
       <circle cx={bx} cy={by} r={2.4} fill="#FFC845" />

@@ -144,4 +144,6 @@ body {
 .iv-rajz { stroke-dasharray: 1; stroke-dashoffset: 1; animation: iv-rajz 1.6s cubic-bezier(.3, .6, .2, 1) forwards; }
 @keyframes iv-veg { from { opacity: 0; } to { opacity: 1; } }
 .iv-veg { opacity: 0; animation: iv-veg .4s ease-out forwards; }
-@media (prefers-reduced-motion: reduce) { .iv-rajz { animation: none; stroke-dashoffset: 0; } .iv-veg { animation: none; opacity: 1; } }
+@keyframes pulzus { from { transform: scale(1); opacity: .8; } to { transform: scale(3.2); opacity: 0; } }
+.pulzus { transform-box: fill-box; transform-origin: center; opacity: 0; animation: pulzus 2.4s cubic-bezier(.2, .6, .3, 1) 1s infinite; }
+@media (prefers-reduced-motion: reduce) { .iv-rajz { animation: none; stroke-dashoffset: 0; } .iv-veg { animation: none; opacity: 1; } .pulzus { animation: none; } }
