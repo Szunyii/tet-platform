@@ -6,15 +6,20 @@ import { ivUtvonal, proj, RACS_D } from '../../(app)/terkep/components/vetulet';
 
 // A belépő oldal sötét paneljének térképe (a design.html `.lgmap`-je): a szárazföld a /terkep-pel közös
 // vetületben és atlaszból (`useVilagAtlasz`, internet nélkül), kiemelt Budapesttel, és Budapestről a posztok
-// városáig kirajzolódó ívekkel. A /login nyilvános oldal: a felhasználó döntése (2026-12-14) szerint az ívek
-// megjelennek, de pin, felirat, országnév és darabszám nincs, a kliens csak a végpontok koordinátáit kapja.
+// városáig kirajzolódó ívekkel; az ívek célországai (a posztok székhely-országai) a design.html színeivel
+// kiemelve: szárazföld #172D52, hálózati ország #2E5C9A, Magyarország #C9D6EA. A /login nyilvános oldal: a
+// felhasználó döntése (2026-12-14) szerint az ívek és a célországok kiemelése megjelenik, de pin, felirat,
+// országnév és darabszám nincs; a kliens a végpontok koordinátáit és a célországok atlasz-nevét (`geo`) kapja,
+// ami a koordinátákból amúgy is kiolvasható.
 // Tiszta dekoráció: a képernyőolvasó elől rejtett, az egérkezelést nem fogja el.
 
 /** Kivágás a 960×505-ös vetületi síkon: Észak-Atlanti-óceántól Indiáig, Budapest a közepe táján. */
 const VB = { x: 300, y: 10, w: 430, h: 330 };
 const BUDAPEST = proj([19.04, 47.5]) ?? [0, 0];
 
-const Szarazfold = memo(function Szarazfold() {
+const SZIN = { szarazfold: '#172D52', halozat: '#2E5C9A', hazai: '#C9D6EA' } as const;
+
+const Szarazfold = memo(function Szarazfold({ celorszagok }: { celorszagok: ReadonlySet<string> }) {
   const { poligonok } = useVilagAtlasz();
   if (!poligonok) return null;
   return (
@@ -24,14 +29,22 @@ const Szarazfold = memo(function Szarazfold() {
           key={`${p.nev}-${i}`}
           d={p.d}
           vectorEffect="non-scaling-stroke"
-          fill={p.nev === 'Hungary' ? '#3A66A8' : '#20406F'}
+          fill={p.nev === 'Hungary' ? SZIN.hazai : celorszagok.has(p.nev) ? SZIN.halozat : SZIN.szarazfold}
         />
       ))}
     </g>
   );
 });
 
-export function LoginTerkep({ vegek, className }: { vegek: readonly (readonly [number, number])[]; className?: string }) {
+export function LoginTerkep({
+  vegek, celorszagok, className,
+}: {
+  vegek: readonly (readonly [number, number])[];
+  /** Az ívek célországainak world-atlas neve (`Orszag.geo`); ezek a hálózati színt kapják. */
+  celorszagok: readonly string[];
+  className?: string;
+}) {
+  const celHalmaz = useMemo(() => new Set(celorszagok), [celorszagok]);
   const [bx, by] = BUDAPEST;
   const ivek = useMemo(
     () => vegek.flatMap((ll) => {
@@ -49,7 +62,7 @@ export function LoginTerkep({ vegek, className }: { vegek: readonly (readonly [n
       className={className}
     >
       <path d={RACS_D} fill="none" stroke="#FFFFFF" strokeOpacity={0.05} vectorEffect="non-scaling-stroke" />
-      <Szarazfold />
+      <Szarazfold celorszagok={celHalmaz} />
       {/* Az ívek vastagsága vetületi egységben, nézetmérettől függően: a `vector-effect: non-scaling-stroke` a
           `pathLength`-es kirajzoló animációt elrontja (a szaggatás képernyő-egységben számolódik, a vonal
           darabokban, nem Budapestről indulva jelenik meg). 900 px alatt a rajz kb. 1:1, fölötte kb. 2–2,5×. */}

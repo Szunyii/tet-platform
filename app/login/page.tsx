@@ -28,10 +28,13 @@ export default async function LoginPage({
   const kijelentkezve = sp[KIJELENTKEZVE_PARAM] === '1';
   // Az ívek végpontjai: az aktív attasék székhely-városa (az Áttekintés pinjeivel azonos helyek). A kliens csak
   // a koordinátákat kapja – név, azonosító, város vagy ország nem kerül a nyilvános oldalra.
-  const ivVegek = posztPontok(
+  const pontok = posztPontok(
     listCimzettJeloltek().map((j) => ({ attaseId: j.id, attaseNev: '', kod: j.orszagok[0], varos: j.varos })),
     (kod) => orszagByKod(kod)?.lonlat ?? null,
-  ).map((p) => p.lonlat);
+  );
+  const ivVegek = pontok.map((p) => p.lonlat);
+  // A célországok kiemeléséhez az atlasz-nevük (a `geo: ''` országoknak nincs poligonjuk, azok kimaradnak).
+  const celorszagok = [...new Set(pontok.map((p) => orszagByKod(p.kod)?.geo ?? ''))].filter(Boolean);
 
   return (
     <div className="grid min-h-svh grid-rows-[auto_1fr] bg-background text-foreground min-[900px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] min-[900px]:grid-rows-1">
@@ -41,7 +44,7 @@ export default async function LoginPage({
           <p className="text-[13px] text-[#AFC1E0]">Nemzeti Innovációs Ügynökség</p>
         </div>
         {/* 900 px alatt a 210 px-es sávnál magasabb, lejjebb tolt rajz: így Budapest a márkanév alá kerül, nem mögé. */}
-        <LoginTerkep vegek={ivVegek} className="pointer-events-none absolute inset-x-0 top-[60px] -z-10 h-[260px] w-full opacity-90 select-none [mask-image:radial-gradient(closest-side_at_52%_50%,#000_50%,transparent_100%)] min-[900px]:inset-y-[6%] min-[900px]:h-auto forced-colors:hidden" />
+        <LoginTerkep vegek={ivVegek} celorszagok={celorszagok} className="pointer-events-none absolute inset-x-0 top-[60px] -z-10 h-[260px] w-full opacity-90 select-none [mask-image:radial-gradient(closest-side_at_52%_50%,#000_50%,transparent_100%)] min-[900px]:inset-y-[6%] min-[900px]:h-auto forced-colors:hidden" />
         <div className="hidden max-w-[420px] min-[900px]:block">
           <p className="mb-1.5 text-[24px] leading-[1.25] font-semibold tracking-[-.015em]">
             Egy közös munkafelület a TéT-hálózatnak.
