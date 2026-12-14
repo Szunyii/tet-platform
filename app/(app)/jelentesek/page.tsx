@@ -53,9 +53,12 @@ export default async function RiportokPage({ searchParams }: { searchParams: Pro
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <p className="text-sm text-muted-foreground">{sorok.length} bejegyzés</p>
-        <Link href="/uj-jelentes" className={cn('ml-auto', buttonVariants())}>
-          Új bejegyzés
-        </Link>
+        {/* Bejegyzést csak attasé ír; az új bejegyzés oldalára csak ez a gomb visz (a menüben nincs). */}
+        {!admin && (
+          <Link href="/uj-jelentes" className={cn('ml-auto', buttonVariants())}>
+            Új bejegyzés
+          </Link>
+        )}
       </div>
       <RiportSzurok
         ertekek={ertekek}

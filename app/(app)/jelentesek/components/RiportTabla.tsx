@@ -63,7 +63,7 @@ function RiportTartalom({
         <p className="text-sm text-muted-foreground">
           {vanSzuro ? 'Nincs a szűrőknek megfelelő bejegyzés.' : 'Még nincs bejegyzés.'}
         </p>
-        {!vanSzuro && (
+        {!vanSzuro && !admin && (
           <Link href="/uj-jelentes" className={cn(buttonVariants())}>
             Első bejegyzés
           </Link>

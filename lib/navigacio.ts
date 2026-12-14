@@ -46,13 +46,13 @@ export const UTVONALAK: readonly Utvonal[] = [
     href: '/jelentesek',
     cim: 'Jelentések',
     alcim: 'A TéT hálózat információs bejegyzései kategóriák és kulcsszavak szerint',
-    menu: { ikon: '▦', felirat: 'Jelentések' },
+    // Az új bejegyzés oldala nem külön menüpont: a Jelentések lap gombja visz oda (csak attasénak).
+    menu: { ikon: '▦', felirat: 'Jelentések', alHrefek: ['/uj-jelentes'] },
   },
   {
     href: '/uj-jelentes',
     cim: 'Új bejegyzés',
     alcim: 'Kategória, tárgy, vezetői összefoglaló, kulcsszavak – rendezvénynél dátum és helyszín',
-    menu: { ikon: '✎', felirat: 'Új bejegyzés' },
   },
   {
     href: '/kommunikacio',
