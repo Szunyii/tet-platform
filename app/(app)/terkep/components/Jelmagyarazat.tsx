@@ -85,15 +85,16 @@ export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, cs
           <>
             {csoportok.map((cs) => {
               const tartalom = <><Negyzet szin={cs.szin} /> {cs.cimke} <b className="font-medium text-muted-foreground tabular-nums">{cs.orszagok.length}</b></>;
-              if (!szurheto || cs.kategoria === null) return <span key={csoportKulcs(cs)} className={CHIP}>{tartalom}</span>;
-              const be = iparag === cs.kategoria;
+              const szuro = cs.szuro;
+              if (szuro === null) return <span key={csoportKulcs(cs)} className={CHIP}>{tartalom}</span>;
+              const be = iparag === szuro;
               return (
                 <button
                   key={csoportKulcs(cs)}
                   type="button"
                   aria-pressed={be}
                   title={be ? 'Szűrés kikapcsolása' : 'Szűrés az iparágat (bármely helyen) kiemelő országokra'}
-                  onClick={() => onIparag(be ? '' : (cs.kategoria ?? ''))}
+                  onClick={() => onIparag(be ? '' : szuro)}
                   className={cn(
                     CHIP,
                     'cursor-pointer outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',

@@ -186,10 +186,11 @@ export function OrszagLista({
   } else {
     const lathato = csoportok.map((cs) => ({ cs, orszagok: cs.orszagok.filter(talal) })).filter((x) => x.orszagok.length > 0);
     lista = lathato.length === 0 ? nincsTalalat : lathato.map(({ cs, orszagok }) => {
-      // Iparág szerinti csoportosításnál a csoportcím szűrőgomb (a design `.gh`-ja): az iparágat (bármely helyen)
-      // kiemelő országokra szűr – ezért szűrés után más csoportban is maradhat ország, amely másodikként emeli ki.
-      const szurheto = mutato.kulcs === 'iparag' && cs.kategoria !== null;
-      const be = szurheto && iparag === cs.kategoria;
+      // Iparág szerinti csoportosításnál (szűrő nélkül) a csoportcím szűrőgomb (a design `.gh`-ja): az iparágat
+      // (bármely helyen) kiemelő országokra szűr – ezért szűrés után más csoportban is maradhat ország, amely
+      // másodikként emeli ki. Kiválasztott iparágnál a csoportok helyezés-fokozatok, azok nem szűrőgombok (`cs.szuro`).
+      const szurheto = cs.szuro !== null;
+      const be = cs.szuro !== null && iparag === cs.szuro;
       const cim = (
         <>
           {/* Inline style szándékosan: a szín a térképpel közös szótárból jön. */}
@@ -212,7 +213,7 @@ export function OrszagLista({
               type="button"
               aria-pressed={be}
               title={be ? 'Szűrés kikapcsolása' : 'Szűrés az iparágat (bármely helyen) kiemelő országokra'}
-              onClick={() => onIparag(be ? '' : (cs.kategoria ?? ''))}
+              onClick={() => onIparag(be ? '' : (cs.szuro ?? ''))}
               className={cn(
                 'flex w-full items-center gap-2 rounded-md px-4 pt-4 pb-1.5 text-left text-[13px] font-semibold outline-none hover:text-link focus-visible:ring-3 focus-visible:ring-ring/50',
                 be && 'text-link',

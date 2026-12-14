@@ -131,6 +131,48 @@ function szures(adatok: readonly TerkepOrszag[], iparag: string): TerkepOrszag[]
   return iparag ? adatok.filter((o) => kiemeli(o, iparag)) : [...adatok];
 }
 
+/** Az iparág helyezés-fokozata: az iparág az ország kiemelt iparágai közül hányadik helyen áll. */
+export interface HelyFokozat {
+  kulcs: 'elso' | 'kozep' | 'hatso';
+  cimke: string;
+  /** A fokozat legnagyobb helyezése (a következő fokozat az ennél nagyobbakat kapja). */
+  ig: number;
+  /** A színerősség százalékban: 100 = az iparág teljes színe, kevesebb = a kártya színével kevert, halványabb. */
+  arany: number;
+}
+
+/** Sorrendben az első, a középső és a hátsó fokozat; az utolsó `ig`-je végtelen, így minden helyezés kap fokozatot. */
+export const HELY_FOKOZATOK: readonly HelyFokozat[] = [
+  { kulcs: 'elso', cimke: '1. helyen', ig: 1, arany: 100 },
+  { kulcs: 'kozep', cimke: '2–3. helyen', ig: 3, arany: 60 },
+  { kulcs: 'hatso', cimke: '4. helytől', ig: Infinity, arany: 30 },
+];
+
+/** Az iparág 1-alapú helyezése az ország kiemelt iparágai között; null, ha nincs benne (vagy nincs iparág). */
+export function iparagHely(o: TerkepOrszag, iparag: string): number | null {
+  if (iparag === '') return null;
+  const i = (o.iparagak as readonly string[]).indexOf(iparag);
+  return i < 0 ? null : i + 1;
+}
+
+/** A helyezés fokozata: az első, amelynek `ig`-je legalább a helyezés. */
+export function helyFokozat(hely: number): HelyFokozat {
+  return HELY_FOKOZATOK.find((f) => f.ig >= hely) ?? HELY_FOKOZATOK[HELY_FOKOZATOK.length - 1];
+}
+
+/**
+ * Az iparág színe a fokozat erősségével: az első helyen maga a szín, lejjebb a kártya színével kevert (halványabb).
+ * CSS-érték (`color-mix`), a `TERKEP_SZINEK`-hez hasonlóan csak CSS-ként használható.
+ */
+export function fokozatSzin(alap: string, f: HelyFokozat): string {
+  return f.arany === 100 ? alap : `color-mix(in oklab, ${alap} ${f.arany}%, var(--card))`;
+}
+
+/** Súlyozott nézet: iparág szerinti mutató + kiválasztott iparág – ilyenkor a szín és a csoportok a helyezés-fokozatok. */
+function fokozatNezet(m: Mutato, iparag: string): boolean {
+  return m.kulcs === 'iparag' && iparag !== '';
+}
+
 export interface RangsorSor { o: TerkepOrszag; ertek: number; hely: number }
 export interface Rangsor { sorok: RangsorSor[]; adatNelkul: TerkepOrszag[] }
 
@@ -167,14 +209,34 @@ export function ertekEsHely(o: TerkepOrszag, m: SzamMutato, r: Rangsor | null): 
   return { szoveg: `${formatSzam(v, m.utotag)}${sor && r ? ` · ${sor.hely}./${r.sorok.length}` : ''}`, helyezett: !!sor };
 }
 
-export interface Csoport { kategoria: string | null; cimke: string; szin: string; orszagok: TerkepOrszag[] }
+export interface Csoport {
+  kategoria: string | null;
+  cimke: string;
+  szin: string;
+  orszagok: TerkepOrszag[];
+  /** Az iparág, amelyre a csoportcím szűr; null = nem szűrőgomb (nem iparág szerinti nézet, kategória nélküli csoport vagy helyezés-fokozat). */
+  szuro: string | null;
+}
 
 /**
  * A szűrt országok kategóriánként a mutató `sorrend`-je szerint, végül a kategória nélküliek
  * (a null és a `sorrend`-ben nem szereplő kategória is ide kerül – ugyanúgy, ahogy az
- * `orszagSzin` is a semleges színt adja rá).
+ * `orszagSzin` is a semleges színt adja rá). Kiválasztott iparágnál az iparág szerinti nézet
+ * ehelyett helyezés-fokozatokba (`HELY_FOKOZATOK`) csoportosít, az üres fokozat nélkül.
  */
 export function csoportok(adatok: readonly TerkepOrszag[], m: KategoriaMutato, iparag: string): Csoport[] {
+  if (fokozatNezet(m, iparag)) {
+    const alap = m.szinek[iparag] ?? TERKEP_SZINEK.semleges;
+    // A kiválasztott iparágat kiemelők helyezés, majd név szerint; a kiemelők helyezése mindig ≥ 1.
+    const helyezett = szures(adatok, iparag).map((o) => ({ o, hely: iparagHely(o, iparag) ?? 0 }));
+    helyezett.sort((a, b) => a.hely - b.hely || nevSzerint(a.o, b.o));
+    return HELY_FOKOZATOK
+      .map((f) => ({
+        kategoria: f.kulcs, cimke: f.cimke, szin: fokozatSzin(alap, f), szuro: null,
+        orszagok: helyezett.filter((x) => helyFokozat(x.hely) === f).map((x) => x.o),
+      }))
+      .filter((cs) => cs.orszagok.length > 0);
+  }
   const vodrok = new Map<string, TerkepOrszag[]>(m.sorrend.map((k) => [k, []]));
   const nincs: TerkepOrszag[] = [];
   for (const o of szures(adatok, iparag).sort(nevSzerint)) {
@@ -187,10 +249,49 @@ export function csoportok(adatok: readonly TerkepOrszag[], m: KategoriaMutato, i
   for (const k of m.sorrend) {
     const orszagok = vodrok.get(k) ?? [];
     if (m.csakHasznalt && orszagok.length === 0) continue;
-    eredmeny.push({ kategoria: k, cimke: m.cimkek[k] ?? k, szin: m.szinek[k] ?? TERKEP_SZINEK.semleges, orszagok });
+    eredmeny.push({
+      kategoria: k, cimke: m.cimkek[k] ?? k, szin: m.szinek[k] ?? TERKEP_SZINEK.semleges, orszagok,
+      szuro: m.kulcs === 'iparag' ? k : null,
+    });
   }
-  if (nincs.length > 0) eredmeny.push({ kategoria: null, cimke: m.nincsCimke, szin: TERKEP_SZINEK.semleges, orszagok: nincs });
+  if (nincs.length > 0) eredmeny.push({ kategoria: null, cimke: m.nincsCimke, szin: TERKEP_SZINEK.semleges, orszagok: nincs, szuro: null });
   return eredmeny;
+}
+
+export interface IparagSzam {
+  iparag: string;
+  szin: string;
+  /** Az iparágat első helyen kiemelő országok száma. */
+  elso: number;
+  /** Az iparágat bárhol a listájában kiemelő országok száma. */
+  osszes: number;
+}
+export interface IparagSzamok {
+  /** Az `AGAZATOK` sorrendjében, csak a legalább egy országban kiemelt iparágak. */
+  iparagok: IparagSzam[];
+  /** A kiemelt iparág nélküli országok száma. */
+  nincs: number;
+}
+
+/**
+ * Iparáganként az első helyen és az összesen kiemelő országok száma, a kapott adatból (a hívó a szűretlen
+ * halmazt adja, hogy a számok ne változzanak a szűrővel). Az iparág-jelmagyarázat és az Iparág-választó használja.
+ */
+export function iparagSzamok(adatok: readonly TerkepOrszag[]): IparagSzamok {
+  const elso = new Map<string, number>();
+  const osszes = new Map<string, number>();
+  let nincs = 0;
+  for (const o of adatok) {
+    if (o.iparagak.length === 0) nincs++;
+    o.iparagak.forEach((i, idx) => {
+      osszes.set(i, (osszes.get(i) ?? 0) + 1);
+      if (idx === 0) elso.set(i, (elso.get(i) ?? 0) + 1);
+    });
+  }
+  const iparagok = AGAZATOK
+    .filter((i) => (osszes.get(i) ?? 0) > 0)
+    .map((i) => ({ iparag: i, szin: AGAZAT_SZINEK[i], elso: elso.get(i) ?? 0, osszes: osszes.get(i) ?? 0 }));
+  return { iparagok, nincs };
 }
 
 export interface Tartomany { min: number; max: number }
@@ -228,7 +329,10 @@ export function jeloltek(adatok: readonly TerkepOrszag[], kizart: readonly strin
 /** A rangsor-panel alcíme: számszerű mutatónál az adattal / adat nélküli országok, iparág-szűrőnél a találatok, különben az országok és az adott évi profilok száma. */
 export function szamlaloSzoveg(adatok: readonly TerkepOrszag[], r: Rangsor | null, iparag: string, ev: number): string {
   if (r) return `${r.sorok.length} ország adattal · ${r.adatNelkul.length} adat nélkül`;
-  if (iparag) return `${szures(adatok, iparag).length} ország emeli ki ezt az iparágat`;
+  if (iparag) {
+    const kiemelok = szures(adatok, iparag);
+    return `${kiemelok.length} ország emeli ki ezt az iparágat, ${kiemelok.filter((o) => iparagHely(o, iparag) === 1).length} első helyen`;
+  }
   return `${adatok.length} ország · ${adatok.filter((o) => o.allapot === 'friss').length} profil (${ev})`;
 }
 
@@ -304,6 +408,10 @@ export const TERKEP_SZINEK = {
  */
 export function orszagSzin(o: TerkepOrszag, m: Mutato, iparag: string, skala: ((v: number) => string) | null): string | null {
   if (iparag && !kiemeli(o, iparag)) return TERKEP_SZINEK.halvany;
+  if (m.tipus === 'kategoria' && fokozatNezet(m, iparag)) {
+    // Az iparág színe a helyezés erősségével; a kiemelő országnak mindig van helyezése (a fenti ág a többit kiszűrte).
+    return fokozatSzin(m.szinek[iparag] ?? TERKEP_SZINEK.semleges, helyFokozat(iparagHely(o, iparag) ?? 1));
+  }
   if (m.tipus === 'kategoria') {
     const k = m.kategoria(o);
     return k === null ? TERKEP_SZINEK.semleges : (m.szinek[k] ?? TERKEP_SZINEK.semleges);
