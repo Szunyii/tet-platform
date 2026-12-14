@@ -1,6 +1,9 @@
 import { CheckIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { listCimzettJeloltek } from '../../db/queries/ticket';
+import { posztPontok } from '../../lib/attekintes';
+import { orszagByKod } from '../../lib/orszagok';
 import { biztonsagosNext, KIJELENTKEZVE_PARAM, type SearchParams } from '../../lib/routes';
 import { getSession } from '../../lib/session';
 import LoginForm from './components/LoginForm';
@@ -9,7 +12,7 @@ import { LoginTerkep } from './components/LoginTerkep';
 export const metadata: Metadata = { title: 'Bejelentkezés' };
 
 // A belépő oldal a design.html `lgwrap` képernyője: bal oldalt (900 px alatt fölül, sávként) a mindig sötét
-// márkapanel a posztok nélküli térképpel, jobbra a bejelentkezés. A panel színei témától függetlenek (a
+// márkapanel a térképpel (Budapestről kirajzolódó ívek, pin és felirat nélkül), jobbra a bejelentkezés. A panel színei témától függetlenek (a
 // prototípusban is), ezért ott beégetett színek állnak; a jobb oldal a választott színtémát (lib/tema.ts)
 // követi a tokeneken át.
 export default async function LoginPage({
@@ -23,6 +26,12 @@ export default async function LoginPage({
   // cookie megléte (lásd proxy.ts kommentjét az elavult cookie-hurokról).
   if (await getSession()) redirect(next);
   const kijelentkezve = sp[KIJELENTKEZVE_PARAM] === '1';
+  // Az ívek végpontjai: az aktív attasék székhely-városa (az Áttekintés pinjeivel azonos helyek). A kliens csak
+  // a koordinátákat kapja – név, azonosító, város vagy ország nem kerül a nyilvános oldalra.
+  const ivVegek = posztPontok(
+    listCimzettJeloltek().map((j) => ({ attaseId: j.id, attaseNev: '', kod: j.orszagok[0], varos: j.varos })),
+    (kod) => orszagByKod(kod)?.lonlat ?? null,
+  ).map((p) => p.lonlat);
 
   return (
     <div className="grid min-h-svh grid-rows-[auto_1fr] bg-background text-foreground min-[900px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] min-[900px]:grid-rows-1">
@@ -32,7 +41,7 @@ export default async function LoginPage({
           <p className="text-[13px] text-[#AFC1E0]">Nemzeti Innovációs Ügynökség</p>
         </div>
         {/* 900 px alatt a 210 px-es sávnál magasabb, lejjebb tolt rajz: így Budapest a márkanév alá kerül, nem mögé. */}
-        <LoginTerkep className="pointer-events-none absolute inset-x-0 top-[60px] -z-10 h-[260px] w-full opacity-90 select-none [mask-image:radial-gradient(closest-side_at_52%_50%,#000_50%,transparent_100%)] min-[900px]:inset-y-[6%] min-[900px]:h-auto forced-colors:hidden" />
+        <LoginTerkep vegek={ivVegek} className="pointer-events-none absolute inset-x-0 top-[60px] -z-10 h-[260px] w-full opacity-90 select-none [mask-image:radial-gradient(closest-side_at_52%_50%,#000_50%,transparent_100%)] min-[900px]:inset-y-[6%] min-[900px]:h-auto forced-colors:hidden" />
         <div className="hidden max-w-[420px] min-[900px]:block">
           <p className="mb-1.5 text-[24px] leading-[1.25] font-semibold tracking-[-.015em]">
             Egy közös munkafelület a TéT-hálózatnak.

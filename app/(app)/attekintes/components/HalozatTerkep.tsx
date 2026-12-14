@@ -5,7 +5,7 @@ import { memo, useMemo } from 'react';
 import { buttonVariants } from '../../../../components/ui/button';
 import { cn } from '../../../../lib/utils';
 import { useVilagAtlasz } from '../../terkep/components/useVilagAtlasz';
-import { GOMB_D, proj, RACS_D } from '../../terkep/components/vetulet';
+import { GOMB_D, ivUtvonal, proj, RACS_D } from '../../terkep/components/vetulet';
 
 // A kezdőlap hálózati térképe (a design `.netmap`): ívek Budapestről a postokig, pinek a postok városnevével, a
 // hálózat országai kiemelve, Magyarország sötéten. A vetület és a poligonok a /terkep-pel közösek (`vetulet.ts`,
@@ -75,15 +75,6 @@ function feliratokkal(pinek: readonly TerkepPin[], bp: [number, number]): Pont[]
   return pontok;
 }
 
-function iv(bp: [number, number], x: number, y: number): string {
-  const dx = x - bp[0];
-  const dy = y - bp[1];
-  const tav = Math.hypot(dx, dy);
-  const mx = (bp[0] + x) / 2 - dy * 0.18;
-  const my = (bp[1] + y) / 2 - Math.abs(dx) * 0.22 - tav * 0.05;
-  return `M${bp[0].toFixed(1)} ${bp[1].toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
-}
-
 const Orszagok = memo(function Orszagok({ halozatGeok, hazaiGeo }: { halozatGeok: readonly string[]; hazaiGeo: string }) {
   const { poligonok } = useVilagAtlasz();
   const halozat = useMemo(() => new Set(halozatGeok), [halozatGeok]);
@@ -129,20 +120,25 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
         <path d={GOMB_D} className="fill-[#E3EBF6] dark:fill-[#0E2348]" />
         <path d={RACS_D} fill="none" stroke="currentColor" strokeOpacity={0.05} vectorEffect="non-scaling-stroke" />
         <Orszagok halozatGeok={halozatGeok} hazaiGeo={hazaiGeo} />
-        <g fill="none" strokeWidth={1.1}>
-          {pontok.map((p) => {
+        <g fill="none">
+          {/* Az ívek betöltéskor kirajzolódnak (a design.html `.arc`-ja: `iv-rajz` a globals.css-ben, ívenként
+              70 ms késéssel; csökkentett mozgásnál azonnal teljesek). A vastagság vetületi egységben, nézetméret
+              szerint: a `non-scaling-stroke` a `pathLength`-es animációt elrontaná (a szaggatás képernyő-egységben
+              számolódna). md alatt a rajz kb. 0,5×, fölötte kb. 1,5× méretű. */}
+          {pontok.map((p, i) => {
             const forro = dontesPont?.kulcs === p.kulcs;
             return (
               <path
                 key={p.kulcs}
-                d={iv(bp, p.x, p.y)}
-                vectorEffect="non-scaling-stroke"
-                strokeWidth={forro ? 1.8 : 1.1}
-                className={
+                d={ivUtvonal(bp, p.x, p.y)}
+                pathLength={1}
+                style={{ animationDelay: `${(i * 0.07).toFixed(2)}s` }}
+                className={cn(
+                  'iv-rajz',
                   forro
-                    ? 'stroke-[#E0A100] dark:stroke-[#FFC845]'
-                    : 'stroke-[#2F5BEA]/40 dark:stroke-[#7FA8F5]/55'
-                }
+                    ? 'stroke-[#E0A100] [stroke-width:3.6] md:[stroke-width:1.2] dark:stroke-[#FFC845]'
+                    : 'stroke-[#2F5BEA]/40 [stroke-width:2.2] md:[stroke-width:0.75] dark:stroke-[#7FA8F5]/55',
+                )}
               />
             );
           })}
