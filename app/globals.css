@@ -142,4 +142,6 @@ body {
    elemen `pathLength="1"` kell, a késleltetést ívenként inline `animation-delay` adja. */
 @keyframes iv-rajz { to { stroke-dashoffset: 0; } }
 .iv-rajz { stroke-dasharray: 1; stroke-dashoffset: 1; animation: iv-rajz 1.6s cubic-bezier(.3, .6, .2, 1) forwards; }
-@media (prefers-reduced-motion: reduce) { .iv-rajz { animation: none; stroke-dashoffset: 0; } }
+@keyframes iv-veg { from { opacity: 0; } to { opacity: 1; } }
+.iv-veg { opacity: 0; animation: iv-veg .4s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .iv-rajz { animation: none; stroke-dashoffset: 0; } .iv-veg { animation: none; opacity: 1; } }
