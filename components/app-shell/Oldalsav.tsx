@@ -32,19 +32,39 @@ function Szamlalo({ db, felolvasva }: { db: number; felolvasva: string }) {
  * `overflow-y-auto`: alacsony ablaknál is elérhető marad a Kijelentkezés. A színek a `--sidebar*`
  * tokenekből jönnek (app/globals.css; világos témában fehér, sötétben mélykék).
  */
-export function Oldalsav({ user, olvasatlan, menuSzamlalok, oldalsavAlja, logoutAction }: {
+export interface OldalsavProps {
   user: AppSession;
   olvasatlan: number;
   menuSzamlalok: Partial<Record<MenuSzamlalo, number>>;
   oldalsavAlja?: ReactNode;
   logoutAction: LogoutAction;
-}) {
+  /** A márka mellé, jobbra kerülő elem (a mobil fiók bezáró gombja). */
+  markaMellett?: ReactNode;
+}
+
+/** Az oldalsáv háttere: világos témában a `--sidebar`, sötétben a design mélykék színátmenete. */
+export const OLDALSAV_HATTER = 'bg-sidebar text-sidebar-foreground dark:bg-[linear-gradient(180deg,#0F2650_0%,#0B1D3A_100%)]';
+
+/** Asztali nézet (900 px-től): ragadós, teljes magasságú oldalsáv. Alatta a `MobilMenu` fiókja adja ugyanezt. */
+export function Oldalsav(props: OldalsavProps) {
+  return (
+    <aside className={cn('sticky top-0 hidden h-screen w-[252px] flex-[0_0_252px] flex-col overflow-y-auto border-r border-r-sidebar-border min-[900px]:flex', OLDALSAV_HATTER)}>
+      <OldalsavTartalom {...props} />
+    </aside>
+  );
+}
+
+/** Az oldalsáv tartalma (márka, kereső, menü, állapotkártya, felhasználó) – az asztali sáv és a mobil fiók közös. */
+export function OldalsavTartalom({ user, olvasatlan, menuSzamlalok, oldalsavAlja, logoutAction, markaMellett }: OldalsavProps) {
   const pathname = usePathname();
   return (
-    <aside className="sticky top-0 flex h-screen w-[252px] flex-[0_0_252px] flex-col overflow-y-auto border-r border-r-sidebar-border bg-sidebar text-sidebar-foreground dark:bg-[linear-gradient(180deg,#0F2650_0%,#0B1D3A_100%)]">
-      <div className="px-5 pt-[22px] pb-3.5">
-        <div className="text-[15px] leading-tight font-bold tracking-[-.005em]">NIÜ · Science and Technology Network</div>
-        <div className="mt-1 text-[12px] text-sidebar-halvany">Belső munkakörnyezet</div>
+    <>
+      <div className="flex items-start gap-2 px-5 pt-[22px] pb-3.5">
+        <div className="min-w-0 flex-1">
+          <div className="text-[15px] leading-tight font-bold tracking-[-.005em]">NIÜ · Science and Technology Network</div>
+          <div className="mt-1 text-[12px] text-sidebar-halvany">Belső munkakörnyezet</div>
+        </div>
+        {markaMellett}
       </div>
       <Kereso />
       <nav aria-label="Fő menü" className="flex flex-col pb-3">
@@ -105,6 +125,6 @@ export function Oldalsav({ user, olvasatlan, menuSzamlalok, oldalsavAlja, logout
           <LogoutForm action={logoutAction} />
         </div>
       </div>
-    </aside>
+    </>
   );
 }

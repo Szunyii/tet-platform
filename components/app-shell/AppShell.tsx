@@ -8,6 +8,7 @@ import { AppContext } from './AppContext';
 import type { ValasztEvAction } from './CiklusValaszto';
 import { Fejlec } from './Fejlec';
 import type { LogoutAction } from './LogoutForm';
+import { MobilMenu } from './MobilMenu';
 import { Oldalsav } from './Oldalsav';
 import { useTema, type ValasztTemaAction } from './useTema';
 
@@ -62,6 +63,13 @@ export default function AppShell({
           logoutAction={logoutAction}
         />
         <div className="flex min-w-0 flex-1 flex-col">
+          <MobilMenu
+            user={user}
+            olvasatlan={olvasatlan}
+            menuSzamlalok={menuSzamlalok}
+            oldalsavAlja={oldalsavAlja}
+            logoutAction={logoutAction}
+          />
           <Fejlec
             user={user}
             ev={ev}
@@ -75,7 +83,7 @@ export default function AppShell({
             valasztTema={valasztTema}
             logoutAction={logoutAction}
           />
-          <main className="min-w-0 flex-1 px-8 pt-7 pb-14">{children}</main>
+          <main className="min-w-0 flex-1 px-4 pt-6 pb-14 sm:px-8 sm:pt-7">{children}</main>
         </div>
       </div>
     </AppContext.Provider>

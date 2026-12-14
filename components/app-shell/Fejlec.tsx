@@ -34,7 +34,7 @@ export function Fejlec({
 }) {
   const [cim, alcim] = titleFor(usePathname(), user.role);
   return (
-    <header className="border-b border-b-fejlec-border bg-(image:--fejlec) px-8 pt-5 pb-6 text-foreground dark:text-white">
+    <header className="border-b border-b-fejlec-border bg-(image:--fejlec) px-4 pt-4 pb-5 text-foreground sm:px-8 sm:pt-5 sm:pb-6 dark:text-white">
       <div className="flex min-h-[42px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-[13px] text-muted-foreground dark:text-[#AFC1E0]">{datumSor}</p>
         <div className="ml-auto flex flex-wrap items-center gap-2">
