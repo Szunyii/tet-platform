@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import { formatSzam } from '../../../../lib/szam';
 import {
-  csoportKulcs, SKALA_SZINEK, TERKEP_SZINEK, type Csoport, type Mutato, type Tartomany,
+  csoportKulcs, SKALA_SZINEK, TERKEP_SZINEK, type Csoport, type IparagSzamok, type Mutato, type Tartomany,
 } from '../../../../lib/terkep-mutatok';
 import { cn } from '../../../../lib/utils';
 
@@ -30,27 +30,38 @@ const CHIP = 'flex min-h-7 items-center gap-1.5 rounded-full border border-trans
 
 /**
  * Jelmagyarázat (a design `.legend2`-je): gradiens + min/max (számszerű) vagy kategória-lista, chipekként.
- * Iparág szerinti csoportosításnál a chipek szűrőgombok (`aria-pressed`): az iparágat kiemelő országokra
- * szűrnek (bármely helyen kiemelt iparág – a chip száma viszont az első helyen kiemelő országoké, a
- * csoport mérete), újra megnyomva kikapcsolnak. memo: a térkép minden hover-eseménynél renderel, ez a rész nem változik vele.
+ * Iparág szerinti csoportosításnál az iparág-chipek (`iparagSzamok`: iparáganként „első helyen / bármely
+ * helyen” kiemelő országok száma, mindig a szűretlen halmazból) szűrőgombok (`aria-pressed`): az iparágat
+ * bárhol kiemelő országokra szűrnek, újra megnyomva kikapcsolnak. Kiválasztott iparágnál elöl a helyezés-
+ * fokozatok állnak (`csoportok`, nem gombok) és a „nem emeli ki” jelölés – ugyanezek a színek a térképen.
+ * memo: a térkép minden hover-eseménynél renderel, ez a rész nem változik vele.
  */
-export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, csoportok, iparag, onIparag }: {
+export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, csoportok, iparag, iparagSzamok, onIparag }: {
   mutato: Mutato;
   /** Csak számszerű mutatónál; null, ha egyetlen ország sem ad értéket. */
   tartomany: Tartomany | null;
-  /** Csak kategorikus mutatónál (a szűrt, használt kategóriák). */
+  /** Csak kategorikus mutatónál (a szűrt, használt kategóriák; iparág szerint kiválasztott iparágnál a helyezés-fokozatok). */
   csoportok: Csoport[];
   /** Az aktív iparág-szűrő ('' = nincs); ha van, a kizárt (attasés vagy profilos) ország halvány színe is szerepel. */
   iparag: string;
+  /** Iparáganként az első helyen / összesen kiemelő országok száma; csak iparág szerinti csoportosításnál (egyébként null). */
+  iparagSzamok: IparagSzamok | null;
   onIparag: (iparag: string) => void;
 }) {
+  const nincsProfil = <span className={CHIP}><Negyzet szin={TERKEP_SZINEK.szarazfold} keret /> nincs attasé és profil</span>;
+  // Az iparág szerinti nézet ágában nem használt: ott a „nem emeli ki” chip helyettesíti a „nem felel meg a szűrőnek”-et
+  // (ugyanaz a halvány szín, pontosabb felirattal).
   const kozos = (
     <>
       {iparag && <span className={CHIP}><Negyzet szin={TERKEP_SZINEK.halvany} /> nem felel meg a szűrőnek</span>}
-      <span className={CHIP}><Negyzet szin={TERKEP_SZINEK.szarazfold} keret /> nincs attasé és profil</span>
+      {nincsProfil}
     </>
   );
-  const szurheto = mutato.kulcs === 'iparag';
+  const chip = (cs: Csoport) => (
+    <span key={csoportKulcs(cs)} className={CHIP}>
+      <Negyzet szin={cs.szin} /> {cs.cimke} <b className="font-medium text-muted-foreground tabular-nums">{cs.orszagok.length}</b>
+    </span>
+  );
   return (
     <div
       role="group"
@@ -58,10 +69,23 @@ export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, cs
       className="flex flex-col gap-2 rounded-[14px] bg-card/85 p-3 text-[12.5px] text-muted-foreground ring-1 ring-border"
     >
       <p className="font-medium">
-        {mutato.cimke}
-        {mutato.tipus === 'szam' && mutato.skala === 'log' && <span className="ml-1 font-normal">(logaritmikus skála)</span>}
-        {szurheto && <span className="font-normal"> (első helyen) · kattints: az iparágat kiemelő országok szűrése · a térkép húzható és görgethető</span>}
+        {iparagSzamok && iparag ? (
+          `${iparag} – helyezés az országok kiemelt iparágai között`
+        ) : (
+          <>
+            {mutato.cimke}
+            {mutato.tipus === 'szam' && mutato.skala === 'log' && <span className="ml-1 font-normal">(logaritmikus skála)</span>}
+            {iparagSzamok && <span className="font-normal"> · szám: első helyen / bármely helyen · kattints a szűréshez · a térkép húzható és görgethető</span>}
+          </>
+        )}
       </p>
+      {/* Kiválasztott iparágnál a fokozatok külön sorban, a görgethető iparág-chipek fölött: ők a színskála kulcsa. */}
+      {iparagSzamok && iparag && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {csoportok.map(chip)}
+          <span className={CHIP}><Negyzet szin={TERKEP_SZINEK.halvany} /> nem emeli ki</span>
+        </div>
+      )}
       {/* Keskeny színpadon (nyitott adatlap mellett) a sok iparág-chip ne nyomja össze a térképet: görgethető. */}
       <div className="relative flex max-h-[7.5rem] flex-wrap items-center gap-1.5 overflow-y-auto">
         {mutato.tipus === 'szam' ? (
@@ -81,20 +105,17 @@ export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, cs
             <span className={CHIP}><Negyzet sraff /> nincs adat</span>
             {kozos}
           </>
-        ) : (
+        ) : iparagSzamok ? (
           <>
-            {csoportok.map((cs) => {
-              const tartalom = <><Negyzet szin={cs.szin} /> {cs.cimke} <b className="font-medium text-muted-foreground tabular-nums">{cs.orszagok.length}</b></>;
-              const szuro = cs.szuro;
-              if (szuro === null) return <span key={csoportKulcs(cs)} className={CHIP}>{tartalom}</span>;
-              const be = iparag === szuro;
+            {iparagSzamok.iparagok.map((c) => {
+              const be = iparag === c.iparag;
               return (
                 <button
-                  key={csoportKulcs(cs)}
+                  key={c.iparag}
                   type="button"
                   aria-pressed={be}
-                  title={be ? 'Szűrés kikapcsolása' : 'Szűrés az iparágat (bármely helyen) kiemelő országokra'}
-                  onClick={() => onIparag(be ? '' : szuro)}
+                  title={be ? 'Szűrés kikapcsolása' : `${c.elso} ország első helyen, ${c.osszes} bármely helyen emeli ki · kattints a szűréshez`}
+                  onClick={() => onIparag(be ? '' : c.iparag)}
                   className={cn(
                     CHIP,
                     'cursor-pointer outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
@@ -102,10 +123,20 @@ export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, cs
                     iparag && !be && 'opacity-60',
                   )}
                 >
-                  {tartalom}
+                  <Negyzet szin={c.szin} /> {c.iparag} <b className="font-medium text-muted-foreground tabular-nums">{c.elso} / {c.osszes}</b>
                 </button>
               );
             })}
+            {iparagSzamok.nincs > 0 && (
+              <span className={CHIP}>
+                <Negyzet szin={TERKEP_SZINEK.semleges} /> nincs kiemelt iparág <b className="font-medium text-muted-foreground tabular-nums">{iparagSzamok.nincs}</b>
+              </span>
+            )}
+            {nincsProfil}
+          </>
+        ) : (
+          <>
+            {csoportok.map(chip)}
             {kozos}
           </>
         )}

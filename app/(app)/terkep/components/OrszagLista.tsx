@@ -6,7 +6,7 @@ import type { TerkepOrszag } from '../../../../db/queries/orszagprofil';
 import { NativeSelect } from '../../../../components/form/NativeSelect';
 import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
-import { AGAZATOK } from '../../../../lib/orszagprofil-szotar';
+import { AGAZAT_SZINEK, AGAZATOK, type Agazat } from '../../../../lib/orszagprofil-szotar';
 import { hazaiE } from '../../../../lib/orszagok';
 import { ekezetNelkul } from '../../../../lib/slug';
 import { formatSzam } from '../../../../lib/szam';
@@ -65,11 +65,45 @@ interface SorProps {
   vsMod: boolean;
   benne: boolean;
   vsTele: boolean;
+  /** Az ország kiemelt iparágai a prioritás sorrendjében; csak iparág szerinti nézetben adott: a név alatti pöttysor. */
+  iparagak?: readonly Agazat[];
+  /** A kiválasztott iparág (iparag-szűrő); a pöttysorban ez kiemelt, a többi halvány. */
+  kiemelt?: string;
   onKivalaszt: (kod: string) => void;
   onVsToggle: (kod: string) => void;
 }
 
-function OrszagSor({ o, szin, hely, sav, ertek, aktiv, vsMod, benne, vsTele, onKivalaszt, onVsToggle }: SorProps) {
+/**
+ * Az ország kiemelt iparágainak pöttysora (a prioritás sorrendjében): egy pötty iparáganként, a színe a
+ * térképpel közös `AGAZAT_SZINEK`-ből (inline style, mint a csoportcím pötty). Kiválasztott iparágnál annak
+ * pöttye nagyobb és kerettel kiemelt, a többi halvány. A felolvasó elől rejtett, a tartalom a `title`-ben van.
+ */
+function IparagPottyok({ iparagak, kiemelt }: { iparagak: readonly Agazat[]; kiemelt?: string }) {
+  return (
+    <span
+      aria-hidden
+      className="mt-0.5 flex h-2 items-center gap-1"
+      title={`Kiemelt iparágak: ${iparagak.map((i, n) => `${n + 1}. ${i}`).join(', ')}`}
+    >
+      {iparagak.map((i) => {
+        const ez = kiemelt === i;
+        return (
+          <span
+            key={i}
+            className={cn(
+              'shrink-0 rounded-full',
+              ez ? 'size-2 ring-1 ring-foreground' : 'size-1.5 dark:ring-1 dark:ring-foreground/25',
+              kiemelt && !ez && 'opacity-40',
+            )}
+            style={{ background: AGAZAT_SZINEK[i] }}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+function OrszagSor({ o, szin, hely, sav, ertek, aktiv, vsMod, benne, vsTele, iparagak, kiemelt, onKivalaszt, onVsToggle }: SorProps) {
   return (
     <li className={cn('mx-2 rounded-lg transition-colors hover:bg-muted', aktiv && 'bg-accent hover:bg-accent')}>
       <div className="flex items-center gap-1.5 pr-1.5">
@@ -84,7 +118,10 @@ function OrszagSor({ o, szin, hely, sav, ertek, aktiv, vsMod, benne, vsTele, onK
         >
           {hely !== undefined && <span className="w-6 shrink-0 text-right text-[12.5px] text-muted-foreground tabular-nums">{hely}.</span>}
           <IsoCimke kod={o.kod} szin={szin} />
-          <span className="min-w-0 flex-1 truncate" title={o.nev}>{o.nev}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate" title={o.nev}>{o.nev}</span>
+            {iparagak && iparagak.length > 0 && <IparagPottyok iparagak={iparagak} kiemelt={kiemelt} />}
+          </span>
           {ertek !== undefined ? (
             <span className="shrink-0 text-[12.5px] font-normal text-muted-foreground tabular-nums">{ertek}</span>
           ) : (
@@ -150,6 +187,8 @@ export function OrszagLista({
 
   // A sáv ugyanazt a (lineáris vagy symlog) arányt használja, mint a térkép színe.
   const sav = mutato.tipus === 'szam' && tartomany ? arany(mutato, tartomany) : () => 0;
+  // A pöttysor csak az iparág szerinti nézetben van (a kiemelt iparágak prioritása ilyenkor a téma).
+  const iparagNezet = mutato.kulcs === 'iparag';
   const sor = (o: TerkepOrszag, extra: Partial<Pick<SorProps, 'szin' | 'hely' | 'sav' | 'ertek'>> = {}) => (
     <OrszagSor
       key={o.kod}
@@ -159,6 +198,8 @@ export function OrszagLista({
       vsMod={vsMod}
       benne={vs.includes(o.kod)}
       vsTele={vsTele}
+      iparagak={iparagNezet ? o.iparagak : undefined}
+      kiemelt={iparagNezet ? iparag : undefined}
       onKivalaszt={onKivalaszt}
       onVsToggle={onVsToggle}
     />
@@ -186,38 +227,28 @@ export function OrszagLista({
   } else {
     const lathato = csoportok.map((cs) => ({ cs, orszagok: cs.orszagok.filter(talal) })).filter((x) => x.orszagok.length > 0);
     lista = lathato.length === 0 ? nincsTalalat : lathato.map(({ cs, orszagok }) => {
-      // Iparág szerinti csoportosításnál (szűrő nélkül) a csoportcím szűrőgomb (a design `.gh`-ja): az iparágat
-      // (bármely helyen) kiemelő országokra szűr – ezért szűrés után más csoportban is maradhat ország, amely
-      // másodikként emeli ki. Kiválasztott iparágnál a csoportok helyezés-fokozatok, azok nem szűrőgombok (`cs.szuro`).
-      const szurheto = cs.szuro !== null;
-      const be = cs.szuro !== null && iparag === cs.szuro;
+      // Iparág szerinti csoportosításnál, szűrő nélkül a csoportcím szűrőgomb (a design `.gh`-ja): az iparágat
+      // (bármely helyen) kiemelő országokra szűr. Kiválasztott iparágnál a csoportok helyezés-fokozatok, azok
+      // nem szűrőgombok (`cs.szuro` null) – ilyenkor a szűrő az X gombbal vagy a jelmagyarázat chipjével szűnik meg.
+      const szuro = cs.szuro;
       const cim = (
         <>
           {/* Inline style szándékosan: a szín a térképpel közös szótárból jön. */}
           <span aria-hidden className="size-2.5 shrink-0 rounded-full dark:ring-1 dark:ring-foreground/25" style={{ background: cs.szin }} />
           <span className="min-w-0 truncate" title={cs.cimke}>{cs.cimke}</span>
-          <span
-            className={cn(
-              'ml-auto shrink-0 rounded-full px-2 py-px text-[12px] font-medium tabular-nums',
-              be ? 'bg-link text-card' : 'bg-muted text-muted-foreground',
-            )}
-          >
+          <span className="ml-auto shrink-0 rounded-full bg-muted px-2 py-px text-[12px] font-medium tabular-nums text-muted-foreground">
             {orszagok.length}
           </span>
         </>
       );
       return (
         <div key={csoportKulcs(cs)}>
-          {szurheto ? (
+          {szuro !== null ? (
             <button
               type="button"
-              aria-pressed={be}
-              title={be ? 'Szűrés kikapcsolása' : 'Szűrés az iparágat (bármely helyen) kiemelő országokra'}
-              onClick={() => onIparag(be ? '' : (cs.szuro ?? ''))}
-              className={cn(
-                'flex w-full items-center gap-2 rounded-md px-4 pt-4 pb-1.5 text-left text-[13px] font-semibold outline-none hover:text-link focus-visible:ring-3 focus-visible:ring-ring/50',
-                be && 'text-link',
-              )}
+              title="Szűrés az iparágat (bármely helyen) kiemelő országokra"
+              onClick={() => onIparag(szuro)}
+              className="flex w-full items-center gap-2 rounded-md px-4 pt-4 pb-1.5 text-left text-[13px] font-semibold outline-none hover:text-link focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {cim}
             </button>
@@ -282,8 +313,8 @@ export function OrszagLista({
             <option value="">Mind</option>
             {AGAZATOK.map((i) => <option key={i} value={i}>{i}</option>)}
           </NativeSelect>
-          {/* A szűrő nem mindig kapcsolható ki a csoportcímről (ha az iparágat egy ország sem emeli ki első helyen,
-              nincs hozzá csoport), ezért itt is törölhető. */}
+          {/* Kiválasztott iparágnál a csoportcímek helyezés-fokozatok (nem szűrőgombok), ezért a szűrő itt,
+              vagy a jelmagyarázat chipjén kapcsolható ki. */}
           {iparag && (
             <Button type="button" variant="ghost" size="icon-sm" aria-label="Iparág-szűrő törlése" onClick={() => onIparag('')}>
               <X />

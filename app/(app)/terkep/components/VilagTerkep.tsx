@@ -5,7 +5,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { TerkepOrszag } from '../../../../db/queries/orszagprofil';
 import { Button } from '../../../../components/ui/button';
 import {
-  orszagSzin, szinSkala, TERKEP_SZINEK, type Csoport, type Mutato, type Rangsor, type Tartomany,
+  iparagSzamok, orszagSzin, szinSkala, TERKEP_SZINEK, type Csoport, type Mutato, type Rangsor, type Tartomany,
 } from '../../../../lib/terkep-mutatok';
 import { cn } from '../../../../lib/utils';
 import { Jelmagyarazat } from './Jelmagyarazat';
@@ -64,6 +64,9 @@ export function VilagTerkep({
     return new Map(adatok.map((o) => [o.kod, orszagSzin(o, mutato, iparag, skala)] as const));
   }, [adatok, mutato, iparag, tartomany]);
 
+  // A jelmagyarázat iparág-chipjeinek számai a SZŰRETLEN adatból (a szűrő váltogatásakor ne ugráljanak); csak iparág szerinti nézetben kellenek.
+  const iparagSzamokAdat = useMemo(() => (mutato.kulcs === 'iparag' ? iparagSzamok(adatok) : null), [adatok, mutato.kulcs]);
+
   const onHover = useCallback<HoverFn>((e, nev, o) => {
     const box = wrapRef.current?.getBoundingClientRect();
     if (!box) return;
@@ -73,7 +76,14 @@ export function VilagTerkep({
 
   const jelmagyarazat = (
     <div className={cn('px-3 pb-3', takart && 'xl:pr-[404px] 2xl:pr-3')}>
-      <Jelmagyarazat mutato={mutato} tartomany={tartomany} csoportok={csoportok} iparag={iparag} onIparag={onIparag} />
+      <Jelmagyarazat
+        mutato={mutato}
+        tartomany={tartomany}
+        csoportok={csoportok}
+        iparag={iparag}
+        iparagSzamok={iparagSzamokAdat}
+        onIparag={onIparag}
+      />
     </div>
   );
   const allapotSzoveg = hiba ? 'A térkép nem tölthető be.' : !poligonok ? 'Térkép betöltése…' : null;
