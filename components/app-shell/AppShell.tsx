@@ -3,19 +3,27 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import type { MenuSzamlalo } from '../../lib/navigacio';
 import type { AppSession } from '../../lib/session';
+import type { Tema } from '../../lib/tema';
 import { AppContext } from './AppContext';
 import type { ValasztEvAction } from './CiklusValaszto';
 import { Fejlec } from './Fejlec';
 import type { LogoutAction } from './LogoutForm';
 import { Oldalsav } from './Oldalsav';
+import { useTema, type ValasztTemaAction } from './useTema';
 
 /** A védett oldalak kerete: oldalsáv, fejléc, tartalom, és a `useApp()` context. */
 export default function AppShell({
-  user, logoutAction, valasztEvAction, olvasatlan: szerverOlvasatlan, menuSzamlalok, ev, evek, oldalsavAlja, children,
+  user, logoutAction, valasztEvAction, valasztTemaAction, tema: kezdoTema, datumSor, olvasatlan: szerverOlvasatlan,
+  menuSzamlalok, ev, evek, oldalsavAlja, children,
 }: {
   user: AppSession;
   logoutAction: LogoutAction;
   valasztEvAction: ValasztEvAction;
+  valasztTemaAction: ValasztTemaAction;
+  /** A színtéma a sütiből (lib/tema.ts); a választás innen kliens-állapot. */
+  tema: Tema;
+  /** A fejlécsáv dátumsora a szerverről (lib/datum.ts `fejlecDatum`), hogy ne térjen el a hidratáláskor. */
+  datumSor: string;
   /** Olvasatlan, nem lezárt ticketek száma a layoutból – a menü-számláló kiindulópontja. */
   olvasatlan: number;
   /** A menüpontok melletti teendő-számlálók a layoutból. */
@@ -40,6 +48,7 @@ export default function AppShell({
   }
   // A context-érték csak tényleges változásnál új objektum: különben minden AppShell-render a
   // useApp() minden fogyasztóját (pl. a teljes térképnézetet) újrarenderelné. A setter stabil.
+  const { tema, effektivSotet, valaszt: valasztTema } = useTema(kezdoTema, valasztTemaAction);
   const app = useMemo(() => ({ user, ev, olvasatlan, setOlvasatlan }), [user, ev, olvasatlan]);
 
   return (
@@ -53,8 +62,20 @@ export default function AppShell({
           logoutAction={logoutAction}
         />
         <div className="flex min-w-0 flex-1 flex-col">
-          <Fejlec szerep={user.role} ev={ev} evek={evek} valasztEvAction={valasztEvAction} />
-          <main className="min-w-0 flex-1 px-[26px] pt-5 pb-11">{children}</main>
+          <Fejlec
+            user={user}
+            ev={ev}
+            evek={evek}
+            valasztEvAction={valasztEvAction}
+            datumSor={datumSor}
+            olvasatlan={olvasatlan}
+            menuSzamlalok={menuSzamlalok}
+            tema={tema}
+            effektivSotet={effektivSotet}
+            valasztTema={valasztTema}
+            logoutAction={logoutAction}
+          />
+          <main className="min-w-0 flex-1 px-8 pt-7 pb-14">{children}</main>
         </div>
       </div>
     </AppContext.Provider>

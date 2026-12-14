@@ -10,6 +10,7 @@ import { aktualisEv } from '../../lib/datum';
 import { orszagByKod } from '../../lib/orszagok';
 import { LOGIN_ROUTE } from '../../lib/routes';
 import { requireSession } from '../../lib/session';
+import { TEMA_COOKIE, temaE } from '../../lib/tema';
 import { mezo } from '../../lib/urlap';
 import { ciklusEvek, ervenyesValasztottEv, EV_COOKIE, parseEv } from '../../lib/valasztott-ev';
 
@@ -58,4 +59,22 @@ export async function valasztEvAction(formData: FormData): Promise<void> {
   revalidatePath('/', 'layout');
   const kod = mezo(formData, 'kod');
   if (kod && orszagByKod(kod)) redirect(`/orszagprofil/${kod}/szerkesztes`);
+}
+
+/**
+ * A színtéma választása (fejléc-kapcsoló, fiókmenü): sütibe írja, és a layoutot revalidálja, hogy a
+ * gyökér layout a következő renderelésnél is az új témát adja. Ismeretlen érték → nem ír semmit. A kliens a
+ * `<html>` osztályát azonnal maga állítja, ez csak a tartós rögzítés.
+ */
+export async function valasztTemaAction(tema: string): Promise<void> {
+  await requireSession();
+  if (!temaE(tema)) return;
+  (await cookies()).set(TEMA_COOKIE, tema, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 60 * 60 * 24 * 365,
+    secure: process.env.NODE_ENV === 'production',
+  });
+  revalidatePath('/', 'layout');
 }

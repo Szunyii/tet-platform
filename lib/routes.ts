@@ -2,7 +2,7 @@
 // használt fix célpontoké.
 import type { KartyaTipus } from './tudastar-szotar';
 
-export const HOME_ROUTE = '/terkep';
+export const HOME_ROUTE = '/attekintes';
 export const LOGIN_ROUTE = '/login';
 
 /** A csatolmány letöltési útvonala (app/api/jelentes/csatolmany/[id]). */

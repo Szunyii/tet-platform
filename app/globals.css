@@ -5,54 +5,121 @@
 @custom-variant dark (&:is(.dark *));
 
 body {
-  background: #f4f5f7;
-  color: #10151d;
+  background: var(--background);
+  color: var(--foreground);
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-::selection { background: #cfe0f7; }
+::selection { background: color-mix(in oklab, var(--ring) 25%, transparent); }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb { background: #c8cfd8; border-radius: 6px; border: 2px solid #f4f5f7; }
+*::-webkit-scrollbar-thumb { background: var(--input); border-radius: 6px; border: 2px solid var(--background); }
 
+/* A régi, shadcn előtti globális osztályok (CLAUDE.md: ne szaporítsd). A színeik 2026-12 óta tokenekből
+   jönnek, hogy a sötét témában is olvashatók legyenek. */
 .mono { font-family: 'IBM Plex Mono', monospace; }
 
-.card { background: #fff; border: 1px solid #dde1e7; border-radius: 6px; }
-.card-h { padding: 12px 15px; border-bottom: 1px solid #eceff3; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; }
+.card-h { padding: 12px 15px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .card-h h3 { margin: 0; font-size: 13px; font-weight: 600; }
-.card-sub { font-size: 11px; color: #6b7684; }
+.card-sub { font-size: 11px; color: var(--muted-foreground); }
 
-.up { font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #8a929e; }
+.up { font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted-foreground); }
 
 .tbl { width: 100%; border-collapse: collapse; }
 .tbl th {
   text-align: left; padding: 8px 10px; font-size: 10.5px; font-weight: 600;
-  letter-spacing: .06em; text-transform: uppercase; color: #8a929e; border-bottom: 1px solid #dde1e7;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); border-bottom: 1px solid var(--border);
 }
-.tbl td { padding: 9px 10px; border-bottom: 1px solid #f0f2f5; font-size: 12.5px; }
+.tbl td { padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
 .tbl th.r, .tbl td.r { text-align: right; }
 .tbl tr.click { cursor: pointer; }
-.tbl tr.click:hover td { background: #f9fafc; }
+.tbl tr.click:hover td { background: var(--muted); }
 
 .pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
 .tag { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 10.5px; font-weight: 600; }
 
 .btn {
-  border: 1px solid #dde1e7; background: #fff; cursor: pointer; padding: 7px 12px;
-  border-radius: 5px; font-size: 11.5px; font-weight: 600; color: #454f5e;
+  border: 1px solid var(--border); background: var(--card); cursor: pointer; padding: 7px 12px;
+  border-radius: 5px; font-size: 11.5px; font-weight: 600; color: var(--foreground);
 }
-.btn.link { color: #1f4e9c; }
+.btn.link { color: var(--link); }
 
 .input {
-  border: 1px solid #dde1e7; border-radius: 5px; padding: 6px 9px; font-size: 12px; background: #fff;
+  border: 1px solid var(--input); border-radius: 5px; padding: 6px 9px; font-size: 12px; background: var(--card);
 }
 
-.muted { color: #6b7684; font-size: 11.5px; }
+.muted { color: var(--muted-foreground); font-size: 11.5px; }
 
-@theme inline { --font-heading: var(--font-sans); --font-sans: var(--font-sans); --font-mono: var(--font-mono); --color-sidebar-ring: var(--sidebar-ring); --color-sidebar-border: var(--sidebar-border); --color-sidebar-accent-foreground: var(--sidebar-accent-foreground); --color-sidebar-accent: var(--sidebar-accent); --color-sidebar-primary-foreground: var(--sidebar-primary-foreground); --color-sidebar-primary: var(--sidebar-primary); --color-sidebar-foreground: var(--sidebar-foreground); --color-sidebar: var(--sidebar); --color-sidebar-halvany: var(--sidebar-halvany); --color-sidebar-menu: var(--sidebar-menu); --color-sidebar-cim: var(--sidebar-cim); --color-sidebar-szamlalo: var(--sidebar-szamlalo); --color-sidebar-hiba: var(--sidebar-hiba); --color-chart-5: var(--chart-5); --color-chart-4: var(--chart-4); --color-chart-3: var(--chart-3); --color-chart-2: var(--chart-2); --color-chart-1: var(--chart-1); --color-ring: var(--ring); --color-input: var(--input); --color-border: var(--border); --color-destructive: var(--destructive); --color-accent-foreground: var(--accent-foreground); --color-accent: var(--accent); --color-muted-foreground: var(--muted-foreground); --color-muted: var(--muted); --color-secondary-foreground: var(--secondary-foreground); --color-secondary: var(--secondary); --color-primary-foreground: var(--primary-foreground); --color-primary: var(--primary); --color-popover-foreground: var(--popover-foreground); --color-popover: var(--popover); --color-card-foreground: var(--card-foreground); --color-card: var(--card); --color-foreground: var(--foreground); --color-background: var(--background); --radius-sm: calc(var(--radius) * 0.6); --radius-md: calc(var(--radius) * 0.8); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) * 1.4); --radius-2xl: calc(var(--radius) * 1.8); --radius-3xl: calc(var(--radius) * 2.2); --radius-4xl: calc(var(--radius) * 2.6); }
+@theme inline { --color-highlight: var(--highlight); --color-highlight-foreground: var(--highlight-foreground); --color-highlight-ink: var(--highlight-ink); --color-link: var(--link); --color-warn: var(--warn); --color-warn-bg: var(--warn-bg); --color-ok: var(--ok); --color-ok-bg: var(--ok-bg); --color-bad: var(--bad); --color-bad-bg: var(--bad-bg); --color-info: var(--info); --color-info-bg: var(--info-bg); --color-fejlec: var(--fejlec); --color-fejlec-border: var(--fejlec-border); --color-sidebar-hover: var(--sidebar-hover); --color-sidebar-ikon: var(--sidebar-ikon); --color-sidebar-ikon-aktiv: var(--sidebar-ikon-aktiv); --color-sidebar-kereso: var(--sidebar-kereso); --shadow-card: var(--arnyek-kartya); --shadow-felugro: var(--arnyek-felugro); --font-heading: var(--font-sans); --font-sans: var(--font-sans); --font-mono: var(--font-mono); --color-sidebar-ring: var(--sidebar-ring); --color-sidebar-border: var(--sidebar-border); --color-sidebar-accent-foreground: var(--sidebar-accent-foreground); --color-sidebar-accent: var(--sidebar-accent); --color-sidebar-primary-foreground: var(--sidebar-primary-foreground); --color-sidebar-primary: var(--sidebar-primary); --color-sidebar-foreground: var(--sidebar-foreground); --color-sidebar: var(--sidebar); --color-sidebar-halvany: var(--sidebar-halvany); --color-sidebar-menu: var(--sidebar-menu); --color-sidebar-cim: var(--sidebar-cim); --color-sidebar-szamlalo: var(--sidebar-szamlalo); --color-sidebar-hiba: var(--sidebar-hiba); --color-chart-5: var(--chart-5); --color-chart-4: var(--chart-4); --color-chart-3: var(--chart-3); --color-chart-2: var(--chart-2); --color-chart-1: var(--chart-1); --color-ring: var(--ring); --color-input: var(--input); --color-border: var(--border); --color-destructive: var(--destructive); --color-accent-foreground: var(--accent-foreground); --color-accent: var(--accent); --color-muted-foreground: var(--muted-foreground); --color-muted: var(--muted); --color-secondary-foreground: var(--secondary-foreground); --color-secondary: var(--secondary); --color-primary-foreground: var(--primary-foreground); --color-primary: var(--primary); --color-popover-foreground: var(--popover-foreground); --color-popover: var(--popover); --color-card-foreground: var(--card-foreground); --color-card: var(--card); --color-foreground: var(--foreground); --color-background: var(--background); --radius-sm: calc(var(--radius) * 0.6); --radius-md: calc(var(--radius) * 0.8); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) * 1.4); --radius-2xl: calc(var(--radius) * 1.8); --radius-3xl: calc(var(--radius) * 2.2); --radius-4xl: calc(var(--radius) * 2.6); }
 
-:root { --font-sans: 'IBM Plex Sans', system-ui, sans-serif; --font-mono: 'IBM Plex Mono', monospace; --background: oklch(1 0 0); --foreground: oklch(0.145 0 0); --card: oklch(1 0 0); --card-foreground: oklch(0.145 0 0); --popover: oklch(1 0 0); --popover-foreground: oklch(0.145 0 0); --primary: oklch(0.205 0 0); --primary-foreground: oklch(0.985 0 0); --secondary: oklch(0.97 0 0); --secondary-foreground: oklch(0.205 0 0); --muted: oklch(0.97 0 0); --muted-foreground: oklch(0.556 0 0); --accent: oklch(0.97 0 0); --accent-foreground: oklch(0.205 0 0); --destructive: oklch(0.577 0.245 27.325); --border: oklch(0.922 0 0); --input: oklch(0.85 0 0); --ring: oklch(0.708 0 0); --chart-1: oklch(0.87 0 0); --chart-2: oklch(0.556 0 0); --chart-3: oklch(0.439 0 0); --chart-4: oklch(0.371 0 0); --chart-5: oklch(0.269 0 0); --radius: 0.625rem; --sidebar: #131a24; --sidebar-foreground: #e7ebf1; --sidebar-primary: #1b3a6b; --sidebar-primary-foreground: #ffffff; --sidebar-accent: #22304a; --sidebar-accent-foreground: #ffffff; --sidebar-border: #232c39; --sidebar-ring: oklch(0.708 0 0); --sidebar-halvany: #8d97a5; --sidebar-menu: #a3adbb; --sidebar-cim: #c3cbd6; --sidebar-szamlalo: #b3261e; --sidebar-hiba: #f2a6a0; }
+:root {
+  /* Paletta a design.html (2026-12) világos témájából. A shadcn-tokenek nevei maradtak; a --input
+     szándékosan sötétebb a --border-nél (CLAUDE.md: az űrlapvezérlők láthatósága). */
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif; --font-mono: 'IBM Plex Mono', monospace;
+  --background: #F2F5FA; --foreground: #0B1A33;
+  --card: #FFFFFF; --card-foreground: #0B1A33;
+  --popover: #FFFFFF; --popover-foreground: #0B1A33;
+  --primary: #0B1D3A; --primary-foreground: #FFFFFF;
+  --secondary: #EEF2F8; --secondary-foreground: #0B1A33;
+  --muted: #F1F4F9; --muted-foreground: #55647F;
+  --accent: #EAF0FB; --accent-foreground: #0B1A33;
+  --destructive: #A1182B;
+  --border: #E1E7F0; --input: #C9D3E2; --ring: #2F5BEA;
+  --chart-1: #2F5BEA; --chart-2: #1F7A4D; --chart-3: #E0A100; --chart-4: #A48BE0; --chart-5: #A1182B;
+  --radius: 0.625rem;
+  /* Kiemelés (a design egyetlen sárgája: számlálók, avatar, sürgős), link és állapotszínek. */
+  --highlight: #FFC845; --highlight-foreground: #0B1A33; --highlight-ink: #8A5A00;
+  --link: #1F5FC4;
+  --warn: #5C3D00; --warn-bg: #FFE7A3;
+  --ok: #1F7A4D; --ok-bg: #DDF3E6;
+  --bad: #A1182B; --bad-bg: #FBE3E6;
+  --info: #164A9E; --info-bg: #DCE8FB;
+  /* A tartalom fölötti fejlécsáv. */
+  --fejlec: radial-gradient(900px 420px at 80% 0%, rgba(91,130,238,.14), transparent 65%), linear-gradient(180deg, #F7F9FD, #EFF3FA);
+  --fejlec-border: #E6EBF3;
+  --arnyek-kartya: 0 1px 2px rgba(11,29,58,.04), 0 10px 30px -18px rgba(11,29,58,.2);
+  --arnyek-felugro: 0 24px 60px -20px rgba(5,12,26,.35);
+  /* Oldalsáv (világos). */
+  --sidebar: #FFFFFF; --sidebar-foreground: #0B1A33;
+  --sidebar-primary: #FFC845; --sidebar-primary-foreground: #0B1A33;
+  --sidebar-accent: #EAF0FB; --sidebar-accent-foreground: #0B1A33;
+  --sidebar-border: #E1E7F0; --sidebar-ring: #2F5BEA;
+  --sidebar-halvany: #6A7A96; --sidebar-menu: #24324D; --sidebar-cim: #0B1A33;
+  --sidebar-szamlalo: #FFC845; --sidebar-hiba: #A1182B;
+  --sidebar-hover: #F1F4F9; --sidebar-ikon: #6A7A96; --sidebar-ikon-aktiv: #1F5FC4; --sidebar-kereso: #F3F6FB;
+}
 
-.dark { --background: oklch(0.145 0 0); --foreground: oklch(0.985 0 0); --card: oklch(0.205 0 0); --card-foreground: oklch(0.985 0 0); --popover: oklch(0.205 0 0); --popover-foreground: oklch(0.985 0 0); --primary: oklch(0.922 0 0); --primary-foreground: oklch(0.205 0 0); --secondary: oklch(0.269 0 0); --secondary-foreground: oklch(0.985 0 0); --muted: oklch(0.269 0 0); --muted-foreground: oklch(0.708 0 0); --accent: oklch(0.269 0 0); --accent-foreground: oklch(0.985 0 0); --destructive: oklch(0.704 0.191 22.216); --border: oklch(1 0 0 / 10%); --input: oklch(1 0 0 / 15%); --ring: oklch(0.556 0 0); --chart-1: oklch(0.87 0 0); --chart-2: oklch(0.556 0 0); --chart-3: oklch(0.439 0 0); --chart-4: oklch(0.371 0 0); --chart-5: oklch(0.269 0 0); --sidebar: oklch(0.205 0 0); --sidebar-foreground: oklch(0.985 0 0); --sidebar-primary: oklch(0.488 0.243 264.376); --sidebar-primary-foreground: oklch(0.985 0 0); --sidebar-accent: oklch(0.269 0 0); --sidebar-accent-foreground: oklch(0.985 0 0); --sidebar-border: oklch(1 0 0 / 10%); --sidebar-ring: oklch(0.556 0 0); }
+.dark {
+  /* A design.html sötét témája. */
+  color-scheme: dark;
+  --background: #070E1C; --foreground: #E6ECF5;
+  --card: #111F38; --card-foreground: #E6ECF5;
+  --popover: #111F38; --popover-foreground: #E6ECF5;
+  --primary: #E6ECF5; --primary-foreground: #0B1A33;
+  --secondary: #16243D; --secondary-foreground: #E6ECF5;
+  --muted: #16243D; --muted-foreground: #A3B1C8;
+  --accent: #1A2E52; --accent-foreground: #E6ECF5;
+  --destructive: #FF8A95;
+  --border: #22324D; --input: #33496D; --ring: #8AB4FF;
+  --chart-1: #8AB4FF; --chart-2: #5BD08F; --chart-3: #FFD976; --chart-4: #C2B0F0; --chart-5: #FF8A95;
+  --highlight: #FFC845; --highlight-foreground: #0B1A33; --highlight-ink: #FFD976;
+  --link: #8AB4FF;
+  --warn: #FFD976; --warn-bg: #4A3A0A;
+  --ok: #5BD08F; --ok-bg: #123323;
+  --bad: #FF8A95; --bad-bg: #3A1219;
+  --info: #9CC0FF; --info-bg: #16294A;
+  --fejlec: radial-gradient(900px 380px at 80% 0%, rgba(76,120,230,.3), transparent 65%), linear-gradient(180deg, #0B1D3A, #0A1830);
+  --fejlec-border: #1C3866;
+  --arnyek-kartya: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.6);
+  --arnyek-felugro: 0 24px 60px -20px rgba(0,0,0,.7);
+  --sidebar: #0B1D3A; --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #FFC845; --sidebar-primary-foreground: #0B1A33;
+  --sidebar-accent: rgba(255,255,255,.1); --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #1C3866; --sidebar-ring: #8AB4FF;
+  --sidebar-halvany: #7F96BD; --sidebar-menu: #D5DFEF; --sidebar-cim: #FFFFFF;
+  --sidebar-szamlalo: #FFC845; --sidebar-hiba: #FF8A95;
+  --sidebar-hover: #16305A; --sidebar-ikon: #AFC1E0; --sidebar-ikon-aktiv: #FFC845; --sidebar-kereso: rgba(255,255,255,.07);
+}
 
 @layer base {
   * {
@@ -62,5 +129,5 @@ body {
   /* A régi, globális link-stílus. Rétegezetten (@layer base), hogy a Tailwind utility-k
      (pl. a buttonVariants text-primary-foreground / no-underline osztályai) felülírhassák:
      rétegezetlenül minden utility-t vertek, és a link-gombok szövege olvashatatlan volt. */
-  a { color: #1f4e9c; text-decoration: none; }
-  a:hover { color: #16376e; text-decoration: underline; } }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { color: color-mix(in oklab, var(--link) 80%, var(--foreground)); text-decoration: underline; } }
