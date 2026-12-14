@@ -280,7 +280,8 @@ export interface IparagSzamok {
 
 /**
  * Iparáganként az első helyen és az összesen kiemelő országok száma, a kapott adatból (a hívó a szűretlen
- * halmazt adja, hogy a számok ne változzanak a szűrővel). Az iparág-jelmagyarázat és az Iparág-választó használja.
+ * halmazt adja, hogy a számok ne változzanak a szűrővel). A `VilagTerkep` számolja, és csak a `Jelmagyarazat`
+ * iparág-chipjei használják; az Iparág-választó nem: az az `AGAZATOK` teljes listáját mutatja, a számoktól függetlenül.
  */
 export function iparagSzamok(adatok: readonly TerkepOrszag[]): IparagSzamok {
   const elso = new Map<string, number>();
@@ -384,7 +385,7 @@ export function szinSkala(m: SzamMutato, t: Tartomany): (v: number) => string {
 /**
  * A térkép fix színei a téma tokenjeiből (CSS-érték, nem hex): világos és sötét témában is működnek. Ezért
  * csak CSS-ként használhatók (inline `style`, SVG `style`-ban a `fill`/`stroke`), JS-szín-számításba nem
- * kerülhetnek. A `light-dark()` a `.dark` `color-scheme: dark`-jához igazodik.
+ * kerülhetnek.
  */
 export const TERKEP_SZINEK = {
   ocean: 'color-mix(in oklab, var(--card) 50%, var(--background))',

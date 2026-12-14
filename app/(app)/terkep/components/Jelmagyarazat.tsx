@@ -70,7 +70,7 @@ export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, cs
     >
       <p className="font-medium">
         {iparagSzamok && iparag ? (
-          `${iparag} – helyezés az országok kiemelt iparágai között`
+          `${iparag} – helyezés az országok kiemelt iparágai között · a térkép húzható és görgethető`
         ) : (
           <>
             {mutato.cimke}
@@ -114,7 +114,9 @@ export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, cs
                   key={c.iparag}
                   type="button"
                   aria-pressed={be}
-                  title={be ? 'Szűrés kikapcsolása' : `${c.elso} ország első helyen, ${c.osszes} bármely helyen emeli ki · kattints a szűréshez`}
+                  title={be
+                    ? `Szűrés kikapcsolása · ${c.elso} ország első helyen, ${c.osszes} bármely helyen emeli ki`
+                    : `${c.elso} ország első helyen, ${c.osszes} bármely helyen emeli ki · kattints a szűréshez`}
                   onClick={() => onIparag(be ? '' : c.iparag)}
                   className={cn(
                     CHIP,
@@ -127,7 +129,9 @@ export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, cs
                 </button>
               );
             })}
-            {iparagSzamok.nincs > 0 && (
+            {/* Szűrő nélkül a térképen ezek a semleges színt kapják; kiválasztott iparágnál halványak (már a „nem emeli
+                ki” alatt számítanak), ezért a semleges mintájú chip ilyenkor félrevezetne. */}
+            {iparagSzamok.nincs > 0 && !iparag && (
               <span className={CHIP}>
                 <Negyzet szin={TERKEP_SZINEK.semleges} /> nincs kiemelt iparág <b className="font-medium text-muted-foreground tabular-nums">{iparagSzamok.nincs}</b>
               </span>

@@ -118,7 +118,9 @@ body {
   --lila: #C9B6F5; --lila-bg: #2A1F4A;
   --terkep-halvany: var(--muted);
   /* Sötétben a kártya felé keverve a gyengébb fokozatok a sötét szárazföldbe olvadnának (az Űripar-szürke már a
-     teljes színével is közel áll hozzá), ezért a világos szürkéskék felé fakulnak: a fokozat a telítettségen látszik. */
+     teljes színével is közel áll hozzá), ezért a világos szürkéskék felé keverünk: így a gyengébb fokozatok jól
+     elütnek a sötét szárazföldtől, de világosabbak az 1. helyezés színénél. A szürkés iparágaknál (Űripar,
+     Anyagtudomány, Építőipar) a fokozatokat így csak a világosság különbözteti meg. */
   --terkep-fokozat-alap: var(--muted-foreground);
   --fejlec: radial-gradient(900px 380px at 80% 0%, rgba(76,120,230,.3), transparent 65%), linear-gradient(180deg, #0B1D3A, #0A1830);
   --fejlec-border: #1C3866;

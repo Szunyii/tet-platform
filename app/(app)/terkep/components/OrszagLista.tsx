@@ -76,13 +76,17 @@ interface SorProps {
 /**
  * Az ország kiemelt iparágainak pöttysora (a prioritás sorrendjében): egy pötty iparáganként, a színe a
  * térképpel közös `AGAZAT_SZINEK`-ből (inline style, mint a csoportcím pötty). Kiválasztott iparágnál annak
- * pöttye nagyobb és kerettel kiemelt, a többi halvány. A felolvasó elől rejtett, a tartalom a `title`-ben van.
+ * pöttye nagyobb és kerettel kiemelt, a többi halvány. A felolvasó elől rejtett; a `title` az egérrel böngészőknek
+ * olvashatóvá teszi a pöttyök jelentését, a felolvasó és a billentyűzet egyenértékese az adatlap (`ProfilKivonat`)
+ * számozott iparág-listája. A sor `w-fit max-w-full overflow-hidden`: sok (akár 21) pötty se lógjon a név oszlopából
+ * a posztfelirat vagy az összehasonlítás gombja alá, és a `title` csak a pöttyök fölött jelenjen meg, ne az üres
+ * sorvégen; az 1 px-es `p-px` a pöttyök keretének (`ring-1`) helye, amit az `overflow-hidden` különben levágna.
  */
 function IparagPottyok({ iparagak, kiemelt }: { iparagak: readonly Agazat[]; kiemelt?: string }) {
   return (
     <span
       aria-hidden
-      className="mt-0.5 flex h-2 items-center gap-1"
+      className="mt-px flex h-2.5 w-fit max-w-full items-center gap-1 overflow-hidden p-px"
       title={`Kiemelt iparágak: ${iparagak.map((i, n) => `${n + 1}. ${i}`).join(', ')}`}
     >
       {iparagak.map((i) => {
@@ -183,15 +187,22 @@ export function OrszagLista({
 }) {
   const [kereses, setKereses] = useState('');
   const torloGomb = useRef<HTMLButtonElement>(null);
+  const iparagValaszto = useRef<HTMLSelectElement>(null);
   const fokuszTorlore = useRef(false);
-  // A csoportcím-gombbal bekapcsolt szűrő után a csoportok helyezés-fokozatokra váltanak (más kulcs, a cím `<p>`),
-  // ezért a megnyomott gomb kikerül a DOM-ból és a fókusz a `body`-ra esne. A jelzőt csak a csoportcím-kattintás
-  // állítja; a layout-effekt – az új `iparag`-gal együtt renderelt – törlő gombra viszi, a természetes következő
-  // lépésre (visszavonás). Minden `iparag`-váltásnál elhasználódik, hogy egy későbbi váltás ne vegye el a fókuszt.
+  const fokuszValasztora = useRef(false);
+  // Két gomb kerül ki a DOM-ból, miközben a fókuszt tartja, és a fókusz a `body`-ra esne. (1) A csoportcím-gombbal
+  // bekapcsolt szűrő után a csoportok helyezés-fokozatokra váltanak (más kulcs, a cím `<p>`): a layout-effekt – az új
+  // `iparag`-gal együtt renderelt – a törlő gombra viszi a fókuszt, a természetes következő lépésre (visszavonás).
+  // (2) Az X gombbal kikapcsolt szűrőnél maga az X tűnik el: a fókusz az Iparág-választóra kerül, ahonnan újra lehet
+  // választani. A jelzőket csak ez a két kattintás állítja, és minden `iparag`-váltásnál elhasználódnak, hogy egy
+  // későbbi váltás – a választóból vagy a jelmagyarázat chipjéről, ahol a vezérlő megmarad – ne vegye el a fókuszt.
   useLayoutEffect(() => {
-    if (!fokuszTorlore.current) return;
+    const torlore = fokuszTorlore.current;
+    const valasztora = fokuszValasztora.current;
     fokuszTorlore.current = false;
-    if (iparag !== '') torloGomb.current?.focus();
+    fokuszValasztora.current = false;
+    if (torlore && iparag !== '') torloGomb.current?.focus();
+    else if (valasztora && iparag === '') iparagValaszto.current?.focus();
   }, [iparag]);
   const q = kulcsa(kereses);
   const talal = (o: TerkepOrszag) => !q || kulcsa(o.nev).includes(q) || o.kod.toLowerCase() === q;
@@ -240,7 +251,8 @@ export function OrszagLista({
     lista = lathato.length === 0 ? nincsTalalat : lathato.map(({ cs, orszagok }) => {
       // Iparág szerinti csoportosításnál, szűrő nélkül a csoportcím szűrőgomb (a design `.gh`-ja): az iparágat
       // (bármely helyen) kiemelő országokra szűr. Kiválasztott iparágnál a csoportok helyezés-fokozatok, azok
-      // nem szűrőgombok (`cs.szuro` null) – ilyenkor a szűrő az X gombbal vagy a jelmagyarázat chipjével szűnik meg.
+      // nem szűrőgombok (`cs.szuro` null) – ilyenkor a szűrő az X gombbal vagy az Iparág nézet jelmagyarázatának
+      // chipjével szűnik meg (a fokozat-csoportok csak ott léteznek, és csak akkor, ha az iparágat valaki kiemeli).
       const szuro = cs.szuro;
       const cim = (
         <>
@@ -323,14 +335,25 @@ export function OrszagLista({
         )}
         <div className="flex items-center gap-2">
           <label htmlFor="iparag-szuro" className="w-14 shrink-0 text-[13px] font-medium text-muted-foreground">Iparág</label>
-          <NativeSelect id="iparag-szuro" value={iparag} onChange={(e) => onIparag(e.target.value)}>
+          <NativeSelect ref={iparagValaszto} id="iparag-szuro" value={iparag} onChange={(e) => onIparag(e.target.value)}>
             <option value="">Mind</option>
             {AGAZATOK.map((i) => <option key={i} value={i}>{i}</option>)}
           </NativeSelect>
-          {/* Kiválasztott iparágnál a csoportcímek helyezés-fokozatok (nem szűrőgombok), ezért a szűrő itt,
-              vagy a jelmagyarázat chipjén kapcsolható ki. */}
+          {/* Minden nézetben ez az egyetlen közös, mindig elérhető törlés: kiválasztott iparágnál a csoportcímek
+              helyezés-fokozatok (nem szűrőgombok), a jelmagyarázat chipje pedig csak az Iparág nézetben, és csak
+              olyan iparágnál van, amelyet legalább egy ország kiemel. Az X eltűnése után a fókusz a választóra kerül. */}
           {iparag && (
-            <Button ref={torloGomb} type="button" variant="ghost" size="icon-sm" aria-label="Iparág-szűrő törlése" onClick={() => onIparag('')}>
+            <Button
+              ref={torloGomb}
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Iparág-szűrő törlése"
+              onClick={() => {
+                fokuszValasztora.current = true;
+                onIparag('');
+              }}
+            >
               <X />
             </Button>
           )}

@@ -226,8 +226,9 @@ export function ProfilKivonat({
               <section>
                 <Cimke>Kiemelt iparágak</Cimke>
                 {/* Számozott lista: a sorrend a prioritás (a térkép helyezés-fokozatai és a tooltip súlya erre épül). A
-                    sorszám látható szöveg, nem rejtett: a felolvasó is mondja, a `list-none` miatt nincs külön lista-jel. */}
-                <ol className="flex list-none flex-col gap-1.5">
+                    sorszám látható szöveg, nem `aria-hidden`: a felolvasó is mondja, mert a lista-jelölőt a Tailwind
+                    preflight (`list-style: none`) amúgy is elrejti, így a sorszámot nem pótolja lista-jel. */}
+                <ol className="flex flex-col gap-1.5">
                   {o.iparagak.map((i, n) => (
                     <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="w-5 shrink-0 text-[12px] text-muted-foreground tabular-nums">{n + 1}.</span>
