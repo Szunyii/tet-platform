@@ -8,7 +8,7 @@ import { getValasztottEv } from '../../../lib/valasztott-ev';
 import { valasztEvAction } from '../actions';
 import { TerkepNezet } from './components/TerkepNezet';
 
-export const metadata: Metadata = { title: 'Országprofil' };
+export const metadata: Metadata = { title: 'Országprofilok' };
 
 export default async function TerkepPage({
   searchParams,

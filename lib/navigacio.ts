@@ -51,9 +51,9 @@ export const UTVONALAK: readonly Utvonal[] = [
   },
   {
     href: '/terkep',
-    cim: 'Országprofil',
-    alcim: 'A TéT attasé-posztok térképen, a beküldött országprofilok kivonatával',
-    menu: { ikon: '◍', felirat: 'Országprofil', alHrefek: ['/orszagprofil'], csoport: 'halozat' },
+    cim: 'Országprofilok',
+    alcim: 'A választott ciklus profiljai. Válassz országot a térképen vagy a listában.',
+    menu: { ikon: '◍', felirat: 'Országprofilok', alHrefek: ['/orszagprofil'], csoport: 'halozat' },
   },
   {
     href: '/orszagprofil',

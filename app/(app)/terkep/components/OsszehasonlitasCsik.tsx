@@ -6,9 +6,9 @@ import { Badge } from '../../../../components/ui/badge';
 import { VS_MAX } from '../../../../lib/osszehasonlitas';
 
 /**
- * A panel tetején: az összehasonlítás-halmaz chipjei az országok színével (a térkép mellett ez a
- * jelmagyarázat) és egy állapotszöveg. Az összehasonlítás magától megjelenik a térkép alatt, amint
- * `minimum` ország van a halmazban, ezért itt nincs gomb.
+ * Az atlasz fölötti eszközsávban: az összehasonlítás-halmaz chipjei az országok színével (a térkép
+ * mellett ez a jelmagyarázat) és egy állapotszöveg. Az összehasonlítás magától megjelenik a térkép alatt,
+ * amint `minimum` ország van a halmazban; ilyenkor az állapotszöveg oda ugró link.
  */
 export function OsszehasonlitasCsik({ orszagok, szinek, minimum, vsTele, onKivesz }: {
   /** A halmaz rekordjai a hozzáadás sorrendjében. */
@@ -26,9 +26,9 @@ export function OsszehasonlitasCsik({ orszagok, szinek, minimum, vsTele, onKives
     ? `Legfeljebb ${VS_MAX} ország`
     : orszagok.length < minimum
       ? 'Válassz még egy országot'
-      : 'Az összehasonlítás a térkép alatt';
+      : null;
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-card px-3.5 py-3 text-[12.5px] shadow-card ring-1 ring-border">
+    <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[12.5px]">
       <span className="mr-0.5 font-medium text-muted-foreground">Összehasonlítás:</span>
       {orszagok.map((o) => (
         // h-6 + overflow-visible: a Badge alapból h-5 és overflow-hidden, ami levágná a gomb fókuszgyűrűjét.
@@ -46,7 +46,14 @@ export function OsszehasonlitasCsik({ orszagok, szinek, minimum, vsTele, onKives
           </button>
         </Badge>
       ))}
-      <span className="ml-auto text-muted-foreground">{allapot}</span>
+      {orszagok.length === 0 ? (
+        <span className="text-muted-foreground">válassz országot a lista „+” gombjával</span>
+      ) : (
+        <>
+          {allapot && <span className="text-muted-foreground">· {allapot}</span>}
+          {orszagok.length >= minimum && <a href="#osszehasonlitas" className="text-link">Ugrás az összehasonlításhoz ↓</a>}
+        </>
+      )}
     </div>
   );
 }

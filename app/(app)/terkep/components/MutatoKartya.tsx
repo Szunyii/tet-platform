@@ -50,7 +50,7 @@ function Sav({ v, skala, szin, nulla, jelolo }: {
 /**
  * Egy számszerű mutató az összehasonlításban: országonként egy sáv közös, nulláról induló skálán (a
  * kiválasztottak és Magyarország értékeiből, a mutató `felsoHatar`-ával), a halmaz sorrendjében – így
- * minden kártyán ugyanott áll az ország. Kétsoros sorok, mint a RangsorPanel-en: fent a név és az
+ * minden kártyán ugyanott áll az ország. Kétsoros sorok, mint az OrszagLista rangsorában: fent a név és az
  * érték, alatta a sáv. Alul Magyarország szürke sávja; a fekete jelölő minden ország sávján a magyar
  * szintet mutatja.
  */

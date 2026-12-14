@@ -54,6 +54,7 @@
     "@types/topojson-specification": "^1.0.5",
     "auth": "^1.7.26",
     "drizzle-kit": "^0.31.10",
+    "flag-icons": "^7.8.0",
     "postcss": "^8.5.28",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.13",

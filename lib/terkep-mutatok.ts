@@ -11,9 +11,10 @@ import { formatSzam } from './szam';
 import { huOsszevet } from './rendezes';
 import type { TerkepOrszag } from '../db/queries/orszagprofil';
 import { AGAZATOK, AGAZAT_SZINEK, ALLAPOTOK, ALLAPOT_CIMKE, ALLAPOT_SZINEK, BLOKK_KULCSOK } from './orszagprofil-szotar';
+import { hazaiE, ORSZAG_REGIOK, orszagRegio, type RegioKulcs } from './orszagok';
 
 const MUTATO_KULCSOK = [
-  'iparag', 'allapot',
+  'iparag', 'regio', 'allapot',
   'gdpEgyFore', 'gdp', 'gdpNovekedes', 'lakossag', 'gerd', 'kitoltottseg', 'rendezvenyDb',
 ] as const;
 export type MutatoKulcs = (typeof MUTATO_KULCSOK)[number];
@@ -54,6 +55,16 @@ export type Mutato = SzamMutato | KategoriaMutato;
 /** Az iparágnál a kategória neve maga a felirat; az egységes `cimkek` mező kedvéért azonosság-térkép. */
 export const IPARAG_CIMKEK: Readonly<Record<string, string>> = Object.fromEntries(AGAZATOK.map((i) => [i, i]));
 
+/** A régió szerinti csoportosítás színei (a design.html `REGF`-je); kulcs = `RegioKulcs`. */
+export const REGIO_SZINEK: Readonly<Record<RegioKulcs, string>> = {
+  europa: '#6F9BE8',
+  azsia: '#4FB6C9',
+  kozelKelet: '#E07A6E',
+  afrika: '#CDB25A',
+  amerika: '#A48BE0',
+};
+const REGIO_CIMKEK: Readonly<Record<string, string>> = Object.fromEntries(ORSZAG_REGIOK.map((r) => [r.kulcs, r.cimke]));
+
 /** Kulcsonként egy mutató; a kimerítő kulcs-térkép miatt egy kihagyott kulcs fordítási hiba. */
 const MUTATO_TABLA: { [K in MutatoKulcs]: Mutato & { kulcs: K } } = {
   iparag: {
@@ -61,6 +72,12 @@ const MUTATO_TABLA: { [K in MutatoKulcs]: Mutato & { kulcs: K } } = {
     kategoria: (o) => o.iparagak[0] ?? null,
     sorrend: AGAZATOK, szinek: AGAZAT_SZINEK, cimkek: IPARAG_CIMKEK, csakHasznalt: true,
     nincsCimke: 'nincs kiemelt iparág',
+  },
+  regio: {
+    kulcs: 'regio', tipus: 'kategoria', cimke: 'Régió',
+    kategoria: (o) => orszagRegio(o.kod) ?? null,
+    sorrend: ORSZAG_REGIOK.map((r) => r.kulcs), szinek: REGIO_SZINEK, cimkek: REGIO_CIMKEK, csakHasznalt: true,
+    nincsCimke: 'nincs régió',
   },
   allapot: {
     kulcs: 'allapot', tipus: 'kategoria', cimke: 'Profil állapota',
@@ -90,6 +107,8 @@ export const SZAM_MUTATOK: readonly SzamMutato[] = MUTATOK.filter((m): m is Szam
 export const KATEGORIA_MUTATOK: readonly KategoriaMutato[] = MUTATOK.filter((m): m is KategoriaMutato => m.tipus === 'kategoria');
 
 export const ALAP_MUTATO: MutatoKulcs = 'iparag';
+/** Az első számszerű mutató: a lista „Mutató” szegmense erre vált, ha addig kategorikus mutató volt kiválasztva. */
+export const ALAP_SZAM_MUTATO: MutatoKulcs = 'gdpEgyFore';
 
 function isMutatoKulcs(v: string): v is MutatoKulcs {
   return (MUTATO_KULCSOK as readonly string[]).includes(v);
@@ -211,6 +230,17 @@ export function szamlaloSzoveg(adatok: readonly TerkepOrszag[], r: Rangsor | nul
   if (r) return `${r.sorok.length} ország adattal · ${r.adatNelkul.length} adat nélkül`;
   if (iparag) return `${szures(adatok, iparag).length} ország emeli ki ezt az iparágat`;
   return `${adatok.length} ország · ${adatok.filter((o) => o.allapot === 'friss').length} profil (${ev})`;
+}
+
+/**
+ * Az országlista sorának jobb oldali felirata (a design `.crow small`-ja): a hazai országnál „központ”,
+ * székhelyes attasénál „N poszt”, csak regionális lefedésnél „régiós”, attasé nélkül „–”.
+ */
+export function posztFelirat(o: TerkepOrszag): string {
+  if (hazaiE(o.kod)) return 'központ';
+  const sajat = o.attasek.filter((a) => a.szekhelyKod === o.kod).length;
+  if (sajat > 0) return `${sajat} poszt`;
+  return o.attasek.length > 0 ? 'régiós' : '–';
 }
 
 /** A csoport React-kulcsa (a kategória nélküli csoporté fix). */

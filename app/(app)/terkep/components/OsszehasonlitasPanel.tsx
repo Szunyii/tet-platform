@@ -58,7 +58,7 @@ export const OsszehasonlitasPanel = memo(function OsszehasonlitasPanel({
 }) {
   const kozos = { orszagok, szinek, hazai };
   return (
-    <Card>
+    <Card id="osszehasonlitas" className="scroll-mt-4">
       <CardHeader className="flex items-start gap-2">
         <div className="min-w-0">
           <CardTitle role="heading" aria-level={2} className="text-[19px]">Összehasonlítás</CardTitle>

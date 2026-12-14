@@ -4,16 +4,14 @@ import { Check, Plus, X } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { TerkepOrszag } from '../../../../db/queries/orszagprofil';
-import { AllapotBadge } from '../../../../components/orszagprofil/AllapotBadge';
 import { AgazatBadge } from '../../../../components/orszagprofil/AgazatBadge';
-import { Badge } from '../../../../components/ui/badge';
 import { Button, buttonVariants } from '../../../../components/ui/button';
 import { Card, CardContent, CardFooter, CardTitle } from '../../../../components/ui/card';
 import { useApp } from '../../../../components/app-shell/AppContext';
 import { attaseFelirat, attaseNelkulFelirat, vezetoJelzes, type OrszagAttase } from '../../../../lib/attase-orszag';
 import { monogram } from '../../../../lib/nev';
-import { hazaiE } from '../../../../lib/orszagok';
-import { BLOKK_KULCSOK, MEZO_CIMKEK } from '../../../../lib/orszagprofil-szotar';
+import { hazaiE, ORSZAG_REGIOK, orszagRegio } from '../../../../lib/orszagok';
+import { AGAZAT_SZINEK, BLOKK_KULCSOK, MEZO_CIMKEK } from '../../../../lib/orszagprofil-szotar';
 import { formatSzam as sz } from '../../../../lib/szam';
 import { ertekEsHely, SKALA_SZINEK, type Mutato, type Rangsor } from '../../../../lib/terkep-mutatok';
 import { cn } from '../../../../lib/utils';
@@ -72,36 +70,75 @@ export function ProfilKivonat({
   // A térképen választott számszerű mutató értéke és helyezése (a szűrt rangsorban); undefined = kategorikus
   // mutató. A szűrő által kizárt ország nincs a rangsorban (`helyezett` hamis), de értéke lehet.
   const ertek = mutato.tipus === 'szam' ? ertekEsHely(o, mutato, rangsor) : undefined;
+  const iparag = o.iparagak[0] ?? null;
+  const iparagSzin = iparag ? AGAZAT_SZINEK[iparag] : undefined;
+  const regio = ORSZAG_REGIOK.find((r) => r.kulcs === orszagRegio(o.kod))?.cimke;
+  const sajatPoszt = o.attasek.filter((at) => at.szekhelyKod === o.kod).length;
+  const [posztSzam, posztCimke] = hazaiE(o.kod)
+    ? ['–', 'központ']
+    : sajatPoszt > 0
+      ? [String(sajatPoszt), 'saját poszt']
+      : o.attasek.length > 0
+        ? [String(o.attasek.length), 'regionális lefedés']
+        : ['0', 'nincs poszt'];
+  const zaszlo = `/zaszlok/${o.kod.toLowerCase()}.svg`;
   return (
-    <Card className="gap-0 py-0">
-      {/* Fejléc: a design „dcover”-e – halvány színátmenet, kód és állapot, nagy országnév, bezárás. */}
-      <div className="flex items-start gap-3 border-b bg-[linear-gradient(160deg,var(--muted),var(--accent))] px-5 pt-5 pb-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span aria-hidden className="inline-grid h-6 min-w-[34px] place-items-center rounded-[7px] bg-card px-1.5 text-[11px] font-semibold tracking-[.04em] text-muted-foreground ring-1 ring-border">
-              {o.kod}
-            </span>
-            <AllapotBadge allapot={o.allapot} ev={o.ev} />
-            {o.allapot !== 'nincs' && (
-              <Badge variant="secondary" className="bg-card text-[12.5px] ring-1 ring-border">
-                {o.mentettDb}/{BLOKK_KULCSOK.length} blokk · {o.rendezvenyDb} rendezvény
-              </Badge>
-            )}
-          </div>
-          <CardTitle className="mt-2 text-[26px] leading-tight tracking-[-.02em] break-words">{o.nev}</CardTitle>
-        </div>
+    <Card role="region" className="h-full gap-0 overflow-hidden py-0 shadow-felugro" aria-labelledby="kivonat-cim">
+      {/* Fejléc: a design „dcover”-e – a zászló elmosott háttérként és kis kártyaként, fölötte a régió, az év és
+          a nagy országnév, jobbra fent a bezárás. A zászló a public/zaszlok alól jön (scripts/zaszlok.mjs). */}
+      <div className="relative h-[150px] shrink-0 overflow-hidden bg-[linear-gradient(160deg,var(--muted),var(--accent))]">
+        <div
+          aria-hidden
+          className="absolute -inset-10 scale-110 bg-cover bg-center opacity-45 blur-[34px] saturate-[1.15]"
+          style={{ backgroundImage: `url(${zaszlo})` }}
+        />
+        <div aria-hidden className="absolute inset-0 bg-linear-to-r from-muted/95 via-muted/75 to-muted/30" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- kis, statikus SVG; a next/image itt nem ad semmit */}
+        <img
+          src={zaszlo}
+          alt=""
+          className="absolute right-4 bottom-4 z-[1] h-[57px] w-[76px] rounded-lg object-cover shadow-[0_0_0_1px_rgba(11,29,58,.1),0_10px_24px_-10px_rgba(11,29,58,.4)]"
+        />
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="shrink-0 rounded-[10px] bg-card/80 ring-1 ring-border hover:bg-card"
-          aria-label="Bezárás"
+          className="absolute top-3 right-3 z-[2] rounded-[10px] bg-card/80 ring-1 ring-border backdrop-blur-md hover:bg-card"
+          aria-label="Adatlap bezárása"
           onClick={onClose}
         >
           <X className="size-4" />
         </Button>
+        <div className="absolute right-[104px] bottom-4 left-5 z-[1]">
+          <p className="text-[12.5px] leading-snug text-muted-foreground">
+            {[regio, o.ev !== null ? `profil ${o.ev}` : 'nincs profil', o.allapot !== 'nincs' ? `${o.mentettDb}/${BLOKK_KULCSOK.length} blokk · ${o.rendezvenyDb} rendezvény` : null].filter(Boolean).join(' · ')}
+          </p>
+          <CardTitle id="kivonat-cim" role="heading" aria-level={2} className="mt-0.5 text-[28px] leading-[1.05] tracking-[-.02em] break-words">{o.nev}</CardTitle>
+        </div>
       </div>
-      <CardContent className="flex flex-col gap-5 py-5">
+      <div className="grid shrink-0 grid-cols-[.8fr_1.4fr_.8fr] gap-2 px-5 pt-[18px]">
+        <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-muted p-3">
+          <b className="text-[22px] leading-[1.1] tabular-nums">{posztSzam}</b>
+          <span className="text-[12.5px] text-muted-foreground">{posztCimke}</span>
+        </div>
+        <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-muted p-3">
+          <b className="flex min-w-0 items-start gap-1.5 text-[14px] leading-[1.3]" title={iparag ?? undefined}>
+            {/* Inline style szándékosan: a szín a térképpel közös szótárból (AGAZAT_SZINEK) jön. */}
+            {iparagSzin && <span aria-hidden className="mt-[5px] size-[9px] shrink-0 rounded-full" style={{ background: iparagSzin }} />}
+            <span className="line-clamp-2">{iparag ?? 'nincs megadva'}</span>
+          </b>
+          <span className="text-[12.5px] text-muted-foreground">kiemelt iparág</span>
+        </div>
+        <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-muted p-3">
+          <b className={cn('text-[22px] leading-[1.1]', o.allapot === 'friss' ? 'text-ok' : o.allapot === 'elavult' ? 'text-warn' : 'text-muted-foreground')}>
+            {o.allapot === 'friss' ? '✓' : o.allapot === 'elavult' ? '!' : '–'}
+          </b>
+          <span className="text-[12.5px] text-muted-foreground">
+            {o.allapot === 'friss' ? 'profil aktuális' : o.allapot === 'elavult' ? `elavult (${o.ev})` : 'nincs profil'}
+          </span>
+        </div>
+      </div>
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto py-5">
         {ertek !== undefined && (
           // Inline style szándékosan: a doboz színe a térkép skálájának középső fokozata, a kártya színével
           // keverve (világosban halványzöld, sötétben mélyzöld) – ez köti a sort a térkép aktuális
@@ -124,7 +161,7 @@ export function ProfilKivonat({
           </p>
         )}
         <section>
-          <Cimke>{o.attasek.length > 1 ? 'Attasék' : 'Attasé'}</Cimke>
+          <Cimke>TéT posztok</Cimke>
           {o.attasek.length === 0 ? (
             <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">{attaseNelkulFelirat(o.kod)}</p>
           ) : (
@@ -198,14 +235,14 @@ export function ProfilKivonat({
           </>
         )}
       </CardContent>
-      <CardFooter className="flex flex-col items-stretch gap-2">
+      <CardFooter className="flex shrink-0 flex-col items-stretch gap-2">
         {/* A design „Teljes profil megnyitása” gombja: teljes szélességű, kitöltött; a többi művelet alatta, másodlagosan. */}
-        <Link href={`/orszagprofil/${o.kod}`} className={cn(buttonVariants(), 'w-full')}>Teljes profil</Link>
+        <Link href={`/orszagprofil/${o.kod}`} className={cn(buttonVariants(), 'w-full')}>Teljes profil megnyitása</Link>
         <div className="flex flex-wrap items-center gap-2">
           {/* Attasé nélkül (pl. a hazai profilnál) nincs poszt, akinek írni lehetne. A cn() nem fölösleges: a
               tailwind-merge kiveszi az alap `border-transparent`-et, nélküle az outline link kerete eltűnne. */}
           {o.attasek.length > 0 && (
-            <Link href="/kommunikacio" className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}>Üzenet a poszttal</Link>
+            <Link href="/kommunikacio" className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}>Üzenet a posztnak</Link>
           )}
           {/* Magyarország a halmazba nem vehető fel; ha viszonyítási alap (a hívó `hazai`-jából, tehát a
               `hazaiRekord` szerint), a gomb helyén tájékoztató szöveg, különben (pl. csak attasé-hozzárendelés
