@@ -8,7 +8,9 @@ import type { FelevSzam } from '../../../../lib/ertekeles-idoszak';
 import { ORSZAG_REGIOK, orszagNev, orszagRegio, type RegioKulcs } from '../../../../lib/orszagok';
 import { isSzakasz, SZAKASZOK, type Szakasz } from '../../../../lib/tevekenyseg-szotar';
 import { tevekenysegUrl } from '../../../../lib/tevekenyseg-szuro';
+import { cn } from '../../../../lib/utils';
 import { SzuroLink } from './AttaseNezet';
+import { KARTYA, SZURO_TALCA } from './stilus';
 
 /** A „Mind” opció értéke: a Base UI Select üres stringet nem tud választható értékként kezelni. */
 const MIND = '__mind';
@@ -83,12 +85,12 @@ export function AdminSzurok({
   const vanAktiv = Boolean(ertekek.attase || ertekek.regio || ertekek.orszag || ertekek.szakasz || ertekek.felev);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <div
         role="group"
         aria-label="Szűrők"
         aria-busy={pending}
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-3"
+        className={cn(KARTYA, 'flex flex-wrap items-end gap-3 p-4')}
       >
         <SzuroSelect
           id="admin-szuro-attase"
@@ -122,7 +124,7 @@ export function AdminSzurok({
       </div>
 
       {ful === 'tevekenysegek' && (
-        <div role="group" aria-label="Félév szűrése" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Félév szűrése" className={SZURO_TALCA}>
           <SzuroLink href={tevekenysegUrl({ ful, ...ertekek, felev: null })} aktiv={ertekek.felev === null}>
             Mind
           </SzuroLink>

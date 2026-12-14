@@ -1,5 +1,6 @@
 'use client';
 
+import { PlusIcon } from 'lucide-react';
 import { unstable_rethrow } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -19,10 +20,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import type { CelSor } from '../../../../db/queries/munkaterv';
 import { szempontByKulcs } from '../../../../lib/ertekeles-szotar';
 import { orszagNev } from '../../../../lib/orszagok';
+import { cn } from '../../../../lib/utils';
 import { torolCelAction } from '../actions';
 import { CelAllapotDialog } from './CelAllapotDialog';
 import { CelDialog } from './CelDialog';
-import { CelAllapotJelveny, TablaDoboz, TORDELHETO_GOMB } from './TervReszek';
+import { CelAllapotJelveny, KARTYA, KARTYA_CIM, TablaDoboz, TORDELHETO_GOMB } from './TervReszek';
 
 /**
  * A táblázat üzemmódja: `szerkeszt` a szerkeszthető terv, `allapot` az attasé jóváhagyott terve, `felulir` a központ
@@ -140,9 +142,9 @@ function AllapotCella({ cel }: { cel: CelSor }) {
   return (
     <div className="flex flex-col items-start gap-1">
       <CelAllapotJelveny allapot={cel.allapot} />
-      {cel.allapotMegjegyzes && <p className="text-xs wrap-anywhere whitespace-pre-line">{cel.allapotMegjegyzes}</p>}
+      {cel.allapotMegjegyzes && <p className="text-[13px] wrap-anywhere whitespace-pre-line">{cel.allapotMegjegyzes}</p>}
       {cel.allapotModositottaNev && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-[12px] text-muted-foreground">
           {cel.allapotFelulirva ? 'A központ felülírta' : 'Rögzítette'}: {cel.allapotModositottaNev}
         </p>
       )}
@@ -170,26 +172,27 @@ export function CelTabla({
   const vanMuvelet = mod !== 'olvas';
 
   return (
-    <section aria-labelledby="celok-cim" className="flex min-w-0 flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="celok-cim" className="text-sm font-semibold">
+    <section aria-labelledby="celok-cim" className={cn(KARTYA, 'flex flex-col')}>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 pb-4">
+        <h3 id="celok-cim" className={KARTYA_CIM}>
           Célok
         </h3>
         {mod === 'szerkeszt' && (
-          <Button type="button" variant="outline" size="sm" className={TORDELHETO_GOMB} onClick={uj.nyit}>
-            + Új cél
+          <Button type="button" variant="outline" className={TORDELHETO_GOMB} onClick={uj.nyit}>
+            <PlusIcon aria-hidden="true" />
+            Új cél
           </Button>
         )}
       </div>
 
       {celok.length === 0 ? (
-        <div ref={doboz} tabIndex={-1} className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-          <p className="rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
+        <div ref={doboz} tabIndex={-1} className="mx-5 mb-5 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
             A tervben még nincs cél.
           </p>
         </div>
       ) : (
-        <TablaDoboz ref={doboz} cimke="A terv céljai">
+        <TablaDoboz ref={doboz} cimke="A terv céljai" keret={false}>
           <Table className="min-w-[56rem]">
             <TableHeader>
               <TableRow>
@@ -206,7 +209,7 @@ export function CelTabla({
                 <TableRow key={c.id}>
                   <TableCell className="max-w-64 align-top font-medium break-words whitespace-normal">
                     {c.kozpontiCelId !== null && (
-                      <span className="mr-1.5 inline-block rounded bg-foreground px-1.5 py-px text-[10.5px] font-semibold text-background">
+                      <span className="mr-1.5 inline-block rounded-full bg-info-bg px-2 py-px text-[11.5px] font-semibold text-info">
                         Központi
                       </span>
                     )}

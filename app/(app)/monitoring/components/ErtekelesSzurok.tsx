@@ -8,6 +8,7 @@ import { parseFelevSzam, type FelevSzam } from '../../../../lib/ertekeles-idosza
 import { FOKOZATOK, isFokozat, isSzempontKulcs, SZEMPONTOK } from '../../../../lib/ertekeles-szotar';
 import { szuroUrl, type ErtekelesSzuro } from '../../../../lib/ertekeles-szuro';
 import { ORSZAG_REGIOK } from '../../../../lib/orszagok';
+import { KARTYA } from './stilus';
 
 /** A „Mind" opció értéke: a Base UI Select üres stringet nem tud választható értékként kezelni. */
 const MIND = '__mind';
@@ -99,7 +100,7 @@ export function ErtekelesSzurok({
       role="group"
       aria-label="Szűrők"
       aria-busy={pending}
-      className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] items-end gap-3 rounded-xl border border-border bg-card p-3"
+      className={`${KARTYA} grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] items-end gap-3 px-5 py-4`}
     >
       <CimkesSelect
         id="szuro-felev"

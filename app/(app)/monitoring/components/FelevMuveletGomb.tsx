@@ -115,13 +115,13 @@ export function FelevMuveletGomb({
         disabled={pending || tiltasOka !== undefined}
         focusableWhenDisabled
         aria-describedby={tiltasOka !== undefined ? okId : undefined}
-        className="h-auto min-h-8 max-w-full py-1 whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50"
+        className="h-auto min-h-9 max-w-full px-4 py-1.5 whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50"
         onClick={() => (megerosites ? setOpen(true) : futtat())}
       >
         {pending ? szoveg.folyamatban : szoveg.gomb}
       </Button>
       {tiltasOka !== undefined && (
-        <p id={okId} className="text-[12px] wrap-anywhere text-muted-foreground @3xl:text-right">
+        <p id={okId} className="text-[12.5px] wrap-anywhere text-muted-foreground @3xl:text-right">
           {tiltasOka}
         </p>
       )}
@@ -143,7 +143,7 @@ export function FelevMuveletGomb({
               <AlertDialogDescription>
                 {megerosites.leiras(felev)}{' '}
                 {figyelmeztetes !== undefined && (
-                  <span className="mt-2 block font-medium wrap-anywhere text-amber-800">{figyelmeztetes}</span>
+                  <span className="mt-2 block rounded-lg bg-warn-bg px-2.5 py-1.5 font-medium wrap-anywhere text-warn">{figyelmeztetes}</span>
                 )}
               </AlertDialogDescription>
             </AlertDialogHeader>

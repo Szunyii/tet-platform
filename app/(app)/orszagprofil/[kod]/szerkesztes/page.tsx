@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Fragment, type ComponentType } from 'react';
 import { buttonVariants } from '../../../../../components/ui/button';
+import { Card } from '../../../../../components/ui/card';
 import { getProfil } from '../../../../../db/queries/orszagprofil';
 import { aktualisEv, formatDatumIdo } from '../../../../../lib/datum';
 import { orszagByKod } from '../../../../../lib/orszagok';
@@ -60,20 +61,32 @@ export default async function SzerkesztesPage({ params }: { params: Promise<{ ko
   const szerkeszthet = canEditProfil(session, kod, ev, most);
   if (!szerkeszthet && !canEditProfil(session, kod, most, most)) notFound();
 
-  const fejlec = (
-    <div className="flex flex-wrap items-center gap-3">
-      <h2 className="text-lg font-semibold">{orszag.nev} – profil szerkesztése</h2>
-      <span className="text-sm text-muted-foreground">Év: {ev}</span>
-      <Link href={`/orszagprofil/${kod}`} className={cn('ml-auto', buttonVariants({ variant: 'outline' }))}>
-        Megtekintés
-      </Link>
-    </div>
+  // Fejléc-kártya az olvasó nézet nyelvén (halvány színátmenet, kód, nagy cím, művelet jobbra). A `leiras`
+  // a szerkeszthető ágon a kártyába kerül, a NemSzerkeszthetoEv ágon nincs.
+  const fejlec = (leiras?: string) => (
+    <Card className="gap-0 py-0">
+      <div className="flex flex-wrap items-start gap-4 bg-[linear-gradient(160deg,var(--muted),var(--accent))] px-6 py-5">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span aria-hidden className="inline-grid h-6 min-w-[34px] place-items-center rounded-[7px] bg-card px-1.5 text-[11px] font-semibold tracking-[.04em] text-muted-foreground ring-1 ring-border">
+              {kod}
+            </span>
+            <span className="rounded-full bg-card px-2.5 py-0.5 text-[12.5px] font-medium ring-1 ring-border">Év: {ev}</span>
+          </div>
+          <h2 className="mt-2 text-[26px] leading-tight font-semibold tracking-[-.02em] break-words">{orszag.nev} – profil szerkesztése</h2>
+          {leiras && <p className="mt-1 text-sm text-muted-foreground">{leiras}</p>}
+        </div>
+        <Link href={`/orszagprofil/${kod}`} className={cn(buttonVariants({ variant: 'outline' }))}>
+          Megtekintés
+        </Link>
+      </div>
+    </Card>
   );
 
   if (!szerkeszthet) {
     return (
-      <div className="flex max-w-4xl flex-col gap-4">
-        {fejlec}
+      <div className="flex max-w-4xl flex-col gap-6">
+        {fejlec()}
         <NemSzerkeszthetoEv kod={kod} ev={ev} most={most} action={valasztEvAction} />
       </div>
     );
@@ -92,11 +105,8 @@ export default async function SzerkesztesPage({ params }: { params: Promise<{ ko
   };
 
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
-      {fejlec}
-      <p className="text-sm text-muted-foreground">
-        Minden blokk külön menthető; a mentett blokkok azonnal megjelennek a térképen és a profil oldalon.
-      </p>
+    <div className="flex max-w-4xl flex-col gap-6">
+      {fejlec('Minden blokk külön menthető; a mentett blokkok azonnal megjelennek a térképen és a profil oldalon.')}
       {/* key={ev}: az App Router a cookie-ból jövő évet nem veszi az állapot-kulcsba, így
           évváltásnál a 9 blokk kliens-állapota (a beírt, nem mentett értékek) különben
           átcsúszna a másik évre. */}

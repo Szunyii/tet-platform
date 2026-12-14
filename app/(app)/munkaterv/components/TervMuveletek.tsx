@@ -19,7 +19,7 @@ import {
   visszanyitAction,
 } from '../actions';
 import { TervMegjegyzesDialog } from './TervMegjegyzesDialog';
-import { TORDELHETO_GOMB } from './TervReszek';
+import { KARTYA, KARTYA_CIM, TORDELHETO_GOMB } from './TervReszek';
 
 /** A párbeszédablak záró animációja: ennyi idő után dől el, hogy a fókusz visszatalált-e a helyére. */
 const ZARO_ANIMACIO_MS = 250;
@@ -72,18 +72,18 @@ function MuveletSzakasz({ verzio, hiba, children }: { verzio: number; hiba: stri
   }, [verzio]);
 
   return (
-    <section aria-labelledby="terv-muveletek-cim" className="flex flex-col gap-2">
+    <section aria-labelledby="terv-muveletek-cim" className={cn(KARTYA, 'flex flex-col gap-3 p-5')}>
       <h3
         id="terv-muveletek-cim"
         ref={cim}
         tabIndex={-1}
-        className="w-fit max-w-full rounded-sm text-sm font-semibold wrap-anywhere outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className={cn(KARTYA_CIM, 'w-fit max-w-full rounded-sm wrap-anywhere outline-none focus-visible:ring-3 focus-visible:ring-ring/50')}
       >
         Műveletek
       </h3>
       {children}
       {hiba && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-[13px] text-destructive">
           {hiba}
         </p>
       )}
@@ -93,7 +93,7 @@ function MuveletSzakasz({ verzio, hiba, children }: { verzio: number; hiba: stri
 
 function Megjegyzes({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <p id={id} className="text-xs text-muted-foreground">
+    <p id={id} className="text-[13px] text-muted-foreground">
       {children}
     </p>
   );

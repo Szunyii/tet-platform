@@ -1,5 +1,6 @@
 'use client';
 
+import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
@@ -21,7 +22,10 @@ export function UjFelhasznaloDialog({ orszagTagok }: { orszagTagok: OrszagTagok 
   const { open, setOpen, kulcs, nyit } = useNyitas();
   return (
     <>
-      <Button onClick={nyit}>Új felhasználó</Button>
+      <Button onClick={nyit}>
+        <PlusIcon aria-hidden="true" />
+        Új felhasználó
+      </Button>
       {kulcs > 0 && <UjFelhasznaloModal key={kulcs} open={open} onOpenChange={setOpen} orszagTagok={orszagTagok} />}
     </>
   );

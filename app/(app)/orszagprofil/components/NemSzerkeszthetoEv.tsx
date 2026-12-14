@@ -1,3 +1,4 @@
+import { CalendarClock } from 'lucide-react';
 import Link from 'next/link';
 import { SzerkesztesGomb } from '../../../../components/orszagprofil/SzerkesztesGomb';
 import { buttonVariants } from '../../../../components/ui/button';
@@ -21,8 +22,12 @@ export function NemSzerkeszthetoEv({
 }) {
   return (
     <Card>
-      <CardContent>
-        <p>
+      {/* Üres-állapot minta: ikon halvány négyzetben, mellette a magyarázat. */}
+      <CardContent className="flex items-start gap-4">
+        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+          <CalendarClock className="size-5" />
+        </span>
+        <p className="pt-2.5">
           A(z) {ev}. évi profil csak megtekinthető; szerkeszteni a(z) {most}. évi profilt lehet.
         </p>
       </CardContent>

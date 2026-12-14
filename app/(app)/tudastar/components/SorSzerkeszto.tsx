@@ -80,8 +80,8 @@ export function SorSzerkeszto<L extends SorLista>({
   return (
     <div className="flex flex-col gap-3">
       {value.map((s, i) => (
-        <fieldset key={s._id} className="flex flex-col gap-3 rounded-lg border border-input p-3">
-          <legend className="px-1 text-xs text-muted-foreground">
+        <fieldset key={s._id} className="flex flex-col gap-3 rounded-xl border border-border bg-muted/50 p-4">
+          <legend className="px-1 text-xs font-medium text-muted-foreground">
             {i + 1}. {egyseg}
           </legend>
           <div className="grid gap-3 sm:grid-cols-2">

@@ -32,7 +32,7 @@ function UjLapLink({
 
 /**
  * Az új bejegyzés oldal oldalpanelje: a beadó legutóbbi bejegyzései, hogy írás közben lássa, miről
- * jelentett már. Széles képernyőn a form mellett ragadós (a fejléc alatt), a lista a panelen belül
+ * jelentett már. Széles képernyőn a form mellett ragadós (a lap tetején), a lista a panelen belül
  * görget; keskenyebb képernyőn a form alatt áll. `tobbOrszag`-nál a bejegyzés országát is kiírja.
  */
 export function KorabbiBejegyzesek({
@@ -45,7 +45,7 @@ export function KorabbiBejegyzesek({
   tobbOrszag: boolean;
 }) {
   return (
-    <Card size="sm" className="w-full max-w-3xl xl:sticky xl:top-[5.5rem] xl:max-h-[calc(100dvh-7.5rem)]">
+    <Card className="w-full max-w-3xl xl:sticky xl:top-6 xl:max-h-[calc(100dvh-3rem)]">
       <CardHeader>
         <CardTitle role="heading" aria-level={2}>
           Korábbi bejegyzéseid
@@ -68,13 +68,13 @@ export function KorabbiBejegyzesek({
                 <UjLapLink
                   href={`/jelentesek/${r.id}`}
                   title={r.targy}
-                  className="line-clamp-2 font-medium break-words underline-offset-2 hover:underline"
+                  className="line-clamp-2 font-semibold break-words underline-offset-2 hover:text-link hover:underline"
                 >
                   {r.targy}
                 </UjLapLink>
-                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted-foreground">
                   <KategoriaBadge kulcs={r.kategoria} />
-                  <span>{formatDatum(r.createdAt)}</span>
+                  <span className="tabular-nums">{formatDatum(r.createdAt)}</span>
                   {tobbOrszag && <span>{orszagNev(r.orszag)}</span>}
                 </div>
               </li>
@@ -86,7 +86,7 @@ export function KorabbiBejegyzesek({
         <CardFooter>
           <UjLapLink
             href="/jelentesek"
-            className="inline-flex items-center gap-1 text-xs font-medium underline-offset-2 hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-medium text-link underline-offset-2 hover:underline"
           >
             Összes bejegyzésed
             <ArrowUpRightIcon className="size-3.5" aria-hidden />

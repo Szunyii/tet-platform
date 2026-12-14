@@ -21,6 +21,7 @@ import { KihagyasDialog } from './KihagyasDialog';
 import { MunkatervKartya } from './MunkatervKartya';
 import { OsszPanel } from './OsszPanel';
 import { FOKUSZ_OSZTALY, PANEL_CIM_OSZTALY, SzempontPanel } from './SzempontPanel';
+import { KARTYA, KIS_CIM } from './stilus';
 
 /** Egy fül be nem mentett tartalma. A fokozat szövegként, üres: még nincs választás. */
 export interface Piszkozat {
@@ -84,7 +85,7 @@ function kezdoVerziok(p: MunkalapProps): Record<MunkalapFul, number | null> {
 }
 
 const FUL_OSZTALY =
-  'block w-full rounded-md px-2 py-2 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-[#1f4e9c] focus-visible:ring-inset aria-disabled:cursor-default';
+  'block w-full rounded-xl px-3 py-2.5 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-disabled:cursor-default';
 
 function Ful({
   cim,
@@ -105,9 +106,9 @@ function Ful({
       aria-current={aktiv ? 'step' : undefined}
       aria-disabled={tiltott || undefined}
       onClick={onValaszt}
-      className={cn(FUL_OSZTALY, aktiv && 'bg-[#e6edf8] shadow-[inset_3px_0_0_#1f4e9c] hover:bg-[#e6edf8]')}
+      className={cn(FUL_OSZTALY, aktiv && 'bg-accent shadow-[inset_3px_0_0_var(--link)] hover:bg-accent')}
     >
-      <span className="mb-1 block text-[12.5px] font-medium wrap-anywhere">{cim}</span>
+      <span className="mb-1.5 block text-[13.5px] font-semibold wrap-anywhere">{cim}</span>
       {children}
     </button>
   );
@@ -176,18 +177,18 @@ function MunkalapTorzs({ fokuszKell, ...props }: MunkalapProps & { fokuszKell: R
   };
 
   return (
-    <div className="grid items-start gap-2.5 @[56rem]:grid-cols-[13.5rem_minmax(0,1fr)_19rem]">
-      <div className="flex min-w-0 flex-col gap-2.5">
-        <nav aria-label="A minősítés szempontjai" className="rounded-xl border border-border bg-card p-1.5">
+    <div className="grid items-start gap-4 @[56rem]:grid-cols-[15rem_minmax(0,1fr)_20rem]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <nav aria-label="A minősítés szempontjai" className={`${KARTYA} p-2`}>
           <ul className="flex flex-col gap-0.5">
             {SZEMPONTOK.map((s, i) => {
               const cim = `${i + 1}. ${s.nev}`;
               if (s.kulcs === 'orszagismeret' && automatikus) {
                 return (
-                  <li key={s.kulcs} className="px-2 py-2">
-                    <span className="mb-1 block text-[12.5px] font-medium wrap-anywhere text-muted-foreground">{cim}</span>
+                  <li key={s.kulcs} className="px-3 py-2.5">
+                    <span className="mb-1.5 block text-[13.5px] font-semibold wrap-anywhere text-muted-foreground">{cim}</span>
                     <MinositesJelveny fokozat={0} />
-                    <span className="mt-1 block text-[11px] text-muted-foreground">
+                    <span className="mt-1.5 block text-[12px] text-muted-foreground">
                       Automatikus, nem szerkeszthető: az attasé nem relációs vezető.
                     </span>
                   </li>
@@ -201,7 +202,7 @@ function MunkalapTorzs({ fokuszKell, ...props }: MunkalapProps & { fokuszKell: R
                 </li>
               );
             })}
-            <li className="mt-1 border-t border-border pt-1">
+            <li className="mt-1.5 border-t border-border pt-1.5">
               <Ful cim="Összminősítés" aktiv={lathato === 'ossz'} tiltott={folyamatban} onValaszt={() => valt('ossz')}>
                 <MinositesJelveny fokozat={sor.osszFokozat ?? undefined} />
               </Ful>
@@ -220,7 +221,7 @@ function MunkalapTorzs({ fokuszKell, ...props }: MunkalapProps & { fokuszKell: R
           disabled={folyamatban}
           focusableWhenDisabled
           onClick={kihagyas.nyit}
-          className={cn('h-auto min-h-8 py-1.5 text-[12.5px] whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50', FOKUSZ_OSZTALY)}
+          className={cn('h-auto min-h-9 py-1.5 text-[13px] whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50', FOKUSZ_OSZTALY)}
         >
           Attasé kihagyása a félévből
         </Button>
@@ -303,13 +304,13 @@ function Kihagyott({
   }
 
   return (
-    <section aria-labelledby="kihagyott-cim" className="rounded-xl border border-border bg-card p-4">
+    <section aria-labelledby="kihagyott-cim" className={`${KARTYA} px-5 py-[18px]`}>
       <h3 id="kihagyott-cim" ref={cimRef} tabIndex={-1} className={PANEL_CIM_OSZTALY}>
         Ebben a félévben nem értékelt
       </h3>
-      <p className="mt-2 text-[11px] font-semibold text-muted-foreground">A kihagyás oka</p>
-      <p className="mt-0.5 text-[13px] whitespace-pre-line wrap-anywhere">{sor.kimaradasOka ?? '–'}</p>
-      <p className="mt-2 text-[12px] text-muted-foreground">
+      <p className={`mt-3 ${KIS_CIM}`}>A kihagyás oka</p>
+      <p className="mt-1 text-[14px] whitespace-pre-line wrap-anywhere">{sor.kimaradasOka ?? '–'}</p>
+      <p className="mt-3 text-[13px] text-muted-foreground">
         A már rögzített minősítések megmaradtak, de amíg az attasé ki van hagyva, nem számítanak bele az összesítésekbe.
       </p>
       <Button
@@ -317,7 +318,7 @@ function Kihagyott({
         disabled={pending}
         focusableWhenDisabled
         onClick={visszavesz}
-        className={cn('mt-3 h-auto min-h-8 py-1.5 whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50', FOKUSZ_OSZTALY)}
+        className={cn('mt-4 h-auto min-h-9 py-1.5 whitespace-normal aria-disabled:pointer-events-none aria-disabled:opacity-50', FOKUSZ_OSZTALY)}
       >
         {pending ? 'Visszavétel…' : 'Visszavétel az értékelésbe'}
       </Button>

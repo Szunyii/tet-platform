@@ -28,17 +28,17 @@ export function OsszehasonlitasCsik({ orszagok, szinek, minimum, vsTele, onKives
       ? 'Válassz még egy országot'
       : 'Az összehasonlítás a térkép alatt';
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-2 text-xs">
-      <span className="text-muted-foreground">Összehasonlítás:</span>
+    <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-card px-3.5 py-3 text-[12.5px] shadow-card ring-1 ring-border">
+      <span className="mr-0.5 font-medium text-muted-foreground">Összehasonlítás:</span>
       {orszagok.map((o) => (
         // h-6 + overflow-visible: a Badge alapból h-5 és overflow-hidden, ami levágná a gomb fókuszgyűrűjét.
-        <Badge key={o.kod} variant="outline" className="h-6 gap-1 overflow-visible bg-background pr-1">
+        <Badge key={o.kod} variant="outline" className="h-7 gap-1.5 overflow-visible bg-card pr-1 pl-2.5 text-[12.5px]">
           {/* Inline style szándékosan: a szín az összehasonlítás palettájából jön (VS_SZINEK). */}
           <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: szinek[o.kod] }} />
           {o.nev}
           <button
             type="button"
-            className="rounded-full p-0.5 outline-none hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="rounded-full p-1 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
             aria-label={`${o.nev} kivétele`}
             onClick={() => onKivesz(o.kod)}
           >

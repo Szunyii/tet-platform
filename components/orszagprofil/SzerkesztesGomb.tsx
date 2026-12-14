@@ -13,9 +13,10 @@ import { KuldGomb } from '../form/KuldGomb';
  * állapotából adódó „Profil kitöltése" a form-ágon félrevezető lenne, hiszen az az aktuális
  * évet szerkeszti); ha nincs megadva, a `felirat` megy oda is.
  * Ha egyik sem szerkeszthető: nem renderel semmit. A jogot a hívó számolja (canEditProfil).
+ * A `valtozat` csak megjelenés (alapból kitöltött; a térkép kivonatán másodlagos, `outline`).
  */
 export function SzerkesztesGomb({
-  kod, most, szerkeszthetEv, szerkeszthetMost, action, felirat, feliratMost, className,
+  kod, most, szerkeszthetEv, szerkeszthetMost, action, felirat, feliratMost, className, valtozat = 'default',
 }: {
   kod: string;
   most: number;
@@ -25,10 +26,11 @@ export function SzerkesztesGomb({
   felirat: string;
   feliratMost?: string;
   className?: string;
+  valtozat?: 'default' | 'outline';
 }) {
   if (szerkeszthetEv) {
     return (
-      <Link href={`/orszagprofil/${kod}/szerkesztes`} className={cn(buttonVariants(), className)}>{felirat}</Link>
+      <Link href={`/orszagprofil/${kod}/szerkesztes`} className={cn(buttonVariants({ variant: valtozat }), className)}>{felirat}</Link>
     );
   }
   if (!szerkeszthetMost) return null;
@@ -36,7 +38,7 @@ export function SzerkesztesGomb({
     <form action={action} className={className}>
       <input type="hidden" name="ev" value={most} />
       <input type="hidden" name="kod" value={kod} />
-      <KuldGomb>{feliratMost ?? felirat} ({most})</KuldGomb>
+      <KuldGomb variant={valtozat}>{feliratMost ?? felirat} ({most})</KuldGomb>
     </form>
   );
 }

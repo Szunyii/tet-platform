@@ -5,7 +5,7 @@ import { HAZAI_SZIN, listaMatrix } from '../../../../lib/osszehasonlitas';
 import { cn } from '../../../../lib/utils';
 
 /** A magyar oszlop: halvány háttér és szaggatott bal szegély (fejléc és cellák), a mutatókártya magyar elválasztójának tónusával. */
-const HU_OSZLOP = 'w-8 border-l border-dashed border-foreground/20 bg-muted text-center';
+const HU_OSZLOP = 'w-8 border-l border-dashed border-input bg-muted text-center';
 
 /** Az elem szerepel a listában: pötty az ország színében (Magyarországnál rombusz), felolvasónak „van”. */
 function Van({ szin, rombusz }: { szin: string; rombusz?: boolean }) {
@@ -60,8 +60,8 @@ export function ListaMatrix<T extends string>({ cim, sorrend, elemek, orszagok, 
   );
   const oszlopSzam = 1 + orszagok.length + (hazai ? 1 : 0);
   return (
-    <section className="flex min-w-0 flex-col gap-1 rounded-lg border p-3">
-      <h4 className="text-sm font-medium">{cim}</h4>
+    <section className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-card p-3.5">
+      <h4 className="text-[13.5px] font-semibold">{cim}</h4>
       {matrix.csoportok.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nincs adat.</p>
       ) : (
@@ -76,14 +76,14 @@ export function ListaMatrix<T extends string>({ cim, sorrend, elemek, orszagok, 
                 <tr>
                   <td />
                   {orszagok.map((o) => (
-                    <th key={o.kod} scope="col" className="w-7 px-0.5 pb-1 text-center font-mono text-[11px] font-semibold">
-                      {/* Inline style szándékosan: a kód az ország színében, mint a fejléc-kártyán. */}
-                      <span aria-hidden style={{ color: szinek[o.kod] }}>{o.kod}</span>
+                    <th key={o.kod} scope="col" className="w-7 px-0.5 pb-1 text-center text-[11px] font-semibold">
+                      {/* Inline style szándékosan: a kód az ország színében (a --foreground felé keverve), mint a fejléc-kártyán. */}
+                      <span aria-hidden style={{ color: `color-mix(in oklab, ${szinek[o.kod]} 80%, var(--foreground))` }}>{o.kod}</span>
                       <span className="sr-only">{o.nev}</span>
                     </th>
                   ))}
                   {hazai && (
-                    <th scope="col" className={cn(HU_OSZLOP, 'px-0.5 pb-1 font-mono text-[11px] font-semibold')}>
+                    <th scope="col" className={cn(HU_OSZLOP, 'px-0.5 pb-1 text-[11px] font-semibold')}>
                       <span aria-hidden>HU</span>
                       <span className="sr-only">Magyarország</span>
                     </th>
@@ -96,14 +96,14 @@ export function ListaMatrix<T extends string>({ cim, sorrend, elemek, orszagok, 
                     <th
                       scope="rowgroup"
                       colSpan={oszlopSzam}
-                      className="pt-2.5 pb-0.5 text-left text-[11px] font-medium tracking-wide text-muted-foreground uppercase"
+                      className="pt-3 pb-1 text-left text-[12px] font-medium text-muted-foreground"
                     >
                       {cs.cimke}
                     </th>
                   </tr>
                   {cs.sorok.map((s) => (
                     // A hover a széles kártyán a címke és a pöttyei közti utat könnyíti.
-                    <tr key={s.elem} className="hover:bg-muted/50">
+                    <tr key={s.elem} className="hover:bg-muted/60">
                       <th scope="row" className="py-0.5 pr-2 text-left font-normal">{s.elem}</th>
                       {orszagok.map((o, i) => (
                         <td key={o.kod} className="text-center">

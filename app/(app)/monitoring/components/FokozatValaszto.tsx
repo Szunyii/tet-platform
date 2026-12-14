@@ -43,9 +43,9 @@ function Opcio({
     <label
       htmlFor={id}
       className={cn(
-        'flex cursor-pointer gap-2 rounded-md border border-input px-2.5 py-2 hover:bg-muted/50',
-        'has-checked:border-[#1f4e9c] has-checked:bg-[#f3f7fd] has-checked:shadow-[inset_0_0_0_1px_#1f4e9c]',
-        'has-focus-visible:ring-2 has-focus-visible:ring-[#1f4e9c] has-focus-visible:ring-offset-1',
+        'flex cursor-pointer gap-2.5 rounded-xl border border-input px-3 py-2.5 hover:bg-muted',
+        'has-checked:border-ring has-checked:bg-accent has-checked:shadow-[inset_0_0_0_1px_var(--ring)]',
+        'has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-1 has-focus-visible:ring-offset-card',
         kulon && 'mt-1 border-dashed',
       )}
     >
@@ -59,14 +59,14 @@ function Opcio({
         onChange={() => onValaszt(ertek)}
         aria-labelledby={nevId}
         aria-describedby={leiras ? leirasId : undefined}
-        className="mt-0.5 size-3.5 shrink-0 accent-[#1f4e9c] outline-none"
+        className="mt-0.5 size-3.5 shrink-0 accent-ring outline-none"
       />
       <span className="min-w-0">
-        <span id={nevId} className="block text-[12.5px] leading-snug font-semibold">
+        <span id={nevId} className="block text-[13.5px] leading-snug font-semibold">
           {nev}
         </span>
         {leiras && (
-          <span id={leirasId} className="mt-0.5 block text-[11.5px] leading-snug text-muted-foreground">
+          <span id={leirasId} className="mt-0.5 block text-[12.5px] leading-snug text-muted-foreground">
             {leiras}
           </span>
         )}
@@ -99,8 +99,8 @@ export function FokozatValaszto({
 }) {
   const negyFokozat = FOKOZATOK.filter((f) => f.ertek !== NEM_ERTEKELHETO);
   return (
-    <fieldset role="radiogroup" className="flex min-w-0 flex-col gap-1.5" {...leiroAttr(errors, 'fokozat')}>
-      <legend className="mb-1.5 text-[11px] font-semibold text-muted-foreground">{legend}</legend>
+    <fieldset role="radiogroup" className="flex min-w-0 flex-col gap-2" {...leiroAttr(errors, 'fokozat')}>
+      <legend className="mb-2 text-[12.5px] font-semibold text-muted-foreground">{legend}</legend>
       {negyFokozat.map((f, i) => (
         <Opcio
           key={f.ertek}

@@ -242,20 +242,29 @@ export function szinSkala(m: SzamMutato, t: Tartomany): (v: number) => string {
   return (v) => SKALA_INTERPOLATOR(a(v));
 }
 
+/**
+ * A térkép fix színei a téma tokenjeiből (CSS-érték, nem hex): világos és sötét témában is működnek. Ezért
+ * csak CSS-ként használhatók (inline `style`, SVG `style`-ban a `fill`/`stroke`), JS-szín-számításba nem
+ * kerülhetnek. A `light-dark()` a `.dark` `color-scheme: dark`-jához igazodik.
+ */
 export const TERKEP_SZINEK = {
-  ocean: '#f4f7fb',
-  gombKontur: '#dde1e7',
-  racs: '#e7ebf1',
+  ocean: 'color-mix(in oklab, var(--card) 50%, var(--background))',
+  gombKontur: 'var(--input)',
+  racs: 'var(--border)',
   /** Ország aktív attasé és profil nélkül. */
-  szarazfold: '#e6eaef',
-  hatar: '#ffffff',
-  /** Az iparág-szűrő által kizárt (attasés vagy profilos) ország – a szárazföldnél érezhetően sötétebb, hogy elváljon tőle. */
-  halvany: '#ced5dd',
+  szarazfold: 'var(--border)',
+  hatar: 'var(--card)',
+  /**
+   * Az iparág-szűrő által kizárt (attasés vagy profilos) ország – világosban a szárazföldnél érezhetően
+   * sötétebb, sötétben a szárazföld és az óceán közé süllyed (a világosabb a sötét ágazatszínekkel – pl.
+   * Űripar – összemosódna).
+   */
+  halvany: 'light-dark(var(--input), var(--muted))',
   /** Kategória nélküli (pl. nincs kiemelt iparág). */
-  semleges: '#5f6b7a',
+  semleges: 'var(--muted-foreground)',
   /** A sraffozás csíkja (számszerű mutató, nincs érték). */
-  nincsAdat: '#c5ccd6',
-  kontur: '#10151d',
+  nincsAdat: 'var(--input)',
+  kontur: 'var(--foreground)',
 } as const;
 
 /**

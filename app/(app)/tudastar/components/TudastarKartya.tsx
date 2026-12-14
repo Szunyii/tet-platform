@@ -11,11 +11,11 @@ import type { Mozgatas } from './MozgatoGombok';
 /**
  * Egy kártya a kategória-oldalon. Intézmény: összefoglaló, „Részletek →” és honlap. Lista: bevezető, a
  * sorok (név · megjegyzés · link) és a hasznos linkek; részletoldala nincs. Az `id` a menü és a keresési
- * találat horgonya; a `scroll-mt` a ragadós fejléc alá görget.
+ * találat horgonya; a `scroll-mt` egy kis térközt hagy fölötte a horgonyra ugráskor.
  */
 export function TudastarKartya({ kartya, mozgatas }: { kartya: Kartya; mozgatas?: Mozgatas }) {
   return (
-    <Card id={kartyaHorgony(kartya.slug)} className="scroll-mt-24">
+    <Card id={kartyaHorgony(kartya.slug)} className="scroll-mt-6">
       <CardHeader>
         <Badge variant="secondary" className="w-fit">
           {TIPUS_CIMKE[kartya.tipus]}

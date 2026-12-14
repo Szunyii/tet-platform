@@ -13,7 +13,7 @@ import type { Mutato } from '../../../../lib/terkep-mutatok';
 import { cn } from '../../../../lib/utils';
 
 /** A fejléc-kártyák közös kerete; balra a színcsík (`Csik`) helye. */
-const KARTYA = 'relative flex flex-col items-start gap-1.5 overflow-hidden rounded-lg border py-2.5 pr-2.5 pl-4';
+const KARTYA = 'relative flex flex-col items-start gap-1.5 overflow-hidden rounded-xl border border-border bg-card py-3 pr-3 pl-4';
 
 /** A kártya bal szélén az ország színe – ugyanez a sávoké és a mátrix-pöttyöké. */
 function Csik({ szin }: { szin: string }) {
@@ -76,8 +76,9 @@ export function OsszehasonlitasFejlec({ orszagok, szinek, hazai, jeloltek, mutat
           <Csik szin={szinek[o.kod]} />
           <span className="flex w-full items-start gap-1.5">
             <NevGomb o={o} onKivalaszt={onKivalaszt} />
-            {/* Inline style szándékosan: a kód a saját színben, mint a mátrix oszlopfejlécében. */}
-            <span className="mt-0.5 font-mono text-[11px] font-semibold" style={{ color: szinek[o.kod] }}>{o.kod}</span>
+            {/* Inline style szándékosan: a kód a saját színben (a `--foreground` felé keverve, hogy sötét témában is
+                olvasható legyen), mint a mátrix oszlopfejlécében. */}
+            <span className="mt-0.5 text-[11px] font-semibold tracking-[.04em]" style={{ color: `color-mix(in oklab, ${szinek[o.kod]} 80%, var(--foreground))` }}>{o.kod}</span>
             <Button
               type="button"
               variant="ghost"
@@ -107,11 +108,11 @@ export function OsszehasonlitasFejlec({ orszagok, szinek, hazai, jeloltek, mutat
         </div>
       )}
       {hazai && (
-        <div className={cn(KARTYA, 'border-dashed border-foreground/20 bg-muted/40')}>
+        <div className={cn(KARTYA, 'border-dashed border-input bg-muted')}>
           <Csik szin={HAZAI_SZIN} />
           <span className="flex w-full flex-wrap items-start gap-1.5">
             <NevGomb o={hazai} onKivalaszt={onKivalaszt} />
-            <Badge variant="secondary" className="ml-auto">viszonyítási alap</Badge>
+            <Badge variant="secondary" className="ml-auto bg-card ring-1 ring-border">viszonyítási alap</Badge>
           </span>
           <AttaseEsAllapot o={hazai} />
         </div>

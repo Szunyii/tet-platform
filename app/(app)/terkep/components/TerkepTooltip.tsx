@@ -34,7 +34,7 @@ function mutatoSor(o: TerkepOrszag, mutato: Mutato, rangsor: Rangsor | null): st
  * Egy attasénál nincs címke: ott a vezetőség automatikus (mint a profil oldalán).
  */
 function AttaseSorok({ o }: { o: TerkepOrszag }) {
-  if (o.attasek.length === 0) return <p className="text-background/70">{attaseNelkulFelirat(o.kod)}</p>;
+  if (o.attasek.length === 0) return <p className="text-muted-foreground">{attaseNelkulFelirat(o.kod)}</p>;
   const rejtett = o.attasek.length - ATTASE_MAX;
   return (
     <ul className="mt-0.5 mb-1 flex flex-col gap-1">
@@ -45,14 +45,14 @@ function AttaseSorok({ o }: { o: TerkepOrszag }) {
             {vezetoJelzes(o.attasek, a) && (
               <>
                 {' '}
-                <span className="ml-1 rounded-sm bg-background/20 px-1 text-[10px] font-medium whitespace-nowrap">relációs vezető</span>
+                <span className="ml-1 rounded-full bg-info-bg px-1.5 py-px text-[10.5px] font-medium whitespace-nowrap text-info">relációs vezető</span>
               </>
             )}
           </p>
-          {a.reszterulet && <p className="line-clamp-2 text-background/60">{a.reszterulet}</p>}
+          {a.reszterulet && <p className="line-clamp-2 text-muted-foreground">{a.reszterulet}</p>}
         </li>
       ))}
-      {rejtett > 0 && <li className="text-background/70">+{rejtett} további attasé</li>}
+      {rejtett > 0 && <li className="text-muted-foreground">+{rejtett} további attasé</li>}
     </ul>
   );
 }
@@ -73,19 +73,19 @@ export function TerkepTooltip({ hover, mutato, rangsor }: { hover: HoverAllapot;
   return (
     <div
       role="tooltip"
-      className="pointer-events-none absolute z-10 w-max rounded-md bg-foreground px-2.5 py-2 text-[11px] leading-snug break-words text-background shadow-lg"
+      className="pointer-events-none absolute z-10 w-max rounded-xl bg-popover px-3 py-2.5 text-[12px] leading-snug break-words text-popover-foreground shadow-felugro ring-1 ring-border"
       style={{ left: x, top: y, maxWidth: `min(${TOOLTIP_SZELESSEG}px, 100%)`, transform: `translate(${tx}, ${ty})` }}
     >
-      <p className="mb-0.5 text-xs font-semibold">{hover.nev}</p>
+      <p className="mb-1 text-[13.5px] font-semibold">{hover.nev}</p>
       {o ? (
         <>
           <AttaseSorok o={o} />
-          {sor && <p className="text-background/70">{sor}</p>}
-          <p className="text-background/70">{ALLAPOT_CIMKE[o.allapot]}{o.ev ? ` · ${o.ev}` : ''}</p>
-          {o.iparagak.length > 0 && <p className="text-background/70">Kiemelt: {o.iparagak.slice(0, 2).join(', ')}</p>}
+          {sor && <p className="text-muted-foreground">{sor}</p>}
+          <p className="text-muted-foreground">{ALLAPOT_CIMKE[o.allapot]}{o.ev ? ` · ${o.ev}` : ''}</p>
+          {o.iparagak.length > 0 && <p className="text-muted-foreground">Kiemelt: {o.iparagak.slice(0, 2).join(', ')}</p>}
         </>
       ) : (
-        <p className="text-background/70">Nincs kihelyezett TéT attasé</p>
+        <p className="text-muted-foreground">Nincs kihelyezett TéT attasé</p>
       )}
     </div>
   );

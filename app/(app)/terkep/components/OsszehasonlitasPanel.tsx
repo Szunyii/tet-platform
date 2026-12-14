@@ -19,8 +19,8 @@ import { OsszehasonlitasFejlec } from './OsszehasonlitasFejlec';
 function Szakasz({ cim, jelmagyarazat, children }: { cim: string; jelmagyarazat?: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <h3 className="font-medium tracking-wide uppercase">{cim}</h3>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted-foreground">
+        <h3 className="text-[13px] font-semibold text-foreground">{cim}</h3>
         {jelmagyarazat && <p aria-hidden className="flex items-center gap-1.5">{jelmagyarazat}</p>}
       </div>
       {children}
@@ -61,7 +61,7 @@ export const OsszehasonlitasPanel = memo(function OsszehasonlitasPanel({
     <Card>
       <CardHeader className="flex items-start gap-2">
         <div className="min-w-0">
-          <CardTitle role="heading" aria-level={2}>Összehasonlítás</CardTitle>
+          <CardTitle role="heading" aria-level={2} className="text-[19px]">Összehasonlítás</CardTitle>
           <CardDescription>
             {orszagok.length} ország ·{' '}
             {hazai ? 'viszonyítási alap: Magyarország' : 'viszonyítási alap nélkül (Magyarországnak nincs profilja erre az évre)'}

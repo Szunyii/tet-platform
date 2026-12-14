@@ -5,8 +5,10 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { listProfilEvek } from '../../db/queries/orszagprofil';
 import { listSajatEvek } from '../../db/queries/tevekenyseg';
+import { listCimzettJeloltek } from '../../db/queries/ticket';
 import { auth } from '../../lib/auth';
 import { aktualisEv } from '../../lib/datum';
+import type { KeresoAttase } from '../../lib/kereso';
 import { orszagByKod } from '../../lib/orszagok';
 import { LOGIN_ROUTE } from '../../lib/routes';
 import { requireSession } from '../../lib/session';
@@ -77,4 +79,14 @@ export async function valasztTemaAction(tema: string): Promise<void> {
     secure: process.env.NODE_ENV === 'production',
   });
   revalidatePath('/', 'layout');
+}
+
+/**
+ * Az oldalsáv gyorskeresőjének attasé-listája (components/app-shell/Kereso.tsx, az első fókuszkor egyszer):
+ * az aktív, székhellyel rendelkező attasék neve, a székhely városa és országkódja, magyar névsorban.
+ * Mezőnként másolva: az azonosító, a további országok és minden elérhetőség kimarad.
+ */
+export async function keresoAttasekAction(): Promise<KeresoAttase[]> {
+  await requireSession();
+  return listCimzettJeloltek().map((a) => ({ nev: a.nev, varos: a.varos, kod: a.orszag }));
 }

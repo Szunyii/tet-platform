@@ -7,6 +7,7 @@ import { Button } from '../../../../components/ui/button';
 import {
   orszagSzin, szinSkala, TERKEP_SZINEK, type Csoport, type Mutato, type Rangsor, type Tartomany,
 } from '../../../../lib/terkep-mutatok';
+import { cn } from '../../../../lib/utils';
 import { Jelmagyarazat } from './Jelmagyarazat';
 import { RegioGombok } from './RegioGombok';
 import { TerkepRetegek, type HoverFn } from './TerkepRetegek';
@@ -23,6 +24,18 @@ import { GOMB_D, H, RACS_D, SRAFF_ID, W } from './vetulet';
 
 /** A betöltő/hiba helykitöltő ugyanolyan arányú, mint a kész SVG, így betöltéskor nem ugrik a layout. */
 const ARANY = 'aspect-[960/505]';
+
+/**
+ * A térkép „színpada”: lekerekített, halványkék (sötétben mélykék) háttér a gömb mögött. Keret helyett
+ * ring (box-shadow): a tooltip a `wrapRef` dobozához méri magát, a keret eltolná.
+ */
+const SZINPAD = 'relative overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_60%_40%,var(--accent),var(--muted))] ring-1 ring-border';
+
+/** A térképre lebegő kezelőelemek (régió-tálca, nagyítás) közös, áttetsző háttere. */
+const LEBEGO = 'bg-card/85 shadow-sm ring-1 ring-border backdrop-blur-md';
+/** A régió-tálca helye (pt-3 + a 38 px-es tálca) a betöltő/hiba állapotban, hogy a magasság ne ugorjon. */
+const TALCA_HELY = 'h-[50px]';
+const ZOOM_GOMB = 'size-9 rounded-[10px] text-foreground hover:bg-card';
 
 export function VilagTerkep({
   adatok, mutato, iparag, kivalasztott, osszehasonlitas, tartomany, csoportok, rangsor, onSelect,
@@ -60,9 +73,12 @@ export function VilagTerkep({
 
   if (hiba) {
     return (
-      <div>
-        <div className={`flex ${ARANY} items-center justify-center p-6 text-center text-sm text-muted-foreground`}>
-          A térkép nem tölthető be.
+      <div className="flex flex-col gap-3">
+        <div className={SZINPAD}>
+          <div aria-hidden className={TALCA_HELY} />
+          <div className={cn('flex items-center justify-center p-6 text-center text-sm text-muted-foreground', ARANY)}>
+            A térkép nem tölthető be.
+          </div>
         </div>
         {jelmagyarazat}
       </div>
@@ -70,17 +86,24 @@ export function VilagTerkep({
   }
   if (!poligonok) {
     return (
-      <div>
-        <div className={`flex ${ARANY} animate-pulse items-center justify-center text-sm text-muted-foreground`}>
-          Térkép betöltése…
+      <div className="flex flex-col gap-3">
+        <div className={SZINPAD}>
+          <div aria-hidden className={TALCA_HELY} />
+          <div className={cn('flex animate-pulse items-center justify-center text-sm text-muted-foreground', ARANY)}>
+            Térkép betöltése…
+          </div>
         </div>
         {jelmagyarazat}
       </div>
     );
   }
   return (
-    <div>
-      <div ref={wrapRef} className="relative">
+    <div className="flex flex-col gap-3">
+      <div ref={wrapRef} className={SZINPAD}>
+        {/* A régió-tálca a színpad tetején, normál folyásban: a térképre lebegve Európát takarná. */}
+        <div className="flex px-3 pt-3">
+          <RegioGombok aktiv={regio} onValaszt={regioValaszt} className={LEBEGO} />
+        </div>
         {/* role="img": a poligonok és pinek a segítő technológiának nem interaktívak – a billentyűzetes egyenértékes a RangsorPanel (minden ország gomb). */}
         <svg
           ref={svgRef}
@@ -94,14 +117,15 @@ export function VilagTerkep({
           <rect width={W} height={H} fill="transparent" onPointerMove={() => setHover(null)} />
           <defs>
             <pattern ref={patternRef} id={SRAFF_ID} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="6" height="6" fill={TERKEP_SZINEK.szarazfold} />
-              <rect width="2" height="6" fill={TERKEP_SZINEK.nincsAdat} />
+              {/* A színek CSS-értékek (téma-tokenek), ezért style-ban: TERKEP_SZINEK. */}
+              <rect width="6" height="6" style={{ fill: TERKEP_SZINEK.szarazfold }} />
+              <rect width="2" height="6" style={{ fill: TERKEP_SZINEK.nincsAdat }} />
             </pattern>
           </defs>
           <g ref={gRef}>
             {/* Az óceán-gömb pointermove-ja törli a tooltipet, ha a kurzor a szárazföldről a tengerre ér. */}
-            <path d={GOMB_D} fill={TERKEP_SZINEK.ocean} stroke={TERKEP_SZINEK.gombKontur} strokeWidth={0.8} vectorEffect="non-scaling-stroke" onPointerMove={() => setHover(null)} />
-            <path d={RACS_D} fill="none" stroke={TERKEP_SZINEK.racs} strokeWidth={0.5} vectorEffect="non-scaling-stroke" pointerEvents="none" />
+            <path d={GOMB_D} style={{ fill: TERKEP_SZINEK.ocean, stroke: TERKEP_SZINEK.gombKontur }} strokeWidth={0.8} vectorEffect="non-scaling-stroke" onPointerMove={() => setHover(null)} />
+            <path d={RACS_D} fill="none" style={{ stroke: TERKEP_SZINEK.racs }} strokeWidth={0.5} vectorEffect="non-scaling-stroke" pointerEvents="none" />
             <TerkepRetegek
               poligonok={poligonok}
               adatok={adatok}
@@ -114,13 +138,11 @@ export function VilagTerkep({
             />
           </g>
         </svg>
-        <div className="absolute top-2.5 left-2.5">
-          <RegioGombok aktiv={regio} onValaszt={regioValaszt} />
-        </div>
-        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1">
-          <Button type="button" variant="outline" size="icon-sm" aria-label="Nagyítás" onClick={() => nagyit(1.5)}><Plus /></Button>
-          <Button type="button" variant="outline" size="icon-sm" aria-label="Kicsinyítés" onClick={() => nagyit(1 / 1.5)}><Minus /></Button>
-          <Button type="button" variant="outline" size="icon-sm" aria-label="Alaphelyzet" onClick={() => regioValaszt('vilag')}><RotateCcw /></Button>
+        {/* A design „.zm” gombjai: kerekített négyzetek a jobb alsó sarokban. */}
+        <div className="absolute right-3 bottom-3 flex flex-col gap-1.5">
+          <Button type="button" variant="ghost" size="icon" className={cn(ZOOM_GOMB, LEBEGO)} aria-label="Nagyítás" onClick={() => nagyit(1.5)}><Plus /></Button>
+          <Button type="button" variant="ghost" size="icon" className={cn(ZOOM_GOMB, LEBEGO)} aria-label="Kicsinyítés" onClick={() => nagyit(1 / 1.5)}><Minus /></Button>
+          <Button type="button" variant="ghost" size="icon" className={cn(ZOOM_GOMB, LEBEGO)} aria-label="Alaphelyzet" onClick={() => regioValaszt('vilag')}><RotateCcw /></Button>
         </div>
         {hover && <TerkepTooltip hover={hover} mutato={mutato} rangsor={rangsor} />}
       </div>

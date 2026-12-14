@@ -10,7 +10,7 @@ export function FokozatJelveny({ fokozat, rovid = false }: { fokozat: Fokozat; r
     return (
       <span
         className={cn(
-          'block rounded-[3px] px-0.5 py-[7px] text-center text-[11.5px] font-medium',
+          'inline-flex min-w-[3.5rem] justify-center rounded-full px-2 py-1 text-center text-[12px] leading-none font-medium whitespace-nowrap',
           FOKOZAT_OSZTALY[fokozat],
         )}
       >
@@ -22,7 +22,7 @@ export function FokozatJelveny({ fokozat, rovid = false }: { fokozat: Fokozat; r
   return (
     <span
       className={cn(
-        'inline-block rounded-[10px] px-[9px] py-[3px] text-[11.5px] font-semibold whitespace-nowrap',
+        'inline-block rounded-full px-2.5 py-0.5 text-[12.5px] font-medium whitespace-nowrap',
         FOKOZAT_OSZTALY[fokozat],
       )}
     >
@@ -36,7 +36,7 @@ export function FokozatJelveny({ fokozat, rovid = false }: { fokozat: Fokozat; r
  * jelvény tördelhető, hogy ne lógjon ki.
  */
 export function MinositesJelveny({ fokozat }: { fokozat: Fokozat | undefined }) {
-  if (fokozat === undefined) return <span className="text-[11.5px] font-normal text-muted-foreground">Nincs minősítve</span>;
+  if (fokozat === undefined) return <span className="text-[12.5px] font-normal text-muted-foreground">Nincs minősítve</span>;
   return (
     <span className="inline-block max-w-full [&>span]:whitespace-normal">
       <FokozatJelveny fokozat={fokozat} />

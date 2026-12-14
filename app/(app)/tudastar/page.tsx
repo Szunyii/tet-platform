@@ -19,7 +19,7 @@ export default async function TudastarPage({ searchParams }: { searchParams: Pro
   const kartyak = listKartyak();
   const talalatok = q ? keres(kartyak, q) : [];
   return (
-    <div className="flex max-w-6xl flex-col gap-5">
+    <div className="flex max-w-6xl flex-col gap-6">
       <div className="max-w-2xl">
         <KeresoMezo id="tudastar-kereses" q={q} />
       </div>

@@ -3,6 +3,8 @@ import { NINCS_TEVEKENYSEGI_ADAT } from '../../../../lib/ertekeles-megjelenites'
 import type { MunkatervMutato } from '../../../../lib/ertekeles-mutatok';
 import { SZEMPONTOK } from '../../../../lib/ertekeles-szotar';
 import { CEL_ALLAPOTOK, type CelAllapot } from '../../../../lib/munkaterv-szotar';
+import { cn } from '../../../../lib/utils';
+import { KARTYA, KIS_CIM, LINK } from './stilus';
 
 const DARAB: Record<CelAllapot, 'folyamatbanDb' | 'teljesultDb' | 'reszbenDb' | 'elmaradtDb'> = {
   folyamatban: 'folyamatbanDb',
@@ -30,8 +32,8 @@ export function MunkatervKartya({
   ujLapon?: boolean;
 }) {
   return (
-    <section aria-labelledby="munkaterv-kartya-cim" className="min-w-0 rounded-xl border border-border bg-card p-3.5 text-[12.5px]">
-      <h3 id="munkaterv-kartya-cim" className="mb-1 text-[11px] font-semibold text-muted-foreground">
+    <section aria-labelledby="munkaterv-kartya-cim" className={`min-w-0 ${KARTYA} px-5 py-[18px] text-[13.5px]`}>
+      <h3 id="munkaterv-kartya-cim" className={`mb-2 ${KIS_CIM}`}>
         Éves munkaterv{munkaterv ? ` (${munkaterv.ev})` : ''}
       </h3>
       {munkaterv === undefined ? (
@@ -40,22 +42,22 @@ export function MunkatervKartya({
         <p className="text-muted-foreground">Nincs jóváhagyott munkaterv.</p>
       ) : (
         <>
-          <p className="text-[14px] font-semibold">
+          <p className="text-[17px] font-semibold tabular-nums">
             {munkaterv.teljesultDb} / {munkaterv.celDb} cél teljesült
           </p>
-          <dl className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] text-muted-foreground">
+          <dl className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[12.5px] text-muted-foreground">
             {CEL_ALLAPOTOK.map((a) => (
               <div key={a.kulcs} className="flex gap-1">
                 <dt>{a.cimke}:</dt>
-                <dd className="font-medium text-foreground">{munkaterv[DARAB[a.kulcs]]}</dd>
+                <dd className="font-medium text-foreground tabular-nums">{munkaterv[DARAB[a.kulcs]]}</dd>
               </div>
             ))}
           </dl>
-          <ul className="mt-2 border-t border-border/60">
+          <ul className="mt-3 border-t border-border">
             {munkaterv.celok.map((c, i) => (
-              <li key={i} className="border-b border-border/60 py-1.5 last:border-b-0">
+              <li key={i} className="border-b border-border py-2 last:border-b-0">
                 <span className="block font-medium wrap-anywhere">{c.megnevezes}</span>
-                <span className="block text-[11px] text-muted-foreground wrap-anywhere">
+                <span className="mt-0.5 block text-[12.5px] text-muted-foreground wrap-anywhere">
                   {szempontNev(c.szempont)} · <span className="font-medium text-foreground">{allapotCimke(c.allapot)}</span>
                 </span>
               </li>
@@ -65,7 +67,7 @@ export function MunkatervKartya({
             href={`/munkaterv/${encodeURIComponent(attaseId)}?ev=${munkaterv.ev}`}
             target={ujLapon ? '_blank' : undefined}
             rel={ujLapon ? 'noopener' : undefined}
-            className="mt-1.5 inline-block rounded-sm font-medium wrap-anywhere text-[#1f4e9c] underline underline-offset-2 outline-none hover:text-[#16376e] focus-visible:ring-2 focus-visible:ring-[#1f4e9c]"
+            className={cn(LINK, 'mt-2 inline-block')}
           >
             A {munkaterv.ev}. évi terv megnyitása
             {ujLapon && <span className="sr-only"> (új lapon nyílik)</span>}

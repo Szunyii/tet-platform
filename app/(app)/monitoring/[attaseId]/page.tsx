@@ -14,14 +14,13 @@ import { Munkalap } from '../components/Munkalap';
 import { MunkatervKartya } from '../components/MunkatervKartya';
 import { Osszkep } from '../components/Osszkep';
 import { SzempontSorok } from '../components/SzempontSorok';
+import { KARTYA } from '../components/stilus';
 
 export const metadata: Metadata = { title: 'Monitoring és értékelés' };
 
 function Tajekoztato({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
-      {children}
-    </div>
+    <div className={`${KARTYA} px-5 py-10 text-center text-[14px] text-muted-foreground`}>{children}</div>
   );
 }
 
@@ -51,11 +50,11 @@ export default async function AdatlapOldal({
 
   if (adatlap === null) {
     return (
-      <div className="@container flex flex-col gap-3">
+      <div className="@container flex flex-col gap-5">
         <AdatlapFejlec attaseId={attaseId} felev={felev} szuro={szuro} sor={null} idoszak={null} />
         <Tajekoztato>
           <p>Ehhez a félévhez nincs értékelés.</p>
-          <Link href={visszaUrl} className="mt-2 inline-block text-[12.5px]">
+          <Link href={visszaUrl} className="mt-3 inline-block text-[13px] font-medium text-link">
             <span aria-hidden="true">← </span>Hálózati nézet
           </Link>
         </Tajekoztato>
@@ -65,7 +64,7 @@ export default async function AdatlapOldal({
 
   const { idoszak, sor } = adatlap;
   return (
-    <div className="@container flex flex-col gap-3">
+    <div className="@container flex flex-col gap-5">
       <AdatlapFejlec attaseId={attaseId} felev={felev} szuro={szuro} visszaUrl={visszaUrl} sor={sor} idoszak={idoszak} />
       {idoszak.statusz === 'nyitott' ? (
         // A `key` kötelező: az App Router állapot-kulcsa nem tartalmazza a sütiből jövő évet, nélküle az

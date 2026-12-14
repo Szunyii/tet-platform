@@ -1,3 +1,4 @@
+import { ClipboardCheckIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import type { SelectOpcio } from '../../../components/form/CimkesSelect';
 import { listHalozat, megjelenitettFelev, type IdoszakSor } from '../../../db/queries/ertekeles';
@@ -15,6 +16,7 @@ import { ErtekelesSzurok } from './components/ErtekelesSzurok';
 import { FokozatJelmagyarazat } from './components/FokozatJelmagyarazat';
 import { Hoterkep } from './components/Hoterkep';
 import { OsszesitoKartyak } from './components/OsszesitoKartyak';
+import { KARTYA } from './components/stilus';
 
 export const metadata: Metadata = { title: 'Monitoring és értékelés' };
 
@@ -64,7 +66,7 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
   const szurt = szurSorok(sorok, szuro);
 
   return (
-    <div className="@container flex flex-col gap-3">
+    <div className="@container flex flex-col gap-6">
       <AllapotSav
         felev={felev}
         idoszak={idoszak}
@@ -76,9 +78,12 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
       />
       <ErtekelesSzurok szuro={szuro} felev={felevSzam} {...opciok} />
       {sorok.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
-          {uresSzoveg(felev, idoszak, ma)}
-        </p>
+        <div className={`${KARTYA} flex flex-col items-center gap-3 px-5 py-10 text-center`}>
+          <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <ClipboardCheckIcon className="size-6" />
+          </span>
+          <p className="max-w-xl text-[14px] text-muted-foreground">{uresSzoveg(felev, idoszak, ma)}</p>
+        </div>
       ) : (
         <>
           <p role="status" className="sr-only">
@@ -90,8 +95,8 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
             szuro={szuro}
             felev={felevSzam}
             nyitott={idoszak?.statusz === 'nyitott'}
+            lablec={<FokozatJelmagyarazat />}
           />
-          <FokozatJelmagyarazat />
         </>
       )}
     </div>

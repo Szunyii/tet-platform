@@ -15,7 +15,7 @@ export default async function RiportSzerkesztesOldal({ params }: { params: Promi
   const riport = getRiport(id);
   if (!riport || !canEditRiport(session, riport)) notFound();
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <p className="text-sm text-muted-foreground">
         Szerkesztés: <span className="font-medium text-foreground">{riport.targy}</span> · {orszagNev(riport.orszag)} ·{' '}
         {riport.szerzoNev}

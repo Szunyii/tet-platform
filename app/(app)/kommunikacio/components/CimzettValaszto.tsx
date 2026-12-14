@@ -79,7 +79,7 @@ export function CimzettValaszto({
       <p className="text-xs text-muted-foreground" aria-live="polite">
         {darab} kijelölve
       </p>
-      <ul className={cn('flex max-h-64 flex-col overflow-y-auto rounded-md border', hiba && 'border-destructive')}>
+      <ul className={cn('relative flex max-h-64 flex-col overflow-y-auto rounded-lg border border-input bg-card', hiba && 'border-destructive')}>
         {jeloltek.map((j, i) => (
           <li key={j.id} className="border-b last:border-b-0">
             <CimzettJelolo
@@ -120,7 +120,7 @@ function CimzettJelolo({
     if (ref.current && ref.current.defaultChecked !== bejelolve) ref.current.defaultChecked = bejelolve;
   });
   return (
-    <label className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm hover:bg-muted/40">
+    <label className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm hover:bg-muted/60">
       <input
         ref={ref}
         type="checkbox"

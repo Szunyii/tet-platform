@@ -1,14 +1,17 @@
+import { ArrowLeftIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Badge } from '../../../../components/ui/badge';
 import type { IdoszakSor } from '../../../../db/queries/ertekeles';
 import { rendezOrszagok } from '../../../../lib/attase-orszag';
 import type { Felev } from '../../../../lib/ertekeles-idoszak';
 import type { ErtekelesSor } from '../../../../lib/ertekeles-osszesites';
 import type { ErtekelesSzuro } from '../../../../lib/ertekeles-szuro';
+import { monogram } from '../../../../lib/nev';
 import { orszagNev } from '../../../../lib/orszagok';
+import { FelevAllapotPill } from './FelevAllapotPill';
 import { FelevValaszto } from './FelevValaszto';
 import { FokozatJelveny } from './FokozatJelveny';
+import { KARTYA } from './stilus';
 import { ValtozasJelzes } from './ValtozasJelzes';
 
 /** A poszt egy sorban: város, székhely-ország, a további országok és a relációs vezetőség (a pillanatképből). */
@@ -29,8 +32,8 @@ function posztFelirat(sor: ErtekelesSor): string {
 
 function Cimkezett({ cimke, children }: { cimke: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-1">
-      <span className="text-[11px] text-muted-foreground">{cimke}</span>
+    <div className="flex flex-col items-start gap-1.5">
+      <span className="text-[12.5px] font-medium text-muted-foreground">{cimke}</span>
       {children}
     </div>
   );
@@ -60,42 +63,63 @@ export function AdatlapFejlec({
 }) {
   const ertekelt = sor !== null && !sor.kimarad;
   return (
-    <section aria-label="Az attasé adatai" className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border border-border bg-card p-3.5">
+    <section
+      aria-label="Az attasé adatai"
+      className={`${KARTYA} flex flex-wrap items-end gap-x-6 gap-y-4 px-5 py-[18px]`}
+    >
       <div className="min-w-0">
         {visszaUrl !== undefined && (
-          <Link href={visszaUrl} className="mb-1 inline-block rounded-sm text-[12px] outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <span aria-hidden="true">← </span>Hálózati nézet
+          <Link
+            href={visszaUrl}
+            className="mb-2.5 inline-flex items-center gap-1.5 rounded-sm text-[13px] font-medium text-link no-underline outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ArrowLeftIcon aria-hidden="true" className="size-3.5" />
+            Hálózati nézet
           </Link>
         )}
-        <h2 className="text-[18px] leading-tight font-semibold wrap-anywhere">{sor === null ? 'Az attasé adatlapja' : sor.nev}</h2>
-        {sor !== null && <p className="mt-0.5 text-[12px] text-muted-foreground">{posztFelirat(sor)}</p>}
+        <div className="flex items-center gap-3.5">
+          {sor !== null && (
+            <span
+              aria-hidden="true"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-info-bg text-[14px] font-semibold text-info"
+            >
+              {monogram(sor.nev)}
+            </span>
+          )}
+          <div className="min-w-0">
+            <h2 className="text-[19px] leading-tight font-semibold tracking-[-.01em] wrap-anywhere">
+              {sor === null ? 'Az attasé adatlapja' : sor.nev}
+            </h2>
+            {sor !== null && <p className="mt-1 text-[13px] text-muted-foreground">{posztFelirat(sor)}</p>}
+          </div>
+        </div>
       </div>
-      <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-end gap-x-4 gap-y-2.5">
+      <div className="ml-auto flex max-w-full min-w-0 flex-wrap items-end gap-x-5 gap-y-3">
         <FelevValaszto attaseId={attaseId} ev={felev.ev} felev={felev.felev} szuro={szuro} />
         {idoszak !== null && (
           <Cimkezett cimke="A félév állapota">
-            <Badge variant={idoszak.statusz === 'nyitott' ? 'default' : 'secondary'} className="h-6 px-2.5 text-[11.5px]">
-              {idoszak.statusz === 'nyitott' ? 'Nyitott' : 'Lezárva'}
-            </Badge>
+            <span className="flex h-9 items-center">
+              <FelevAllapotPill statusz={idoszak.statusz} />
+            </span>
           </Cimkezett>
         )}
         {ertekelt && (
           <>
             <Cimkezett cimke="Összminősítés">
               {sor.osszFokozat === null ? (
-                <span className="flex h-[22px] items-center text-[11.5px] text-muted-foreground">
+                <span className="flex h-9 items-center text-[12.5px] text-muted-foreground">
                   <span aria-hidden="true">–</span>
                   <span className="sr-only">Még nincs összminősítés</span>
                 </span>
               ) : (
                 // Keskeny helyen tördelhető, hogy ne lógjon ki.
-                <span className="[&>span]:whitespace-normal">
+                <span className="flex min-h-9 items-center [&>span]:whitespace-normal">
                   <FokozatJelveny fokozat={sor.osszFokozat} />
                 </span>
               )}
             </Cimkezett>
             <Cimkezett cimke="Az előző lezárt félévhez képest">
-              <span className="flex h-[22px] items-center">
+              <span className="flex h-9 items-center">
                 <ValtozasJelzes valtozas={sor.valtozas} />
               </span>
             </Cimkezett>

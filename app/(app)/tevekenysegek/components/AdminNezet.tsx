@@ -4,13 +4,17 @@ import {
   listIgazolasraVar,
   listTevekenysegek,
 } from '../../../../db/queries/tevekenyseg';
+import { maiNaptariNap } from '../../../../lib/datum';
 import { orszagRegio } from '../../../../lib/orszagok';
 import { tevekenysegUrl, type TevekenysegOldalSzuro } from '../../../../lib/tevekenyseg-szuro';
+import { cn } from '../../../../lib/utils';
 import { AdminEredmenyLista } from './AdminEredmenyLista';
 import { AdminSzurok } from './AdminSzurok';
 import { AdminTevekenysegLista } from './AdminTevekenysegLista';
 import { FulLink } from './AttaseNezet';
 import { IgazolasiSor } from './IgazolasiSor';
+import { FUL_TALCA } from './stilus';
+import { SzakaszOsszesito } from './SzakaszOsszesito';
 
 /** A központ nézete: igazolási sor, a hálózat ügyei és tevékenységei. A fülek a közös szűrőket megtartják. */
 export function AdminNezet({ szuro, ev }: { szuro: TevekenysegOldalSzuro; ev: number }) {
@@ -30,14 +34,17 @@ export function AdminNezet({ szuro, ev }: { szuro: TevekenysegOldalSzuro; ev: nu
   const eredmenyek = listEredmenyek({ ...lekerdezes, szakasz: szuro.szakasz });
   const tevekenysegek = listTevekenysegek({ ...lekerdezes, ev, felev: szuro.felev ?? undefined });
 
+  // Az összesítő a hálózat minden aktív ügyét mutatja: szűrt listából csak részhalmaz volna, ezért szűrőnél nincs.
+  const vanSzuro = Boolean(attase || szuro.regio || orszag || szuro.szakasz);
+
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-5">
       <div className="min-w-0">
-        <h2 className="text-base leading-snug font-semibold">A teljes hálózat</h2>
-        <p className="text-xs text-muted-foreground">Admin nézet · {ev}</p>
+        <h2 className="text-[19px] leading-snug font-semibold tracking-tight">A teljes hálózat</h2>
+        <p className="text-[13px] text-muted-foreground">Admin nézet · {ev}</p>
       </div>
 
-      <nav aria-label="Nézet" className="flex flex-wrap gap-0.5 border-b border-border">
+      <nav aria-label="Nézet" className={FUL_TALCA}>
         <FulLink href={tevekenysegUrl({})} aktiv={ful === 'igazolas'} darab={keresek.length}>
           Igazolásra vár
         </FulLink>
@@ -66,7 +73,12 @@ export function AdminNezet({ szuro, ev }: { szuro: TevekenysegOldalSzuro; ev: nu
         />
       )}
 
-      {ful === 'igazolas' && <IgazolasiSor keresek={keresek} />}
+      {ful === 'igazolas' && (
+        <div className={cn('grid min-w-0 items-start gap-5', !vanSzuro && 'xl:grid-cols-[minmax(0,1fr)_20rem]')}>
+          <IgazolasiSor keresek={keresek} ma={maiNaptariNap()} />
+          {!vanSzuro && <SzakaszOsszesito eredmenyek={eredmenyek} />}
+        </div>
+      )}
       {ful === 'eredmenyek' && <AdminEredmenyLista eredmenyek={eredmenyek} />}
       {ful === 'tevekenysegek' && <AdminTevekenysegLista tevekenysegek={tevekenysegek} />}
     </div>

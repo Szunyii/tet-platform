@@ -67,16 +67,16 @@ export function TerkepNezet({
   );
 
   return (
-    <div className="flex max-w-[1600px] flex-col gap-4">
-      <div className="flex flex-wrap items-start gap-4">
+    <div className="flex max-w-[1600px] flex-col gap-6">
+      <div className="flex flex-wrap items-start gap-6">
         <Card className="min-w-0 flex-[1_1_560px] overflow-hidden">
-          <CardHeader className="flex flex-wrap items-center gap-3">
+          <CardHeader className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <MutatoValaszto mutato={mutato} onChange={allapot.setMutatoKulcs} />
             <IparagSzuro iparag={iparag} onChange={allapot.setIparag} />
             {/* A számláló szöveg a rangsor-panel alcíme (nem duplázzuk a fejlécben). */}
             {sajatKod && szerkesztesGomb(sajatKod, { felirat: 'Saját országprofil', className: 'ml-auto' })}
           </CardHeader>
-          <CardContent className="p-0">
+          <CardContent>
             <VilagTerkep
               adatok={adatok}
               mutato={mutato}

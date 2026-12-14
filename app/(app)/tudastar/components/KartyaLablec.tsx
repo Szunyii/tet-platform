@@ -14,7 +14,7 @@ import { MozgatoGombok, type Mozgatas } from './MozgatoGombok';
  */
 export function KartyaLablec({ kartya, mozgatas, children }: { kartya: Kartya; mozgatas?: Mozgatas; children?: ReactNode }) {
   return (
-    <CardFooter className="flex-wrap gap-x-4 gap-y-2 text-xs">
+    <CardFooter className="flex-wrap gap-x-4 gap-y-2 py-3 text-[13px]">
       {children}
       <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
         <span className="text-muted-foreground">Frissítve: {formatDatum(kartya.updatedAt)}</span>

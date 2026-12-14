@@ -58,8 +58,8 @@ export function RendezvenySorok({
   return (
     <div className="flex flex-col gap-4">
       {value.map((r, i) => (
-        <fieldset key={r.id} className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-2">
-          <legend className="px-1 text-xs text-muted-foreground">{i + 1}. rendezvény</legend>
+        <fieldset key={r.id} className="grid gap-3 rounded-xl border border-input bg-muted/40 p-4 sm:grid-cols-2">
+          <legend className="rounded-full bg-card px-2.5 py-0.5 text-[12.5px] font-medium text-muted-foreground ring-1 ring-border">{i + 1}. rendezvény</legend>
           <RovidMezo id={sorId(i, 'nev')} name={`rendezveny.${i}.nev`} {...R.nev} value={r.nev}
             onChange={(v) => set(r.id, { nev: v })} max={ROVID_MAX} errors={hibak} />
           <Mezo id={sorId(i, 'tipus')} {...R.tipus} errors={hibak}>

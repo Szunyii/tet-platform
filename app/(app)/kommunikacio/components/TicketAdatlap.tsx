@@ -12,9 +12,9 @@ import { TicketStatuszGombok } from './TicketStatuszGombok';
 
 function Sor({ cimke, children }: { cimke: string; children: ReactNode }) {
   return (
-    <div>
-      <dt className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">{cimke}</dt>
-      <dd className="mt-0.5 text-[13px]">{children}</dd>
+    <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-3 border-t py-2.5 first:border-t-0 first:pt-0">
+      <dt className="text-[12.5px] text-muted-foreground">{cimke}</dt>
+      <dd className="text-[13.5px]">{children}</dd>
     </div>
   );
 }
@@ -36,19 +36,23 @@ export function TicketAdatlap({
   szuro: TicketSzuro;
   /** A körlevél ticketjei – csak adminnál és csak körlevél-ticketnél, különben `null`. */
   korlevel: KorlevelTag[] | null;
-  lezarAction: MuveletAction;
-  ujranyitAction: MuveletAction;
+  /**
+   * A lezárás/újranyitás action-jei. Opcionális: ha a hívó a gombokat máshol (a beszélgetés
+   * fejlécében) jeleníti meg, itt nem adja át, és az adatlapon nincs gombsáv.
+   */
+  lezarAction?: MuveletAction;
+  ujranyitAction?: MuveletAction;
 }) {
   const lejart = lejartE(ticket.hatarido, ticket.statusz, ma);
   return (
-    <Card className="gap-3 py-4">
-      <CardHeader className="px-4">
-        <CardTitle role="heading" aria-level={3} className="text-[13px]">
+    <Card className="gap-3">
+      <CardHeader>
+        <CardTitle role="heading" aria-level={3} className="text-[15px]">
           Ticket adatlap
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-4">
-        <dl className="flex flex-col gap-3">
+      <CardContent>
+        <dl className="flex flex-col">
           <Sor cimke="Típus">
             <TipusBadge tipus={ticket.tipus} />
           </Sor>
@@ -60,7 +64,7 @@ export function TicketAdatlap({
           </Sor>
           <Sor cimke="Határidő">
             {ticket.hatarido ? (
-              <span className={cn(lejart && 'text-destructive')}>
+              <span className={cn('tabular-nums', lejart && 'font-semibold text-bad')}>
                 {formatNaptariDatum(ticket.hatarido)}
                 {lejart && ' (lejárt)'}
               </span>
@@ -83,7 +87,7 @@ export function TicketAdatlap({
         {admin && korlevel && korlevel.length > 0 && (
           <KorlevelTagok tagok={korlevel} aktivId={ticket.id} szuro={szuro} />
         )}
-        {admin && (
+        {admin && lezarAction && ujranyitAction && (
           <div className="mt-4">
             <TicketStatuszGombok
               lezart={ticket.statusz === 'lezart'}

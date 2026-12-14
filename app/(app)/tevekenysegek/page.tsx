@@ -21,6 +21,7 @@ import { EredmenyKartya } from './components/EredmenyKartya';
 import { EredmenyTabla, tablanLatszik } from './components/EredmenyTabla';
 import { visszakuldesMegjegyzes } from './components/EsemenyIdovonal';
 import type { TevekenysegElotoltes, TevekenysegUrlapAdat } from './components/TevekenysegDialog';
+import { URES } from './components/stilus';
 import { TevekenysegTabla } from './components/TevekenysegTabla';
 
 export const metadata: Metadata = { title: 'Tevékenységek és eredmények' };
@@ -98,7 +99,7 @@ export default async function TevekenysegekPage({ searchParams }: { searchParams
         <TevekenysegTabla tevekenysegek={tevekenysegek} adat={adat} />
       ) : szuro.megszakadt ? (
         megszakadtak.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
+          <p className={URES}>
             Nincs megszakadt ügy.
           </p>
         ) : (
@@ -106,7 +107,7 @@ export default async function TevekenysegekPage({ searchParams }: { searchParams
             <h3 id="megszakadt-cim" className="sr-only">
               Megszakadt ügyek
             </h3>
-            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {megszakadtak.map((u) => (
                 <EredmenyKartya key={u.id} ugy={u} />
               ))}

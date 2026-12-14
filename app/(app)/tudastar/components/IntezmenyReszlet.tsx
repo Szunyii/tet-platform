@@ -12,9 +12,9 @@ import { Szoveg } from './Szoveg';
 
 function Blokk({ cim, children }: { cim: string; children: ReactNode }) {
   return (
-    <Card size="sm">
+    <Card>
       <CardHeader>
-        <CardTitle role="heading" aria-level={3}>
+        <CardTitle role="heading" aria-level={3} className="text-[15px]">
           {cim}
         </CardTitle>
       </CardHeader>
@@ -45,9 +45,9 @@ export function IntezmenyReszlet({ kartya, szerkeszthet }: { kartya: KartyaTipus
     <article className="flex flex-col gap-4">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-start gap-3">
-          <h2 className="text-xl leading-snug font-semibold">
+          <h2 className="min-w-0 text-[22px] leading-snug font-semibold tracking-[-.015em] break-words">
             {kartya.nev}
-            {kartya.rovidites && <>{' '}<span className="ml-1 text-base font-normal text-muted-foreground">{kartya.rovidites}</span></>}
+            {kartya.rovidites && <>{' '}<span className="ml-1 font-mono text-base font-medium text-muted-foreground">{kartya.rovidites}</span></>}
           </h2>
           {szerkeszthet && (
             <Link href={kartyaSzerkesztoUrl(kartya)} className={cn('ml-auto', buttonVariants({ variant: 'outline' }))}>
@@ -55,7 +55,7 @@ export function IntezmenyReszlet({ kartya, szerkeszthet }: { kartya: KartyaTipus
             </Link>
           )}
         </div>
-        <p className="max-w-3xl text-sm leading-relaxed">{kartya.osszefoglalo}</p>
+        <p className="max-w-3xl text-[15px] leading-relaxed text-foreground">{kartya.osszefoglalo}</p>
       </header>
 
       {(t.profil || vanKapcsolat) && (
@@ -67,7 +67,7 @@ export function IntezmenyReszlet({ kartya, szerkeszthet }: { kartya: KartyaTipus
           )}
           {vanKapcsolat && (
             <Blokk cim="Kapcsolat">
-              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
                 {kartya.honlap && (
                   <Adat cimke="Web">
                     <KulsoLink href={kartya.honlap}>{megjelenoHoszt(kartya.honlap)}</KulsoLink>

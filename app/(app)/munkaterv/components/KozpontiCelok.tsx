@@ -1,5 +1,6 @@
 'use client';
 
+import { CalendarRangeIcon, CheckIcon, PlusIcon } from 'lucide-react';
 import { unstable_rethrow } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -18,19 +19,23 @@ import { Button } from '../../../../components/ui/button';
 import type { KozpontiCelSor } from '../../../../db/queries/munkaterv';
 import { formatDatum } from '../../../../lib/datum';
 import { szempontByKulcs } from '../../../../lib/ertekeles-szotar';
+import { cn } from '../../../../lib/utils';
 import { kozzeteszAction, torolKozpontiCelAction } from '../actions';
 import { HATOKOR_OPCIOK, KozpontiCelDialog } from './KozpontiCelDialog';
-import { TORDELHETO_GOMB } from './TervReszek';
+import { KARTYA, KARTYA_CIM, TORDELHETO_GOMB } from './TervReszek';
 
 const hatokorCimke = (h: KozpontiCelSor['hatokor']) => HATOKOR_OPCIOK.find((o) => o.kulcs === h)?.cimke ?? h;
 
 function CelSorElem({
   cel,
+  sorszam,
   szerkesztheto,
   ev,
   onTorolve,
 }: {
   cel: KozpontiCelSor;
+  /** Megjelenítés: a cél sorszáma a listában (01, 02…). */
+  sorszam: number;
   szerkesztheto: boolean;
   ev: number;
   onTorolve: () => void;
@@ -57,16 +62,19 @@ function CelSorElem({
   }
 
   return (
-    <li className="flex flex-col gap-1.5 border-b border-border/60 px-3 py-2.5 last:border-b-0">
+    <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-xl border border-border bg-muted px-4 py-3.5 sm:grid-cols-[2.75rem_minmax(0,1fr)_auto] sm:items-center">
+      <span aria-hidden="true" className="font-mono text-[18px] font-bold text-link tabular-nums sm:text-[20px]">
+        {String(sorszam).padStart(2, '0')}
+      </span>
       <div className="min-w-0">
-        <p className="text-[13px] font-semibold wrap-anywhere">{cel.megnevezes}</p>
-        <p className="text-[11.5px] text-muted-foreground">
+        <p className="text-[14.5px] leading-snug font-semibold wrap-anywhere">{cel.megnevezes}</p>
+        <p className="mt-0.5 text-[12.5px] text-muted-foreground">
           {hatokorCimke(cel.hatokor)} · {szempontByKulcs(cel.szempont).rovid}
         </p>
-        <p className="mt-0.5 text-xs wrap-anywhere">{cel.merce}</p>
+        <p className="mt-1 text-[13px] wrap-anywhere">{cel.merce}</p>
       </div>
       {szerkesztheto && (
-        <div className="flex flex-wrap gap-1">
+        <div className="col-start-2 flex flex-wrap gap-1 sm:col-start-3 sm:justify-end">
           <Button type="button" variant="outline" size="sm" className={TORDELHETO_GOMB} onClick={modositas.nyit} aria-label={`Módosítás: ${cel.megnevezes}`}>
             Módosítás
           </Button>
@@ -148,51 +156,84 @@ export function KozpontiCelok({
   }
 
   return (
-    <section aria-labelledby="kozponti-celok-cim" className="min-w-0 rounded-lg border border-border bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2.5">
-        <h3 id="kozponti-celok-cim" ref={cim} tabIndex={-1} className="max-w-full rounded-sm text-sm font-semibold wrap-anywhere outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-          Központi célok
+    <section aria-labelledby="kozponti-celok-cim" className={KARTYA}>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-5 pt-5">
+        <h3
+          id="kozponti-celok-cim"
+          ref={cim}
+          tabIndex={-1}
+          className={cn(KARTYA_CIM, 'max-w-full rounded-sm wrap-anywhere outline-none focus-visible:ring-3 focus-visible:ring-ring/50')}
+        >
+          Központi célok · {ev}
         </h3>
-        {szerkesztheto && (
-          <Button type="button" variant="outline" size="sm" className={TORDELHETO_GOMB} onClick={uj.nyit}>
-            + Új cél
-          </Button>
+        {kozzetetel ? (
+          <span className="rounded-full bg-ok-bg px-2.5 py-0.5 text-[12.5px] font-medium text-ok">Közzétéve</span>
+        ) : tervezheto ? (
+          <span className="rounded-full border border-input px-2.5 py-0.5 text-[12.5px] font-medium text-muted-foreground">Vázlat</span>
+        ) : (
+          <span className="rounded-full bg-muted px-2.5 py-0.5 text-[12.5px] font-medium text-muted-foreground">Lezárult</span>
         )}
       </div>
 
-      {celok.length === 0 ? (
-        <p className="px-3 py-6 text-center text-xs text-muted-foreground">Erre az évre még nincs központi cél.</p>
-      ) : (
-        <ul>
-          {celok.map((c) => (
-            <CelSorElem key={c.id} cel={c} ev={ev} szerkesztheto={szerkesztheto} onTorolve={fokuszACimre} />
-          ))}
-        </ul>
-      )}
-
-      <div className="flex flex-col gap-2 border-t border-border px-3 py-2.5 text-xs text-muted-foreground">
-        {kozzetetel ? (
-          <p>
-            Közzétéve: {formatDatum(kozzetetel.kozzeteveAt)}, {kozzetetel.kozzetetteNev}. A célok már csak olvashatók.
-          </p>
-        ) : !tervezheto ? (
-          <p>Ez az év lezárult, a központi célok már nem módosíthatók.</p>
+      <div className="flex flex-col gap-4 px-5 pt-4 pb-5">
+        {celok.length === 0 ? (
+          <div className="flex items-center gap-3.5 rounded-xl border border-dashed border-border p-4">
+            <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
+              <CalendarRangeIcon className="size-6" />
+            </span>
+            <p className="text-[14.5px] font-semibold">Erre az évre még nincs központi cél.</p>
+          </div>
         ) : (
-          <>
-            <p>Közzététel után az attasék elkezdhetik a tervüket, a célok pedig már nem módosíthatók.</p>
-            <div>
-              <Button type="button" size="sm" className={TORDELHETO_GOMB} disabled={pending} onClick={() => setMegerositesNyitva(true)}>
+          <ul className="flex flex-col gap-2.5">
+            {celok.map((c, i) => (
+              <CelSorElem key={c.id} cel={c} sorszam={i + 1} ev={ev} szerkesztheto={szerkesztheto} onTorolve={fokuszACimre} />
+            ))}
+          </ul>
+        )}
+
+        {szerkesztheto && (
+          <div>
+            <Button type="button" variant="outline" className={TORDELHETO_GOMB} onClick={uj.nyit}>
+              <PlusIcon aria-hidden="true" />
+              Új cél
+            </Button>
+          </div>
+        )}
+
+        {kozzetetel && (
+          <p className="flex items-start gap-2 text-[13.5px] text-ok">
+            <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>
+              Közzétéve: {formatDatum(kozzetetel.kozzeteveAt)}, {kozzetetel.kozzetetteNev}. A célok már csak olvashatók.
+            </span>
+          </p>
+        )}
+      </div>
+
+      {!kozzetetel && (
+        <div className="flex flex-col gap-2 border-t border-border bg-muted px-5 py-4 text-[13.5px] text-muted-foreground">
+          {!tervezheto ? (
+            <p>Ez az év lezárult, a központi célok már nem módosíthatók.</p>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <p className="max-w-[52ch]">Közzététel után az attasék elkezdhetik a tervüket, a célok pedig már nem módosíthatók.</p>
+              <Button type="button" className={TORDELHETO_GOMB} disabled={pending} onClick={() => setMegerositesNyitva(true)}>
                 Közzététel
               </Button>
             </div>
-          </>
-        )}
-        {hiba && (
-          <p role="alert" className="wrap-anywhere text-destructive">
-            {hiba}
-          </p>
-        )}
-      </div>
+          )}
+          {hiba && (
+            <p role="alert" className="wrap-anywhere text-destructive">
+              {hiba}
+            </p>
+          )}
+        </div>
+      )}
+      {kozzetetel && hiba && (
+        <p role="alert" className="border-t border-border px-5 py-3 text-[13.5px] wrap-anywhere text-destructive">
+          {hiba}
+        </p>
+      )}
 
       {uj.kulcs > 0 && <KozpontiCelDialog key={uj.kulcs} ev={ev} open={uj.open} onOpenChange={uj.setOpen} />}
 

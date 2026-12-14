@@ -42,8 +42,11 @@ export const TerkepRetegek = memo(function TerkepRetegek({
           <path
             key={p.nev}
             d={p.d}
-            fill={!o ? TERKEP_SZINEK.szarazfold : szin === null ? `url(#${SRAFF_ID})` : szin}
-            stroke={kijelolt || vsben ? TERKEP_SZINEK.kontur : TERKEP_SZINEK.hatar}
+            // style-ban: a TERKEP_SZINEK téma-tokenekből álló CSS-érték (sötét témában is helyes).
+            style={{
+              fill: !o ? TERKEP_SZINEK.szarazfold : szin === null ? `url(#${SRAFF_ID})` : szin,
+              stroke: kijelolt || vsben ? TERKEP_SZINEK.kontur : TERKEP_SZINEK.hatar,
+            }}
             strokeWidth={kijelolt ? 1.8 : vsben ? 1.2 : 0.5}
             vectorEffect="non-scaling-stroke"
             className={o ? 'cursor-pointer' : undefined}
@@ -70,12 +73,14 @@ export const TerkepRetegek = memo(function TerkepRetegek({
               <circle
                 data-pin=""
                 r={PIN_R}
-                fill={szinek.get(o.kod) ?? TERKEP_SZINEK.nincsAdat}
-                stroke={kijelolt ? TERKEP_SZINEK.kontur : TERKEP_SZINEK.hatar}
+                style={{
+                  fill: szinek.get(o.kod) ?? TERKEP_SZINEK.nincsAdat,
+                  stroke: kijelolt ? TERKEP_SZINEK.kontur : TERKEP_SZINEK.hatar,
+                }}
                 strokeWidth={kijelolt ? 2 : 1.4}
                 vectorEffect="non-scaling-stroke"
               />
-              <circle data-pin-belso="" r={PIN_BELSO_R} fill={TERKEP_SZINEK.hatar} />
+              <circle data-pin-belso="" r={PIN_BELSO_R} style={{ fill: TERKEP_SZINEK.hatar }} />
             </g>
           );
         })}

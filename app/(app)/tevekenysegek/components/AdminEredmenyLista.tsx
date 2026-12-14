@@ -9,6 +9,7 @@ import { szakaszCimke, UGY_ALLAPOT_CIMKE } from '../../../../lib/tevekenyseg-szo
 import { cn } from '../../../../lib/utils';
 import { AdminUgyGombok, useListaFokusz, useMegjegyzesDialog } from './AdminUgyMuveletek';
 import { IgazolasJelveny } from './IgazolasJelveny';
+import { KARTYA, KIFOGAS_SAV, PILL, URES } from './stilus';
 
 /** A táblázatsoron a `ring` nem látszik megbízhatóan, ezért körvonal jelzi a fókuszt. */
 const SOR_FOKUSZ = 'outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';
@@ -24,14 +25,14 @@ export function AdminEredmenyLista({ eredmenyek }: { eredmenyek: readonly Eredme
       ref={fokusz.kontener}
       tabIndex={-1}
       onFocusCapture={fokusz.onFocusCapture}
-      className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       {eredmenyek.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
+        <p className={URES}>
           Nincs a szűrésnek megfelelő ügy.
         </p>
       ) : (
-        <div className="rounded-lg border border-border bg-card">
+        <div className={cn(KARTYA, 'overflow-hidden px-2 pb-1')}>
           <Table className="min-w-[60rem]">
             <TableHeader>
               <TableRow>
@@ -55,14 +56,14 @@ export function AdminEredmenyLista({ eredmenyek }: { eredmenyek: readonly Eredme
                     <TableCell className="max-w-64 align-top break-words whitespace-normal">
                       <Link
                         href={`/tevekenysegek/eredmeny/${encodeURIComponent(u.id)}`}
-                        className="font-medium underline underline-offset-2"
+                        className="font-semibold text-foreground no-underline hover:text-foreground hover:underline"
                       >
                         {u.megnevezes}
                       </Link>
                       <div className="text-xs text-muted-foreground">{u.partner}</div>
                     </TableCell>
                     <TableCell className="max-w-44 align-top break-words whitespace-normal">
-                      {u.attaseNev}
+                      <span className="font-medium">{u.attaseNev}</span>
                       <div className="text-xs text-muted-foreground">{u.varos ?? orszagNev(u.orszagKod)}</div>
                     </TableCell>
                     <TableCell className="align-top whitespace-nowrap">{orszagNev(u.orszagKod)}</TableCell>
@@ -73,14 +74,14 @@ export function AdminEredmenyLista({ eredmenyek }: { eredmenyek: readonly Eredme
                     <TableCell className="align-top">
                       <div className="flex flex-col items-start gap-1">
                         {u.allapot === 'megszakadt' ? (
-                          <span className="inline-flex rounded-[10px] bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                          <span className={cn(PILL, 'bg-muted text-muted-foreground')}>
                             {UGY_ALLAPOT_CIMKE.megszakadt}
                           </span>
                         ) : (
                           <IgazolasJelveny igazolas={u.igazolas} />
                         )}
                         {u.kifogas && (
-                          <span className="inline-flex rounded-[10px] bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-900">
+                          <span className={cn(PILL, 'bg-bad-bg text-bad')}>
                             <span aria-hidden="true" className="mr-1">
                               !
                             </span>
@@ -89,7 +90,7 @@ export function AdminEredmenyLista({ eredmenyek }: { eredmenyek: readonly Eredme
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="align-top whitespace-nowrap">{u.tevekenysegDb}</TableCell>
+                    <TableCell className="align-top whitespace-nowrap tabular-nums">{u.tevekenysegDb}</TableCell>
                     <TableCell className="align-top">
                       <div className="flex flex-wrap justify-end gap-1">
                         <AdminUgyGombok ugy={u} nyit={dialog.nyit} />
@@ -98,8 +99,8 @@ export function AdminEredmenyLista({ eredmenyek }: { eredmenyek: readonly Eredme
                   </TableRow>
                   {u.kifogas && (
                     <TableRow>
-                      <TableCell colSpan={OSZLOP_DB} className="bg-red-50 text-xs break-words whitespace-normal text-red-950">
-                        <span className="font-semibold">Kifogásolva{u.kifogasSzerzoNev && ` (${u.kifogasSzerzoNev})`}:</span> {u.kifogas}
+                      <TableCell colSpan={OSZLOP_DB} className={cn(KIFOGAS_SAV, 'rounded-lg text-[13px] break-words whitespace-normal')}>
+                        <span className="font-semibold text-bad">Kifogásolva{u.kifogasSzerzoNev && ` (${u.kifogasSzerzoNev})`}:</span> {u.kifogas}
                       </TableCell>
                     </TableRow>
                   )}

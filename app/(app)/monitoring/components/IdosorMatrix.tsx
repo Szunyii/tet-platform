@@ -4,7 +4,7 @@ import { SZEMPONTOK, type Fokozat } from '../../../../lib/ertekeles-szotar';
 import { cn } from '../../../../lib/utils';
 import { FokozatJelveny } from './FokozatJelveny';
 
-const KIEMELT_FEJLEC = 'bg-[#e8eefa] text-[#1f4e9c]';
+const KIEMELT_FEJLEC = 'bg-accent text-link';
 
 /** A félévben az attasé ki volt hagyva: nincs fokozat, és összminősítés sincs. */
 export function nemErtekeltE(f: ElozmenySor): boolean {
@@ -14,7 +14,7 @@ export function nemErtekeltE(f: ElozmenySor): boolean {
 export function FokozatCella({ fokozat }: { fokozat: Fokozat | undefined }) {
   if (fokozat === undefined) {
     return (
-      <span className="text-[11.5px] text-muted-foreground">
+      <span className="text-[12.5px] text-muted-foreground">
         <span aria-hidden="true">–</span>
         <span className="sr-only">Nincs minősítve</span>
       </span>
@@ -32,11 +32,11 @@ export function IdosorMatrix({ elozmeny, felev }: { elozmeny: readonly ElozmenyS
   const sorok = [...SZEMPONTOK.map((s) => ({ kulcs: s.kulcs, nev: s.rovid })), { kulcs: 'ossz' as const, nev: 'Összminősítés' }];
   return (
     <div className="relative overflow-x-auto">
-      <table className="w-full min-w-[17rem] border-separate border-spacing-0.5">
+      <table className="w-full min-w-[17rem] border-separate border-spacing-1">
         <caption className="sr-only">Az attasé fokozatai az utolsó lezárt félévekben</caption>
         <thead>
           <tr>
-            <th scope="col" className="p-[3px] text-left text-[11px] font-semibold text-muted-foreground">
+            <th scope="col" className="p-1 text-left text-[12px] font-semibold text-muted-foreground">
               <span className="sr-only">Szempont</span>
             </th>
             {elozmeny.map((f) => {
@@ -46,7 +46,7 @@ export function IdosorMatrix({ elozmeny, felev }: { elozmeny: readonly ElozmenyS
                   key={felevKulcs(f.felev)}
                   scope="col"
                   className={cn(
-                    'rounded-[3px] p-[3px] text-center text-[11px] font-semibold whitespace-nowrap text-muted-foreground',
+                    'rounded-lg px-1.5 py-1 text-center text-[12px] font-semibold whitespace-nowrap text-muted-foreground tabular-nums',
                     aktualis && KIEMELT_FEJLEC,
                   )}
                 >
@@ -63,7 +63,7 @@ export function IdosorMatrix({ elozmeny, felev }: { elozmeny: readonly ElozmenyS
               <th
                 scope="row"
                 className={cn(
-                  'pr-2 text-left text-[12px] whitespace-nowrap',
+                  'pr-3 text-left text-[13px] whitespace-nowrap',
                   sor.kulcs === 'ossz' ? 'font-semibold' : 'font-normal',
                 )}
               >
@@ -77,7 +77,7 @@ export function IdosorMatrix({ elozmeny, felev }: { elozmeny: readonly ElozmenyS
                     <td
                       key={kulcs}
                       rowSpan={sorok.length}
-                      className="rounded-[3px] bg-muted px-1 text-center text-[11px] font-medium text-muted-foreground"
+                      className="rounded-xl bg-muted px-1.5 text-center text-[12px] font-medium text-muted-foreground"
                     >
                       Nem értékelt
                     </td>

@@ -8,8 +8,11 @@ import { formatSzam } from '../../../../lib/szam';
 import { SKALA_SZINEK, type SzamMutato } from '../../../../lib/terkep-mutatok';
 import { cn } from '../../../../lib/utils';
 
-/** A térkép mutatójának kártyája: a skála legvilágosabb színe (mint a kivonat mutató-sora). */
-const KIEMELT_HATTER = SKALA_SZINEK[0];
+/**
+ * A térkép mutatójának kártyája: a skála középső színe a kártya színével keverve (mint a kivonat mutató-sora) –
+ * világosban halványzöld, sötétben mélyzöld, így a téma szövegszínei mindkettőn olvashatók.
+ */
+const KIEMELT_HATTER = `color-mix(in oklab, ${SKALA_SZINEK[2]} 16%, var(--card))`;
 
 /** Egy sáv a sávháttéren; a helyek 0 és 1 közöttiek, a nem nulla érték sávja legalább 2 px. */
 function Sav({ v, skala, szin, nulla, jelolo }: {
@@ -24,10 +27,10 @@ function Sav({ v, skala, szin, nulla, jelolo }: {
   const s = v === null || v === 0 ? null : savHelye(v, skala);
   // Inline style szándékosan: a hely a skálából számolt, a szín az ország színe.
   return (
-    <span aria-hidden className="relative mt-1 block h-2 rounded-sm bg-muted">
+    <span aria-hidden className="relative mt-1 block h-2 rounded-full bg-secondary">
       {s && (
         <span
-          className="absolute inset-y-0 rounded-sm"
+          className="absolute inset-y-0 rounded-full"
           style={{ left: `${s.bal * 100}%`, width: `${s.szel * 100}%`, minWidth: 2, background: szin }}
         />
       )}
@@ -67,13 +70,17 @@ export function MutatoKartya({ mutato, orszagok, szinek, hazai, kiemelt }: {
   const nulla = skala && nullaVonal(skala);
   const jelolo = skala && hazaiErtek !== null ? skalaHely(hazaiErtek, skala) : null;
   return (
-    // Inline style szándékosan: a kiemelés színe a térkép skálájából jön. A halvány szöveg a zöldön csak
-    // 4,1:1 lenne (12 px-nél 4,5:1 kell), ezért a kiemelt kártyán belül a --muted-foreground sötétebb (5,2:1).
+    // Inline style szándékosan: a kiemelés színe a térkép skálájából jön. A halvány szöveg a zöldön kevés
+    // kontrasztú lenne, ezért a kiemelt kártyán belül a --muted-foreground a --foreground felé keveredik
+    // (világosban sötétebb, sötétben világosabb lesz).
     <section
-      className={cn('flex flex-col gap-2 rounded-lg border p-3', kiemelt && '[--muted-foreground:oklch(0.5_0_0)]')}
+      className={cn(
+        'flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5',
+        kiemelt && 'border-[color-mix(in_oklab,var(--chart-2)_45%,transparent)] [--muted-foreground:color-mix(in_oklab,var(--muted-foreground)_70%,var(--foreground))]',
+      )}
       style={kiemelt ? { background: KIEMELT_HATTER } : undefined}
     >
-      <h4 className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium">
+      <h4 className="flex flex-wrap items-baseline gap-x-2 text-[13.5px] font-semibold">
         {mutato.cimke}
         {kiemelt && <span className="text-xs font-normal text-muted-foreground">a térkép mutatója</span>}
       </h4>
@@ -87,7 +94,7 @@ export function MutatoKartya({ mutato, orszagok, szinek, hazai, kiemelt }: {
               <li key={o.kod}>
                 <span className="flex items-baseline gap-2 text-xs">
                   <span className="min-w-0 flex-1 truncate" title={o.nev}>{o.nev}</span>
-                  <span className="shrink-0 font-mono">{formatSzam(v, mutato.utotag)}</span>
+                  <span className="shrink-0 tabular-nums">{formatSzam(v, mutato.utotag)}</span>
                 </span>
                 <Sav v={v} skala={skala} szin={szinek[o.kod]} nulla={nulla} jelolo={jelolo} />
               </li>
@@ -95,12 +102,12 @@ export function MutatoKartya({ mutato, orszagok, szinek, hazai, kiemelt }: {
           })}
           {hazai && (
             // A szaggatott vonal áttetsző sötét, hogy a kiemelt (zöld) kártyán is látsszon.
-            <li className="mt-1 border-t border-dashed border-foreground/20 pt-2 text-muted-foreground">
+            <li className="mt-1 border-t border-dashed border-input pt-2 text-muted-foreground">
               <span className="flex items-baseline gap-2 text-xs">
                 <span className="min-w-0 flex-1 truncate">
                   Magyarország<span className="sr-only"> (viszonyítási alap)</span>
                 </span>
-                <span className="shrink-0 font-mono">{formatSzam(hazaiErtek, mutato.utotag)}</span>
+                <span className="shrink-0 tabular-nums">{formatSzam(hazaiErtek, mutato.utotag)}</span>
               </span>
               <Sav v={hazaiErtek} skala={skala} szin={HAZAI_SAV_SZIN} nulla={nulla} jelolo={null} />
             </li>

@@ -1,70 +1,110 @@
+import { Fragment, type ReactNode } from 'react';
 import type { FormAction } from '../../../../components/form/useMuveletForm';
 import { Card } from '../../../../components/ui/card';
 import type { TicketDetail } from '../../../../db/queries/ticket';
-import { formatDatum, formatDatumIdo } from '../../../../lib/datum';
+import { formatDatum, IDOZONA, naptariNap } from '../../../../lib/datum';
+import { monogram } from '../../../../lib/nev';
 import { orszagNev } from '../../../../lib/orszagok';
 import type { UzenetSzerep } from '../../../../lib/ticket-szotar';
 import { cn } from '../../../../lib/utils';
-import { Monogram, StatuszBadge } from './TicketJelzesek';
+import { Monogram, PrioBadge, StatuszBadge, TicketAvatar } from './TicketJelzesek';
 import { UzenetLista } from './UzenetLista';
 import { UzenetUrlap } from './UzenetUrlap';
 
 const SZEREP_CIMKE: Record<UzenetSzerep, string> = { admin: 'NIÜ', attase: 'TéT attasé' };
+
+// A nap-elválasztó („2026. november 19., csütörtök”) és a buborék fölötti időpont („09:52”) – Europe/Budapest.
+const NAP_FELIRAT = new Intl.DateTimeFormat('hu-HU', {
+  timeZone: IDOZONA,
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  weekday: 'long',
+});
+const ORA_PERC = new Intl.DateTimeFormat('hu-HU', { timeZone: IDOZONA, hour: '2-digit', minute: '2-digit' });
 
 export function TicketBeszelgetes({
   ticket,
   nezoSzerep,
   nezoNev,
   kuldesAction,
+  muveletek,
+  korlevel = false,
 }: {
   ticket: TicketDetail;
   nezoSzerep: UzenetSzerep;
   nezoNev: string;
   kuldesAction: FormAction;
+  /** A fejléc jobb oldalán megjelenő műveletek (pl. lezárás/újranyitás – csak adminnál). */
+  muveletek?: ReactNode;
+  /** Körlevél-ticket-e (a fejléc avatarja ilyenkor csoport-ikon) – csak adminnál. */
+  korlevel?: boolean;
 }) {
   const lezart = ticket.statusz === 'lezart';
+  const admin = nezoSzerep === 'admin';
   return (
     <Card className="flex min-w-0 flex-col gap-0 py-0">
-      <header className="border-b px-4 py-3">
-        <div className="flex items-center gap-2">
-          <StatuszBadge statusz={ticket.statusz} />
-          <span className="text-xs text-muted-foreground">nyitva {formatDatum(ticket.createdAt)}</span>
+      <header className="flex flex-wrap items-center gap-3.5 border-b px-5 py-4">
+        <TicketAvatar felirat={admin ? monogram(ticket.cimzettNev) || '?' : 'NIÜ'} csoport={korlevel} />
+        <div className="min-w-[12rem] flex-1">
+          <h2 className="text-[18px] leading-snug font-semibold tracking-[-.01em] break-words">{ticket.targy}</h2>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
+            {ticket.cimzettNev} · {orszagNev(ticket.orszag)} · {ticket.uzenetek.length} üzenet · nyitva{' '}
+            {formatDatum(ticket.createdAt)}
+          </p>
         </div>
-        <h2 className="mt-1.5 text-[15px] leading-snug font-semibold">{ticket.targy}</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {orszagNev(ticket.orszag)} · {ticket.cimzettNev}
-        </p>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {ticket.prio === 'magas' && <PrioBadge prio={ticket.prio} />}
+          <StatuszBadge statusz={ticket.statusz} />
+          {muveletek}
+        </div>
       </header>
       <UzenetLista ticketId={ticket.id} darab={ticket.uzenetek.length}>
-        {ticket.uzenetek.map((u) => {
+        {ticket.uzenetek.map((u, i) => {
           const sajat = u.szerzoSzerep === nezoSzerep;
+          const nap = naptariNap(u.createdAt);
+          const ujNap = i === 0 || naptariNap(ticket.uzenetek[i - 1].createdAt) !== nap;
           return (
-            <li key={u.id} className={cn('flex gap-2.5', sajat && 'flex-row-reverse')}>
-              <Monogram nev={u.szerzoNev} sajat={sajat} />
-              <div
+            <Fragment key={u.id}>
+              {ujNap && (
+                <li className="my-1 flex justify-center">
+                  <span className="rounded-full border bg-card px-3 py-[3px] text-xs text-muted-foreground">
+                    {NAP_FELIRAT.format(u.createdAt)}
+                  </span>
+                </li>
+              )}
+              <li
                 className={cn(
-                  'max-w-[76%] rounded-lg border px-3 py-2',
-                  sajat ? 'border-primary/20 bg-primary/5' : 'border-border bg-card',
+                  'flex max-w-[min(80%,560px)] items-end gap-2.5',
+                  sajat && 'flex-row-reverse self-end',
                 )}
               >
-                <div className="mb-1 flex items-baseline gap-2">
-                  <span className="text-xs font-semibold">{u.szerzoNev}</span>
-                  <span className="text-[11px] text-muted-foreground">{SZEREP_CIMKE[u.szerzoSzerep]}</span>
-                  <time
-                    dateTime={u.createdAt.toISOString()}
-                    className="ml-auto font-mono text-[11px] whitespace-nowrap text-muted-foreground"
+                <Monogram nev={u.szerzoNev} sajat={sajat} />
+                <div className={cn('flex min-w-0 flex-col gap-1', sajat && 'items-end')}>
+                  <p className="px-1 text-xs text-muted-foreground">
+                    <span className="font-medium text-foreground">{u.szerzoNev}</span> · {SZEREP_CIMKE[u.szerzoSzerep]} ·{' '}
+                    <time dateTime={u.createdAt.toISOString()} className="tabular-nums whitespace-nowrap">
+                      {ORA_PERC.format(u.createdAt)}
+                    </time>
+                  </p>
+                  <p
+                    className={cn(
+                      'px-3.5 py-2.5 text-[14.5px] leading-normal break-words whitespace-pre-wrap',
+                      sajat
+                        ? 'rounded-[16px_16px_4px_16px] bg-primary text-primary-foreground'
+                        : 'rounded-[16px_16px_16px_4px] border bg-card text-card-foreground',
+                    )}
                   >
-                    {formatDatumIdo(u.createdAt)}
-                  </time>
+                    {u.szoveg}
+                  </p>
                 </div>
-                <p className="text-[13px] leading-relaxed break-words whitespace-pre-wrap">{u.szoveg}</p>
-              </div>
-            </li>
+              </li>
+            </Fragment>
           );
         })}
       </UzenetLista>
       {lezart ? (
-        <p className="border-t bg-muted/30 p-3 text-sm text-muted-foreground" role="status">
+        <p className="border-t px-5 py-4 text-center text-sm text-muted-foreground" role="status">
           {/* A formatDatum kimenete ponttal végződik („2026. 09. 09."), ezért dátum esetén nem teszünk ki még egyet. */}
           A ticket lezárva{ticket.lezarvaAt ? ` ${formatDatum(ticket.lezarvaAt)}` : '.'} Lezárt ticketbe nem lehet írni.
         </p>

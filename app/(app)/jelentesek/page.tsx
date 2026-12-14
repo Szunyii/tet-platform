@@ -1,10 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { PlusIcon } from 'lucide-react';
+import { BeadasiAllapot } from './components/BeadasiAllapot';
+import { KategoriaOsszesito } from './components/KategoriaOsszesito';
 import { RiportSzurok } from './components/RiportSzurok';
 import { RiportTabla } from './components/RiportTabla';
 import { buttonVariants } from '../../../components/ui/button';
 import { listRiportOrszagok, listRiportok, listRiportSzerzok } from '../../../db/queries/riport';
 import { riportMinositesek } from '../../../db/queries/riport-minosites';
+import { listCimzettJeloltek } from '../../../db/queries/ticket';
+import { maiNaptariNap } from '../../../lib/datum';
+import { felevNapok, futoFelev } from '../../../lib/ertekeles-idoszak';
 import { canIntezkedni } from '../../../lib/riport-jog';
 import type { SearchParams } from '../../../lib/routes';
 import { minositesFromSearchParams, szuroErtekek, szuroFromSearchParams } from '../../../lib/riport-szuro';
@@ -49,17 +55,20 @@ export default async function RiportokPage({ searchParams }: { searchParams: Pro
           return minositesSzuro === 'nincs' ? fokozat === undefined : fokozat === minositesSzuro;
         })
       : lista;
+  // A beadási állapot (csak a központnak): a futó félév bejegyzései szerzőnként, a szűrőktől függetlenül.
+  // Attasénál le sem fut, a többi attasé neve és adata így nem jut el hozzá.
+  const beadas = admin ? beadasiAllapot() : null;
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <p className="text-sm text-muted-foreground">{sorok.length} bejegyzés</p>
-        {/* Bejegyzést csak attasé ír; az új bejegyzés oldalára csak ez a gomb visz (a menüben nincs). */}
-        {!admin && (
+    <div className="flex flex-col gap-6">
+      {/* Bejegyzést csak attasé ír; az új bejegyzés oldalára csak ez a gomb visz (a menüben nincs). */}
+      {!admin && (
+        <div className="flex items-center gap-3">
           <Link href="/uj-jelentes" className={cn('ml-auto', buttonVariants())}>
+            <PlusIcon aria-hidden />
             Új bejegyzés
           </Link>
-        )}
-      </div>
+        </div>
+      )}
       <RiportSzurok
         ertekek={ertekek}
         orszagok={orszagok}
@@ -74,6 +83,28 @@ export default async function RiportokPage({ searchParams }: { searchParams: Pro
         minositesek={minositesek}
         minositesAction={minositheto ? (id) => mentMinositesAction.bind(null, id) : undefined}
       />
+      <KategoriaOsszesito
+        sorok={sorok}
+        alcim={vanSzuro ? 'a szűrt lista szerint' : admin ? 'az összes bejegyzés' : 'a saját bejegyzéseid'}
+      />
+      {beadas && <BeadasiAllapot {...beadas} />}
     </div>
   );
+}
+
+/** A futó (budapesti naptár szerinti) félév bejegyzéseinek száma szerzőnként, az aktív attasék listájával. */
+function beadasiAllapot() {
+  const felev = futoFelev(maiNaptariNap());
+  const { elsoNap, utolsoNap } = felevNapok(felev);
+  const darabok = new Map<string, number>();
+  for (const r of listRiportok({ datumTol: elsoNap, datumIg: utolsoNap })) {
+    darabok.set(r.szerzoId, (darabok.get(r.szerzoId) ?? 0) + 1);
+  }
+  return {
+    attasek: listCimzettJeloltek(),
+    darabok,
+    felevFelirat: `${felev.ev}/${felev.felev}. félév`,
+    elsoNap,
+    utolsoNap,
+  };
 }
