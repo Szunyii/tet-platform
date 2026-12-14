@@ -3,13 +3,16 @@
 import type { TerkepOrszag } from '../../../../db/queries/orszagprofil';
 import { attaseFelirat, attaseNelkulFelirat, vezetoJelzes } from '../../../../lib/attase-orszag';
 import { ALLAPOT_CIMKE } from '../../../../lib/orszagprofil-szotar';
-import { ertekEsHely, type Mutato, type Rangsor } from '../../../../lib/terkep-mutatok';
+import { ertekEsHely, iparagHely, type Mutato, type Rangsor } from '../../../../lib/terkep-mutatok';
 
 /** A tooltip legnagyobb szélessége (px); ennél keskenyebb konténerben a konténer szélessége. */
 const TOOLTIP_SZELESSEG = 320;
 
 /** Legfeljebb ennyi attasé látszik, a többi helyén „+N további attasé” (a tooltip nem görgethető). */
 const ATTASE_MAX = 4;
+
+/** Iparág-szűrő nélkül legfeljebb ennyi kiemelt iparág látszik, a többi helyén „+N”. */
+const IPARAG_MAX = 3;
 
 /**
  * A lebegtetett poligon/pin: `o` null, ha az országnak nincs aktív attaséja és profilja; x/y a kurzor a térkép-konténerhez
@@ -26,6 +29,24 @@ function mutatoSor(o: TerkepOrszag, mutato: Mutato, rangsor: Rangsor | null): st
   if (mutato.kulcs === 'allapot' || mutato.kulcs === 'iparag') return null;
   const k = mutato.kategoria(o);
   return k === null ? mutato.nincsCimke : (mutato.cimkek[k] ?? k);
+}
+
+/**
+ * Az iparág-sor. Kiválasztott iparágnál (bármely nézetben, ahol a szűrő él) az iparág súlya az országban: a helyezése a
+ * kiemelt iparágai között, vagy hogy nem emeli ki – ez teszi érthetővé a térkép fokozatait és a kizárt országok halvány
+ * színét is. Szűrő nélkül az első kiemelt iparágak; kiemelt iparág nélkül nincs sor.
+ */
+function iparagSor(o: TerkepOrszag, iparag: string): string | null {
+  if (iparag !== '') {
+    const hely = iparagHely(o, iparag);
+    if (hely === null) return `Nem emeli ki: ${iparag}`;
+    // Névelő a számnév hangzása szerint: „az egy”, „az öt”, a többi (2–21, annyi ágazat van) mássalhangzóval kezdődik.
+    const nevelo = o.iparagak.length === 1 || o.iparagak.length === 5 ? 'az' : 'a';
+    return `${iparag}: ${hely}. ${nevelo} ${o.iparagak.length} kiemelt iparágból`;
+  }
+  if (o.iparagak.length === 0) return null;
+  const tobb = o.iparagak.length - IPARAG_MAX;
+  return `Kiemelt: ${o.iparagak.slice(0, IPARAG_MAX).join(', ')}${tobb > 0 ? ` +${tobb}` : ''}`;
 }
 
 /**
@@ -57,9 +78,16 @@ function AttaseSorok({ o }: { o: TerkepOrszag }) {
   );
 }
 
-export function TerkepTooltip({ hover, mutato, rangsor }: { hover: HoverAllapot; mutato: Mutato; rangsor: Rangsor | null }) {
+export function TerkepTooltip({ hover, mutato, rangsor, iparag }: {
+  hover: HoverAllapot;
+  mutato: Mutato;
+  rangsor: Rangsor | null;
+  /** Az aktív iparág-szűrő ('' = nincs): ha van, az iparág-sor az iparág súlyát írja az országban. */
+  iparag: string;
+}) {
   const { o, x, y, szelesseg, magassag } = hover;
   const sor = o ? mutatoSor(o, mutato, rangsor) : null;
+  const iparagSzoveg = o ? iparagSor(o, iparag) : null;
   // A kártya `overflow-hidden`, ezért a tooltip a konténeren belül marad. Függőlegesen arra az oldalra kerül,
   // ahol több a hely (a kurzor fölé, ha ott legalább annyi hely van, mint alatta, különben alá), vízszintesen
   // a kurzor fölé középre; a clamp() mindkét tengelyen bent tartja. A translate %-a a tooltip saját méretére
@@ -82,7 +110,7 @@ export function TerkepTooltip({ hover, mutato, rangsor }: { hover: HoverAllapot;
           <AttaseSorok o={o} />
           {sor && <p className="text-muted-foreground">{sor}</p>}
           <p className="text-muted-foreground">{ALLAPOT_CIMKE[o.allapot]}{o.ev ? ` · ${o.ev}` : ''}</p>
-          {o.iparagak.length > 0 && <p className="text-muted-foreground">Kiemelt: {o.iparagak.slice(0, 2).join(', ')}</p>}
+          {iparagSzoveg && <p className="text-muted-foreground">{iparagSzoveg}</p>}
         </>
       ) : (
         <p className="text-muted-foreground">Nincs kihelyezett TéT attasé</p>

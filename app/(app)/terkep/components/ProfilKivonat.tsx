@@ -127,6 +127,8 @@ export function ProfilKivonat({
             {iparagSzin && <span aria-hidden className="mt-[5px] size-[9px] shrink-0 rounded-full" style={{ background: iparagSzin }} />}
             <span className="line-clamp-2">{iparag ?? 'nincs megadva'}</span>
           </b>
+          {/* A többi kiemelt iparág száma; a teljes, sorszámozott lista lent, a „Kiemelt iparágak” szakaszban. */}
+          {o.iparagak.length > 1 && <span className="text-[12px] text-muted-foreground">+{o.iparagak.length - 1} további</span>}
           <span className="text-[12.5px] text-muted-foreground">kiemelt iparág</span>
         </div>
         <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-muted p-3">
@@ -223,7 +225,16 @@ export function ProfilKivonat({
             {o.iparagak.length > 0 && (
               <section>
                 <Cimke>Kiemelt iparágak</Cimke>
-                <div className="flex flex-wrap gap-1.5">{o.iparagak.map((i) => <AgazatBadge key={i} agazat={i} />)}</div>
+                {/* Számozott lista: a sorrend a prioritás (a térkép helyezés-fokozatai és a tooltip súlya erre épül). A
+                    sorszám látható szöveg, nem rejtett: a felolvasó is mondja, a `list-none` miatt nincs külön lista-jel. */}
+                <ol className="flex list-none flex-col gap-1.5">
+                  {o.iparagak.map((i, n) => (
+                    <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="w-5 shrink-0 text-[12px] text-muted-foreground tabular-nums">{n + 1}.</span>
+                      <AgazatBadge agazat={i} />
+                    </li>
+                  ))}
+                </ol>
               </section>
             )}
             {o.osszegzes && (

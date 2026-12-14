@@ -137,7 +137,7 @@ export function VilagTerkep({
               <Button type="button" variant="ghost" size="icon" className={cn(ZOOM_GOMB, LEBEGO)} aria-label="Kicsinyítés" onClick={() => nagyit(1 / 1.5)}><Minus /></Button>
               <Button type="button" variant="ghost" size="icon" className={cn(ZOOM_GOMB, LEBEGO)} aria-label="Alaphelyzet" onClick={() => regioValaszt('vilag')}><RotateCcw /></Button>
             </div>
-            {hover && <TerkepTooltip hover={hover} mutato={mutato} rangsor={rangsor} />}
+            {hover && <TerkepTooltip hover={hover} mutato={mutato} rangsor={rangsor} iparag={iparag} />}
           </>
         )}
         {/* A régió-tálca bal felül lebeg (a design `.mtool`-ja); keskeny színpadon vízszintesen görgethető. */}
