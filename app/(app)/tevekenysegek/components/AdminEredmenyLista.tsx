@@ -56,7 +56,7 @@ export function AdminEredmenyLista({ eredmenyek }: { eredmenyek: readonly Eredme
                     <TableCell className="max-w-64 align-top break-words whitespace-normal">
                       <Link
                         href={`/tevekenysegek/eredmeny/${encodeURIComponent(u.id)}`}
-                        className="font-semibold text-foreground no-underline hover:text-foreground hover:underline"
+                        className="font-semibold text-foreground underline decoration-border underline-offset-2 hover:text-foreground hover:decoration-current"
                       >
                         {u.megnevezes}
                       </Link>

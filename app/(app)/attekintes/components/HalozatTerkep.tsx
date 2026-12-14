@@ -159,7 +159,8 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
           {pontok.map((p) => {
             const forro = dontesPont?.kulcs === p.kulcs;
             return (
-              <a key={p.kulcs} href={`/orszagprofil/${encodeURIComponent(p.kod)}`} className="group outline-none">
+              // `Link` SVG-n belül is SVG-<a>-t ad (a React a szülő névterét örökli): kliens-oldali navigáció.
+              <Link key={p.kulcs} href={`/orszagprofil/${encodeURIComponent(p.kod)}`} className="group outline-none">
                 <title>{`${p.felirat} (${p.orszag}) – országprofil`}</title>
                 <circle cx={p.x} cy={p.y} r={8} fill="transparent" />
                 <circle
@@ -196,7 +197,7 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
                     {p.felirat}
                   </text>
                 )}
-              </a>
+              </Link>
             );
           })}
         </g>
@@ -210,14 +211,16 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
       {dontes && (
         <article
           aria-labelledby="attekintes-dontes-cim"
-          className="relative m-2.5 mt-0 flex flex-col gap-1.5 rounded-[14px] bg-white px-[18px] pt-4 pb-4 text-[#0B1A33] shadow-felugro md:absolute md:m-0 md:w-[300px] md:rounded-2xl"
+          className="relative m-2.5 mt-0 flex flex-col gap-1.5 rounded-[14px] bg-white px-[18px] pt-4 pb-4 text-[#0B1A33] shadow-felugro md:absolute md:top-(--dontes-y) md:left-(--dontes-x) md:m-0 md:w-[300px] md:rounded-2xl"
+          // A pozíció csak md fölött (abszolút kártya) érvényes; alatta a kártya a térkép alatt, folyásban áll,
+          // és egy inline `left`/`top` relatív eltolásként kitolná a dobozból.
           style={
-            dontesPont
+            (dontesPont
               ? {
-                  left: balra ? `clamp(12px, calc(${px}% - 316px), calc(100% - 312px))` : `clamp(12px, calc(${px}% + 16px), calc(100% - 312px))`,
-                  top: `clamp(12px, calc(${py}% - 30px), calc(100% - 200px))`,
+                  '--dontes-x': balra ? `clamp(12px, calc(${px}% - 316px), calc(100% - 312px))` : `clamp(12px, calc(${px}% + 16px), calc(100% - 312px))`,
+                  '--dontes-y': `clamp(12px, calc(${py}% - 30px), calc(100% - 200px))`,
                 }
-              : { left: 18, top: 16 }
+              : { '--dontes-x': '18px', '--dontes-y': '16px' }) as React.CSSProperties
           }
         >
           <i aria-hidden className="absolute top-0 left-[18px] h-1 w-11 rounded-b-[4px] bg-highlight" />

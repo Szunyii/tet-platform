@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* A `.mindig-vilagos` dobozon belül (a /login) a `dark:` változatok nem érvényesek, akkor sem, ha a <html> `dark`. */
+@custom-variant dark (&:is(.dark *):not(:where(.mindig-vilagos, .mindig-vilagos *)));
 
 body {
   background: var(--background);
@@ -76,6 +77,8 @@ body {
   --info: #164A9E; --info-bg: #DCE8FB;
   /* A „Relációs vezető” jelölés (design.html lila pillje). */
   --lila: #5B3BB0; --lila-bg: #EEE8FB;
+  /* A térkép iparág-szűrő által kizárt országa (lib/terkep-mutatok.ts TERKEP_SZINEK.halvany). */
+  --terkep-halvany: var(--input);
   /* A tartalom fölötti fejlécsáv. */
   --fejlec: radial-gradient(900px 420px at 80% 0%, rgba(91,130,238,.14), transparent 65%), linear-gradient(180deg, #F7F9FD, #EFF3FA);
   --fejlec-border: #E6EBF3;
@@ -111,6 +114,7 @@ body {
   --bad: #FF8A95; --bad-bg: #3A1219;
   --info: #9CC0FF; --info-bg: #16294A;
   --lila: #C9B6F5; --lila-bg: #2A1F4A;
+  --terkep-halvany: var(--muted);
   --fejlec: radial-gradient(900px 380px at 80% 0%, rgba(76,120,230,.3), transparent 65%), linear-gradient(180deg, #0B1D3A, #0A1830);
   --fejlec-border: #1C3866;
   --arnyek-kartya: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -18px rgba(0,0,0,.6);

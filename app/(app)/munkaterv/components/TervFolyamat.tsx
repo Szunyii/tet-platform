@@ -20,11 +20,15 @@ export function TervFolyamat({
   kozzetetel,
   celDb,
   sorok,
+  tervezheto,
 }: {
   kozzetetel: { kozzeteveAt: Date } | null;
   celDb: number;
   sorok: readonly TervAttekintesSor[];
+  /** A folyó vagy a következő év (`tervEvek`): lezárult évben egyik lépés sem „aktuális”. */
+  tervezheto: boolean;
 }) {
+  const folyamatban: LepesAllapot = tervezheto ? 'aktualis' : 'hatravan';
   const osszes = sorok.length;
   const beadva = sorok.filter((s) => s.statusz === 'jovahagyasra_var' || s.statusz === 'jovahagyott').length;
   const jovahagyva = sorok.filter((s) => s.statusz === 'jovahagyott').length;
@@ -38,12 +42,12 @@ export function TervFolyamat({
         : celDb > 0
           ? `${celDb} cél · vázlat`
           : 'Még nincs cél',
-      allapot: kozzetetel ? 'kesz' : 'aktualis',
+      allapot: kozzetetel ? 'kesz' : folyamatban,
     },
     {
       cim: 'Attasék tervezése',
       leiras: kozzetetel ? `${beadva}/${osszes} beküldve` : 'A közzététel után indul',
-      allapot: !kozzetetel ? 'hatravan' : mindJovahagyva ? 'kesz' : 'aktualis',
+      allapot: !kozzetetel ? 'hatravan' : mindJovahagyva ? 'kesz' : folyamatban,
     },
     {
       cim: 'Jóváhagyás',

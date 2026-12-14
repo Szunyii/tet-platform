@@ -259,7 +259,7 @@ export const TERKEP_SZINEK = {
    * sötétebb, sötétben a szárazföld és az óceán közé süllyed (a világosabb a sötét ágazatszínekkel – pl.
    * Űripar – összemosódna).
    */
-  halvany: 'light-dark(var(--input), var(--muted))',
+  halvany: 'var(--terkep-halvany)',
   /** Kategória nélküli (pl. nincs kiemelt iparág). */
   semleges: 'var(--muted-foreground)',
   /** A sraffozás csíkja (számszerű mutató, nincs érték). */

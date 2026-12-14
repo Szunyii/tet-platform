@@ -38,7 +38,7 @@ function KozpontNezet({ ev, most }: { ev: number; most: number }) {
           </p>
         </div>
       </div>
-      <TervFolyamat kozzetetel={kozzetetel} celDb={celok.length} sorok={sorok} />
+      <TervFolyamat kozzetetel={kozzetetel} celDb={celok.length} sorok={sorok} tervezheto={tervEvek(most).includes(ev)} />
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <KozpontiCelok ev={ev} celok={celok} kozzetetel={kozzetetel} tervezheto={tervEvek(most).includes(ev)} />
         <TervAttekintes sorok={sorok} ev={ev} />

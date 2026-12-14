@@ -22,7 +22,7 @@ export default async function LoginPage({
     // az oldalon érvényes, a komponensek maguktól követik, ezért a globals.css nem változik. A belépő oldal
     // mindig világos, a választott színtémától (lib/tema.ts) függetlenül: a felület- és szövegszíneket is
     // itt rögzítjük, a gomb pedig a 2026-12 előtti oldalsáv-kék marad.
-    <main className="relative isolate grid min-h-svh place-items-center overflow-clip bg-[#f4f5f7] px-6 py-8 text-foreground [color-scheme:light] [--background:#f4f5f7] [--border:#e3e6ea] [--card:#ffffff] [--card-foreground:#10151d] [--destructive:oklch(0.577_0.245_27.325)] [--foreground:#10151d] [--input:#c5ccd6] [--muted-foreground:#566171] [--primary-foreground:#ffffff] [--primary:#1b3a6b] [--ring:#1f4e9c]">
+    <main className="mindig-vilagos relative isolate grid min-h-svh place-items-center overflow-clip bg-[#f4f5f7] px-6 py-8 text-foreground [color-scheme:light] [--background:#f4f5f7] [--border:#e3e6ea] [--card:#ffffff] [--card-foreground:#10151d] [--destructive:oklch(0.577_0.245_27.325)] [--foreground:#10151d] [--input:#c5ccd6] [--muted-foreground:#566171] [--primary-foreground:#ffffff] [--primary:#1b3a6b] [--ring:#1f4e9c]">
       <Card className="w-full max-w-[396px] gap-8 rounded-2xl pt-8 shadow-[0_1px_2px_rgb(16_21_29/0.04),0_18px_44px_-20px_rgb(16_21_29/0.16)] [--card-spacing:--spacing(6)] sm:pt-10 sm:[--card-spacing:--spacing(9)]">
         <CardHeader className="justify-items-center gap-2 text-center">
           <p className="text-[13px] text-muted-foreground">Nemzeti Innovációs Ügynökség</p>

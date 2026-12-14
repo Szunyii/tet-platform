@@ -29,4 +29,4 @@ export function temaCookiebol(v: string | undefined): Tema {
  * `prefers-color-scheme` szerint állítja, hogy ne villanjon a világos téma.
  */
 export const RENDSZER_TEMA_SZKRIPT =
-  "try{if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}";
+  "try{var h=document.documentElement;if(h.dataset.tema==='rendszer'&&matchMedia('(prefers-color-scheme: dark)').matches)h.classList.add('dark')}catch(e){}";

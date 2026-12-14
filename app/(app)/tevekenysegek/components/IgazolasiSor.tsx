@@ -72,7 +72,7 @@ function KeresSor({ k, ma, nyit }: { k: IgazolasKeresSor; ma?: string; nyit: (ke
         <h3 className="text-[19px] leading-snug font-semibold tracking-tight break-words">
           <Link
             href={`/tevekenysegek/eredmeny/${encodeURIComponent(k.id)}`}
-            className="text-foreground no-underline hover:text-foreground hover:underline"
+            className="text-foreground underline decoration-border underline-offset-2 hover:text-foreground hover:decoration-current"
           >
             {k.megnevezes}
           </Link>

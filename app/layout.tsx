@@ -17,7 +17,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="hu" className={tema === 'sotet' ? 'dark' : undefined} data-tema={tema} suppressHydrationWarning>
       <head>
-        {tema === 'rendszer' && <script dangerouslySetInnerHTML={{ __html: RENDSZER_TEMA_SZKRIPT }} />}
+        {/* Mindig renderelődik, és maga nézi a `data-tema`-t: feltételesen a témaváltás utáni kliens-renderben
+            új <script> elem jönne létre, amely nem fut le (React-figyelmeztetés). */}
+        <script dangerouslySetInnerHTML={{ __html: RENDSZER_TEMA_SZKRIPT }} />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"

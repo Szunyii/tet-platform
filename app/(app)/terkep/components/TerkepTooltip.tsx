@@ -45,7 +45,7 @@ function AttaseSorok({ o }: { o: TerkepOrszag }) {
             {vezetoJelzes(o.attasek, a) && (
               <>
                 {' '}
-                <span className="ml-1 rounded-full bg-info-bg px-1.5 py-px text-[10.5px] font-medium whitespace-nowrap text-info">relációs vezető</span>
+                <span className="ml-1 rounded-full bg-lila-bg px-1.5 py-px text-[10.5px] font-medium whitespace-nowrap text-lila">relációs vezető</span>
               </>
             )}
           </p>

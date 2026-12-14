@@ -67,7 +67,9 @@ export function TicketBeszelgetes({
           return (
             <Fragment key={u.id}>
               {ujNap && (
-                <li className="my-1 flex justify-center">
+                // Csak vizuális elválasztó: a felolvasó a napot az üzenet időbélyegében kapja, így a lista
+                // elemszáma az üzenetek száma marad.
+                <li aria-hidden="true" className="my-1 flex justify-center">
                   <span className="rounded-full border bg-card px-3 py-[3px] text-xs text-muted-foreground">
                     {NAP_FELIRAT.format(u.createdAt)}
                   </span>
@@ -84,6 +86,7 @@ export function TicketBeszelgetes({
                   <p className="px-1 text-xs text-muted-foreground">
                     <span className="font-medium text-foreground">{u.szerzoNev}</span> · {SZEREP_CIMKE[u.szerzoSzerep]} ·{' '}
                     <time dateTime={u.createdAt.toISOString()} className="tabular-nums whitespace-nowrap">
+                      <span className="sr-only">{NAP_FELIRAT.format(u.createdAt)}, </span>
                       {ORA_PERC.format(u.createdAt)}
                     </time>
                   </p>
