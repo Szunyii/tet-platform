@@ -35,7 +35,7 @@ export function Oldalsav({ user, olvasatlan, menuSzamlalok, oldalsavAlja, logout
   return (
     <aside className="sticky top-0 flex h-screen w-[238px] flex-[0_0_238px] flex-col overflow-y-auto bg-sidebar text-sidebar-foreground">
       <div className="border-b border-b-sidebar-border px-[18px] pt-[18px] pb-4">
-        <div className="text-[13.5px] font-bold tracking-[.02em]">NIÜ · TéT Platform</div>
+        <div className="text-[13.5px] font-bold tracking-[.02em]">NIÜ · Science and Technology Network</div>
         <div className="mt-[3px] text-[11px] text-sidebar-halvany">Belső munkakörnyezet</div>
       </div>
       <nav className="flex flex-col gap-0.5 px-2.5 py-3">

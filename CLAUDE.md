@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Mi ez
 
-NIÜ TéT Platform: belső munkakörnyezet a TéT attasé hálózatnak (országprofil, riportok, ticketek, tudástár, monitoring). Next.js 16 App Router, React 19, TypeScript 7. A felület és minden szöveg magyar; a kód azonosítói vegyesen magyarok és angolok (pl. `orszag`, `attase`, `szempont`), ehhez igazodj.
+NIÜ Science and Technology Network (korábban: TéT Platform): belső munkakörnyezet a TéT attasé hálózatnak (országprofil, riportok, ticketek, tudástár, monitoring). Next.js 16 App Router, React 19, TypeScript 7. A felület és minden szöveg magyar; a kód azonosítói vegyesen magyarok és angolok (pl. `orszag`, `attase`, `szempont`), ehhez igazodj.
 
 Minden modul DB-ből dolgozik: az országprofil (és vele a térkép), a riportok (információs bejegyzések), a kommunikáció (ticketek), a tudástár, a monitoring és értékelés (az attasék félévi szakmai értékelése), a tevékenységek és eredmények, az éves munkaterv és a felhasználók; kódba írt demóadat már nincs (a `data/tet.db` demó-tartalma viszont a repóban van, lásd lent). Terv és spec: `docs/superpowers/`.
 

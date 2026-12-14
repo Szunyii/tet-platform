@@ -25,8 +25,11 @@ export default async function LoginPage({
         <CardHeader className="justify-items-center gap-2 text-center">
           <p className="text-[13px] text-muted-foreground">Nemzeti Innovációs Ügynökség</p>
           <CardTitle>
-            {/* A `12vw` miatt 200%-os böngésző-betűméretnél a cím telefonon is elfér a kártyán. */}
-            <h1 className="text-[min(2.25rem,12vw)] leading-[1.05] font-semibold tracking-[-0.035em]">TéT Platform</h1>
+            {/* A `9vw` miatt 200%-os böngésző-betűméretnél a cím telefonon is elfér a kártyán; a hosszú név két
+                sorba tördelődik, a `text-balance` kiegyensúlyozza a sorokat. */}
+            <h1 className="text-[min(2rem,9vw)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">
+              Science and Technology Network
+            </h1>
           </CardTitle>
           <CardDescription className="mt-1 max-w-[280px] text-[15px] leading-normal text-balance">
             A tudományos és technológiai attasék belső munkakörnyezete

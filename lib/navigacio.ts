@@ -94,7 +94,7 @@ export const UTVONALAK: readonly Utvonal[] = [
   },
 ];
 
-const SEMLEGES_CIM: [string, string] = ['TéT Platform', ''];
+const SEMLEGES_CIM: [string, string] = ['Science and Technology Network', ''];
 
 /** Pontos egyezés vagy alútvonal (pl. /jelentesek/abc → /jelentesek). */
 function isActive(pathname: string, href: string): boolean {

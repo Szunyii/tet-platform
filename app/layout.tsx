@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '../components/ui/sonner';
 
 export const metadata: Metadata = {
-  title: { default: 'NIÜ · TéT Platform', template: '%s · NIÜ · TéT Platform' },
+  title: { default: 'NIÜ · Science and Technology Network', template: '%s · NIÜ · Science and Technology Network' },
   description: 'TéT attasé hálózat belső munkakörnyezet',
 };
 
