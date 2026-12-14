@@ -2,8 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* A `.mindig-vilagos` dobozon belül (a /login) a `dark:` változatok nem érvényesek, akkor sem, ha a <html> `dark`. */
-@custom-variant dark (&:is(.dark *):not(:where(.mindig-vilagos, .mindig-vilagos *)));
+@custom-variant dark (&:is(.dark *));
 
 body {
   background: var(--background);

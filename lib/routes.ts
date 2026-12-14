@@ -4,6 +4,8 @@ import type { KartyaTipus } from './tudastar-szotar';
 
 export const HOME_ROUTE = '/attekintes';
 export const LOGIN_ROUTE = '/login';
+/** A kijelentkezés után a /login „Kijelentkeztél” jelzését kérő paraméter (`?kijelentkezve=1`). */
+export const KIJELENTKEZVE_PARAM = 'kijelentkezve';
 
 /** A csatolmány letöltési útvonala (app/api/jelentes/csatolmany/[id]). */
 export function csatolmanyUrl(id: string): string {

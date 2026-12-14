@@ -10,14 +10,14 @@ import { signIn } from '../../../lib/auth-client';
 
 // A `md:text-[15px]` csak 768 px-től kicsinyít: alatta az `Input` 16 px-es betűje marad, mert kisebb
 // betűnél az iOS fókuszkor ránagyít az oldalra.
-const MEZO = 'h-11 px-3.5 transition-[border-color,box-shadow] duration-150 focus-visible:ring-ring/20 md:text-[15px]';
+const MEZO = 'h-11 rounded-xl px-3.5 transition-[border-color,box-shadow] duration-150 focus-visible:ring-ring/20 md:text-[15px]';
 
-// A közös `Button` négy alapját írja felül, ezért egyik sem törölhető: a `bg-clip-border` nélkül a
-// `bg-clip-padding` két oldalt 1-1 px-szel keskenyebb gombot ad a mezőknél; a `hover:bg-[#234a86]` nélkül a
-// közös `hover:bg-primary/80` kifakítja a kéket; az `active:…translate-y-0` a közös 1 px-es lesüllyedést
-// törli (a nyomás visszajelzése a `scale`); a `disabled:opacity-100` miatt a gomb beküldés közben nem halványul.
-// Csökkentett mozgásnál nincs `scale`, ezért ott a lenyomást a sötétebb kék (`motion-reduce:active:bg-…`) jelzi.
-const GOMB = 'relative h-11 bg-clip-border text-[15px] transition-[scale,background-color] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#234a86] active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100 motion-safe:active:scale-[0.98] motion-reduce:active:bg-[#16305a]';
+// A design.html `lgbtn`-je (50 px magas, 12 px-es lekerekítés). A közös `Button` négy alapját írja felül, ezért
+// egyik sem törölhető: a `bg-clip-border` nélkül a `bg-clip-padding` két oldalt 1-1 px-szel keskenyebb gombot ad
+// a mezőknél; a `hover:bg-primary/90` a közös `/80`-nál kevésbé fakít; az `active:…translate-y-0` a közös 1 px-es
+// lesüllyedést törli (a nyomás visszajelzése a `scale`); a `disabled:opacity-100` miatt a gomb beküldés közben
+// nem halványul. Csökkentett mozgásnál nincs `scale`, ezért ott a lenyomást a halványabb háttér jelzi.
+const GOMB = 'relative h-[50px] rounded-xl bg-clip-border text-[15px] transition-[scale,background-color] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-primary/90 active:not-aria-[haspopup]:translate-y-0 disabled:opacity-100 motion-safe:active:scale-[0.98] motion-reduce:active:bg-primary/80';
 
 function hibaSzoveg(error: { code?: string; status?: number }): string {
   if (error.code === 'BANNED_USER') return 'A fiók le van tiltva.';
@@ -64,7 +64,7 @@ export default function LoginForm({ next }: { next: string }) {
   const hasError = Boolean(error);
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col" noValidate>
+    <form onSubmit={onSubmit} className="mt-1.5 flex flex-col" noValidate>
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">E-mail cím</Label>
         <Input
@@ -94,7 +94,7 @@ export default function LoginForm({ next }: { next: string }) {
           className={MEZO}
         />
       </div>
-      {/* A hibasor helye mindig foglalt: egysoros hibánál a középre zárt kártya nem mozdul el. */}
+      {/* A hibasor helye mindig foglalt: egysoros hibánál a középre zárt űrlap nem mozdul el. */}
       <div className="flex min-h-9 items-center py-2">
         {error && (
           <p

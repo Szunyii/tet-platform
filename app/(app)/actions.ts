@@ -10,7 +10,7 @@ import { auth } from '../../lib/auth';
 import { aktualisEv } from '../../lib/datum';
 import type { KeresoAttase } from '../../lib/kereso';
 import { orszagByKod } from '../../lib/orszagok';
-import { LOGIN_ROUTE } from '../../lib/routes';
+import { KIJELENTKEZVE_PARAM, LOGIN_ROUTE } from '../../lib/routes';
 import { requireSession } from '../../lib/session';
 import { TEMA_COOKIE, temaE } from '../../lib/tema';
 import { mezo } from '../../lib/urlap';
@@ -32,7 +32,7 @@ export async function logoutAction(_prev: LogoutState): Promise<LogoutState> {
     return { error: 'Nem sikerült kijelentkezni. Próbáld újra.' };
   }
   revalidatePath('/', 'layout');
-  redirect(LOGIN_ROUTE);
+  redirect(`${LOGIN_ROUTE}?${KIJELENTKEZVE_PARAM}=1`);
 }
 
 /**
