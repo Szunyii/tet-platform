@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, Plus, Search, X } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { TerkepOrszag } from '../../../../db/queries/orszagprofil';
 import { NativeSelect } from '../../../../components/form/NativeSelect';
 import { Button } from '../../../../components/ui/button';
@@ -182,6 +182,17 @@ export function OrszagLista({
   onVsToggle: (kod: string) => void;
 }) {
   const [kereses, setKereses] = useState('');
+  const torloGomb = useRef<HTMLButtonElement>(null);
+  const fokuszTorlore = useRef(false);
+  // A csoportcím-gombbal bekapcsolt szűrő után a csoportok helyezés-fokozatokra váltanak (más kulcs, a cím `<p>`),
+  // ezért a megnyomott gomb kikerül a DOM-ból és a fókusz a `body`-ra esne. A jelzőt csak a csoportcím-kattintás
+  // állítja; a layout-effekt – az új `iparag`-gal együtt renderelt – törlő gombra viszi, a természetes következő
+  // lépésre (visszavonás). Minden `iparag`-váltásnál elhasználódik, hogy egy későbbi váltás ne vegye el a fókuszt.
+  useLayoutEffect(() => {
+    if (!fokuszTorlore.current) return;
+    fokuszTorlore.current = false;
+    if (iparag !== '') torloGomb.current?.focus();
+  }, [iparag]);
   const q = kulcsa(kereses);
   const talal = (o: TerkepOrszag) => !q || kulcsa(o.nev).includes(q) || o.kod.toLowerCase() === q;
 
@@ -247,7 +258,10 @@ export function OrszagLista({
             <button
               type="button"
               title="Szűrés az iparágat (bármely helyen) kiemelő országokra"
-              onClick={() => onIparag(szuro)}
+              onClick={() => {
+                fokuszTorlore.current = true;
+                onIparag(szuro);
+              }}
               className="flex w-full items-center gap-2 rounded-md px-4 pt-4 pb-1.5 text-left text-[13px] font-semibold outline-none hover:text-link focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {cim}
@@ -316,7 +330,7 @@ export function OrszagLista({
           {/* Kiválasztott iparágnál a csoportcímek helyezés-fokozatok (nem szűrőgombok), ezért a szűrő itt,
               vagy a jelmagyarázat chipjén kapcsolható ki. */}
           {iparag && (
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Iparág-szűrő törlése" onClick={() => onIparag('')}>
+            <Button ref={torloGomb} type="button" variant="ghost" size="icon-sm" aria-label="Iparág-szűrő törlése" onClick={() => onIparag('')}>
               <X />
             </Button>
           )}
