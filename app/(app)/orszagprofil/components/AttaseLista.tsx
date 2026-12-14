@@ -38,7 +38,7 @@ export function AttaseLista({ kod, attasek }: { kod: string; attasek: readonly O
                   <span className="font-semibold">{a.nev}</span>
                   {h && <span className="text-muted-foreground"> · {h}</span>}
                   {vezetoJelzes(attasek, a) && (
-                    <Badge variant="outline" className="ml-2 border-transparent bg-info-bg align-middle text-info">Relációs vezető</Badge>
+                    <Badge variant="outline" className="ml-2 border-transparent bg-lila-bg align-middle text-lila">Relációs vezető</Badge>
                   )}
                 </span>
                 {a.reszterulet && (

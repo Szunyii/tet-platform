@@ -85,7 +85,7 @@ export function FelhasznaloTabla({
                   <span className={cn(PILL, f.szerepkor === 'admin' ? 'bg-warn-bg text-warn' : 'bg-muted text-foreground')}>
                     {SZEREPKOR_CIMKE[f.szerepkor]}
                   </span>
-                  {vezeto && <span className={cn(PILL, 'bg-info-bg text-[12px] text-info')}>Relációs vezető</span>}
+                  {vezeto && <span className={cn(PILL, 'bg-lila-bg text-[12px] text-lila')}>Relációs vezető</span>}
                 </div>
               </TableCell>
               <TableCell className={cn('min-w-48 py-3 whitespace-normal', f.tiltott && 'opacity-55')}>

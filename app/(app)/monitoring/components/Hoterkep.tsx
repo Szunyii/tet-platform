@@ -85,7 +85,7 @@ function AttaseSor({
             </Link>
             <div className="text-[12.5px] text-muted-foreground">{posztFelirat(sor)}</div>
             {vezeto && (
-              <span className={cn(PILL, 'mt-1 flex w-fit bg-accent px-2 py-px text-[11.5px] text-link')}>Relációs vezető</span>
+              <span className={cn(PILL, 'mt-1 flex w-fit bg-lila-bg px-2 py-px text-[11.5px] text-lila')}>Relációs vezető</span>
             )}
           </div>
         </div>
