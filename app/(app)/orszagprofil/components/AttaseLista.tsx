@@ -24,7 +24,7 @@ export function AttaseLista({ kod, attasek }: { kod: string; attasek: readonly O
   return (
     <div className="flex flex-col gap-2 text-sm">
       <p id="attase-lista-cim" className="text-[13px] font-medium text-muted-foreground">{cim}</p>
-      {/* A design „TéT posztok” kártyái: monogramos avatar, félkövér név, alatta halványan a hely és a részterület. */}
+      {/* A design „TéT posztok” (a felületen „TéT attasék”) kártyái: monogramos avatar, félkövér név, alatta halványan a hely és a részterület. */}
       <ul aria-labelledby="attase-lista-cim" className="grid gap-2 sm:grid-cols-2">
         {attasek.map((a) => {
           const h = attaseHely(a, kod);

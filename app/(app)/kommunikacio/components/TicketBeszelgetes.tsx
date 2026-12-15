@@ -11,7 +11,7 @@ import { Monogram, PrioBadge, StatuszBadge, TicketAvatar } from './TicketJelzese
 import { UzenetLista } from './UzenetLista';
 import { UzenetUrlap } from './UzenetUrlap';
 
-const SZEREP_CIMKE: Record<UzenetSzerep, string> = { admin: 'NIÜ', attase: 'TéT attasé' };
+const SZEREP_CIMKE: Record<UzenetSzerep, string> = { admin: 'TTM', attase: 'TéT attasé' };
 
 // A nap-elválasztó („2026. november 19., csütörtök”) és a buborék fölötti időpont („09:52”) – Europe/Budapest.
 const NAP_FELIRAT = new Intl.DateTimeFormat('hu-HU', {
@@ -45,7 +45,7 @@ export function TicketBeszelgetes({
   return (
     <Card className="flex min-w-0 flex-col gap-0 py-0">
       <header className="flex flex-wrap items-center gap-3.5 border-b px-5 py-4">
-        <TicketAvatar felirat={admin ? monogram(ticket.cimzettNev) || '?' : 'NIÜ'} csoport={korlevel} />
+        <TicketAvatar felirat={admin ? monogram(ticket.cimzettNev) || '?' : 'TTM'} csoport={korlevel} />
         <div className="min-w-[12rem] flex-1">
           <h2 className="text-[18px] leading-snug font-semibold tracking-[-.01em] break-words">{ticket.targy}</h2>
           <p className="mt-0.5 text-[13px] text-muted-foreground">

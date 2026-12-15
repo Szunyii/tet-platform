@@ -97,7 +97,7 @@ export function TicketLista({
                   )}
                 >
                   {/* Adminnál a címzett monogramja (körlevélnél csoport-ikon), attasénál a küldő központé. */}
-                  <TicketAvatar felirat={admin ? monogram(t.cimzettNev) || '?' : 'NIÜ'} csoport={korlevel} />
+                  <TicketAvatar felirat={admin ? monogram(t.cimzettNev) || '?' : 'TTM'} csoport={korlevel} />
                   <div className="flex min-w-0 flex-col gap-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <p

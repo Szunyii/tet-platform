@@ -61,7 +61,7 @@ export function OldalsavTartalom({ user, olvasatlan, menuSzamlalok, oldalsavAlja
     <>
       <div className="flex items-start gap-2 px-5 pt-[22px] pb-3.5">
         <div className="min-w-0 flex-1">
-          <div className="text-[15px] leading-tight font-bold tracking-[-.005em]">NIÜ · Science and Technology Network</div>
+          <div className="text-[15px] leading-tight font-bold tracking-[-.005em]">Science and Technology Network</div>
           <div className="mt-1 text-[12px] text-sidebar-halvany">Belső munkakörnyezet</div>
         </div>
         {markaMellett}

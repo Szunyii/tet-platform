@@ -48,7 +48,7 @@ export function BeadasiAllapot({
       </header>
       <div className="border-b border-border px-[22px] pt-1 pb-4">
         <p className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
-          <span className="text-2xl font-semibold text-foreground tabular-nums">{beadott}</span>/ {attasek.length} poszt
+          <span className="text-2xl font-semibold text-foreground tabular-nums">{beadott}</span>/ {attasek.length} attasé
           adott be bejegyzést ebben a félévben
         </p>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" aria-hidden>

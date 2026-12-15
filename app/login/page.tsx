@@ -40,7 +40,7 @@ export default async function LoginPage({
     <div className="grid min-h-svh grid-rows-[auto_1fr] bg-background text-foreground min-[900px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] min-[900px]:grid-rows-1">
       <aside className="relative isolate flex h-[210px] flex-col justify-between overflow-hidden bg-[radial-gradient(700px_420px_at_70%_40%,rgba(91,130,238,.28),transparent_70%),linear-gradient(160deg,#0E2348,#0A1730_70%)] px-5 py-6 text-white min-[900px]:h-auto min-[900px]:px-12 min-[900px]:py-10">
         <div className="flex flex-col gap-0.5">
-          <p className="text-[18px] leading-tight font-bold">NIÜ · Science and Technology Network</p>
+          <p className="text-[18px] leading-tight font-bold">Science and Technology Network</p>
           <p className="text-[13px] text-[#AFC1E0]">Nemzeti Innovációs Ügynökség</p>
         </div>
         {/* 900 px alatt a 210 px-es sávnál magasabb, lejjebb tolt rajz: így Budapest a márkanév alá kerül, nem mögé. */}

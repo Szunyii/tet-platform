@@ -38,7 +38,7 @@ export function MobilMenu(props: OldalsavProps) {
         OLDALSAV_HATTER,
       )}
     >
-      <p className="min-w-0 truncate text-[15px] leading-tight font-bold tracking-[-.005em]">NIÜ · Science and Technology Network</p>
+      <p className="min-w-0 truncate text-[15px] leading-tight font-bold tracking-[-.005em]">Science and Technology Network</p>
       <Sheet open={nyitva} onOpenChange={setNyitva}>
         <SheetTrigger className={cn(GOMB, 'relative')} aria-label={teendo > 0 ? 'Menü – van új teendő' : 'Menü'}>
           <MenuIcon aria-hidden className="size-5" />
