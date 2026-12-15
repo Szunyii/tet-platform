@@ -1,6 +1,6 @@
 'use client';
 
-import { MoreHorizontalIcon } from 'lucide-react';
+import { MoreHorizontalIcon, PencilIcon } from 'lucide-react';
 import { unstable_rethrow } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -111,28 +111,33 @@ export function FelhasznaloMuveletek({
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Műveletek: ${felhasznalo.nev}`} />}>
-          <MoreHorizontalIcon />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={szerk.nyit}>Szerkesztés</DropdownMenuItem>
-          <DropdownMenuItem onClick={jelszo.nyit}>Jelszó-visszaállítás</DropdownMenuItem>
-          {!sajat && (
-            <>
-              <DropdownMenuSeparator />
-              {felhasznalo.tiltott ? (
-                <DropdownMenuItem onClick={() => kerdez('felold')}>Tiltás feloldása</DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem onClick={() => kerdez('tilt')}>Letiltás</DropdownMenuItem>
-              )}
-              <DropdownMenuItem variant="destructive" onClick={() => kerdez('torol')}>
-                Törlés
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="inline-flex items-center justify-end gap-1">
+        <Button variant="outline" size="sm" onClick={szerk.nyit} aria-label={`Szerkesztés: ${felhasznalo.nev}`}>
+          <PencilIcon aria-hidden="true" />
+          Szerkesztés
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Műveletek: ${felhasznalo.nev}`} />}>
+            <MoreHorizontalIcon />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={jelszo.nyit}>Jelszó-visszaállítás</DropdownMenuItem>
+            {!sajat && (
+              <>
+                <DropdownMenuSeparator />
+                {felhasznalo.tiltott ? (
+                  <DropdownMenuItem onClick={() => kerdez('felold')}>Tiltás feloldása</DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem onClick={() => kerdez('tilt')}>Letiltás</DropdownMenuItem>
+                )}
+                <DropdownMenuItem variant="destructive" onClick={() => kerdez('torol')}>
+                  Törlés
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
 
       {szerk.kulcs > 0 && (
         <SzerkesztesDialog

@@ -16,7 +16,7 @@ export function NotFoundContent({ heading = 'h2' }: { heading?: 'h1' | 'h2' }) {
       {/* Link + buttonVariants, nem <Button render={<Link/>}>: a Base UI Button natív
           <button>-t vár, <a>-val hibát logol és type="button"-t tesz a linkre. */}
       <Link href={HOME_ROUTE} className={cn(buttonVariants())}>
-        Vissza az Országprofilra
+        Vissza az Áttekintésre
       </Link>
     </div>
   );

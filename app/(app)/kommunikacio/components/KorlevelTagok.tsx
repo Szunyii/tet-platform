@@ -13,11 +13,11 @@ import { StatuszBadge } from './TicketJelzesek';
  */
 export function KorlevelTagok({ tagok, aktivId, szuro }: { tagok: KorlevelTag[]; aktivId: string; szuro: TicketSzuro }) {
   return (
-    <div className="mt-4 flex flex-col gap-1.5">
-      <h4 className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+    <div className="mt-4 flex flex-col gap-1.5 border-t pt-4">
+      <h4 className="text-[13px] font-semibold">
         Körlevél · {tagok.length} címzett
       </h4>
-      <ul className="-mx-1.5 flex flex-col">
+      <ul className="-mx-2 flex flex-col gap-0.5">
         {tagok.map((t) => {
           const aktiv = t.id === aktivId;
           return (
@@ -26,12 +26,12 @@ export function KorlevelTagok({ tagok, aktivId, szuro }: { tagok: KorlevelTag[];
                 href={listaUrl(szuro, t.id)}
                 aria-current={aktiv ? 'true' : undefined}
                 className={cn(
-                  'flex items-center gap-2 rounded px-1.5 py-1 text-[13px] text-foreground no-underline outline-none hover:bg-muted/40 hover:no-underline focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  aktiv && 'bg-primary/10 ring-1 ring-inset ring-primary/20',
+                  'flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-foreground no-underline outline-none hover:bg-muted/60 hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  aktiv && 'bg-accent shadow-[inset_3px_0_0_var(--link)] hover:bg-accent',
                 )}
               >
                 <span className="min-w-0 flex-1" title={`${t.cimzettNev} · ${orszagNev(t.orszag)}`}>
-                  <span className="block truncate">{t.cimzettNev}</span>
+                  <span className="block truncate font-medium">{t.cimzettNev}</span>
                   <span className="sr-only">, </span>
                   <span className="block truncate text-xs text-muted-foreground">{orszagNev(t.orszag)}</span>
                 </span>

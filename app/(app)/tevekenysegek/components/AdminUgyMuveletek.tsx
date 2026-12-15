@@ -188,7 +188,6 @@ export function AdminUgyGombok({ ugy, nyit }: { ugy: EredmenySor; nyit: (keres: 
 
   return (
     <>
-      {muveletek.includes('visszakuld') && megjegyzesGomb('visszakuld', visszakuldAction.bind(null, ugy.id))}
       {muveletek.includes('igazol') && (
         <AzonnaliGomb
           pending={pending}
@@ -198,6 +197,7 @@ export function AdminUgyGombok({ ugy, nyit }: { ugy: EredmenySor; nyit: (keres: 
           Igazolás
         </AzonnaliGomb>
       )}
+      {muveletek.includes('visszakuld') && megjegyzesGomb('visszakuld', visszakuldAction.bind(null, ugy.id))}
       {muveletek.includes('visszavon') && megjegyzesGomb('visszavon', visszavonAction.bind(null, ugy.id))}
       {muveletek.includes('kifogasol') && megjegyzesGomb('kifogasol', kifogasolEredmenyAction.bind(null, ugy.id))}
       {muveletek.includes('kifogast_visszavon') && (
@@ -225,9 +225,9 @@ export function AdminAdatlapMuveletek({ ugy }: { ugy: EredmenySor }) {
       <div
         ref={fokusz.kontener}
         tabIndex={-1}
-        className="flex flex-col gap-2 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex flex-col gap-3 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <h3 id="ugy-muveletek-cim" className="text-sm font-semibold">
+        <h3 id="ugy-muveletek-cim" className="text-[15px] font-semibold">
           Műveletek
         </h3>
         {vanMuvelet ? (
@@ -235,7 +235,7 @@ export function AdminAdatlapMuveletek({ ugy }: { ugy: EredmenySor }) {
             <AdminUgyGombok ugy={ugy} nyit={dialog.nyit} />
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">Ezen az ügyön most nincs elérhető központi művelet.</p>
+          <p className="text-[12.5px] text-muted-foreground">Ezen az ügyön most nincs elérhető központi művelet.</p>
         )}
       </div>
       {dialog.elem}

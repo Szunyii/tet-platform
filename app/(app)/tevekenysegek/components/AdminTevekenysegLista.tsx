@@ -17,6 +17,7 @@ import {
   useMegjegyzesDialog,
   type MegjegyzesKeres,
 } from './AdminUgyMuveletek';
+import { KARTYA, KIFOGAS_SAV, URES } from './stilus';
 
 /** A táblázatsoron a `ring` nem látszik megbízhatóan, ezért körvonal jelzi a fókuszt. */
 const SOR_FOKUSZ = 'outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';
@@ -70,14 +71,14 @@ export function AdminTevekenysegLista({ tevekenysegek }: { tevekenysegek: readon
       ref={fokusz.kontener}
       tabIndex={-1}
       onFocusCapture={fokusz.onFocusCapture}
-      className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       {tevekenysegek.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
+        <p className={URES}>
           Nincs a szűrésnek megfelelő tevékenység.
         </p>
       ) : (
-        <div className="rounded-lg border border-border bg-card">
+        <div className={cn(KARTYA, 'overflow-hidden px-2 pb-1')}>
           <Table className="min-w-[68rem]">
             <TableHeader>
               <TableRow>
@@ -102,14 +103,14 @@ export function AdminTevekenysegLista({ tevekenysegek }: { tevekenysegek: readon
                   >
                     <TableCell className="align-top whitespace-nowrap">{formatNaptariDatum(t.datum)}</TableCell>
                     <TableCell className="align-top whitespace-nowrap">{tipusCimke(t.tipus)}</TableCell>
-                    <TableCell className="max-w-56 align-top font-medium break-words whitespace-normal">{t.megnevezes}</TableCell>
+                    <TableCell className="max-w-56 align-top font-semibold break-words whitespace-normal">{t.megnevezes}</TableCell>
                     <TableCell className="max-w-40 align-top break-words whitespace-normal">{t.attaseNev}</TableCell>
                     <TableCell className="align-top whitespace-nowrap">{orszagNev(t.orszagKod)}</TableCell>
                     <TableCell className="max-w-44 align-top break-words whitespace-normal">{t.partner}</TableCell>
                     <TableCell className="max-w-44 align-top break-words whitespace-normal">{t.magyarSzereplo ?? '–'}</TableCell>
                     <TableCell className="max-w-44 align-top break-words whitespace-normal">
                       {t.eredmenyId && t.eredmenyNev ? (
-                        <Link href={`/tevekenysegek/eredmeny/${encodeURIComponent(t.eredmenyId)}`} className="underline underline-offset-2">
+                        <Link href={`/tevekenysegek/eredmeny/${encodeURIComponent(t.eredmenyId)}`} className="text-link underline underline-offset-2">
                           {t.eredmenyNev}
                         </Link>
                       ) : (
@@ -122,8 +123,8 @@ export function AdminTevekenysegLista({ tevekenysegek }: { tevekenysegek: readon
                   </TableRow>
                   {t.kifogas && (
                     <TableRow>
-                      <TableCell colSpan={OSZLOP_DB} className="bg-red-50 text-xs break-words whitespace-normal text-red-950">
-                        <span className="font-semibold">Kifogásolva{t.kifogasSzerzoNev && ` (${t.kifogasSzerzoNev})`}:</span> {t.kifogas}
+                      <TableCell colSpan={OSZLOP_DB} className={cn(KIFOGAS_SAV, 'rounded-lg text-[13px] break-words whitespace-normal')}>
+                        <span className="font-semibold text-bad">Kifogásolva{t.kifogasSzerzoNev && ` (${t.kifogasSzerzoNev})`}:</span> {t.kifogas}
                       </TableCell>
                     </TableRow>
                   )}

@@ -29,6 +29,19 @@ export const GOMB_D = path({ type: 'Sphere' }) ?? '';
 export const RACS_D = path(geoGraticule10()) ?? '';
 
 /**
+ * Ív Budapesttől (`bp`, vetített pont) egy vetített pontig: kvadratikus Bézier, a kontrollpont a felezőpont
+ * fölé és oldalra húzva (a design.html `netMap`-je). Az Áttekintés és a belépő oldal térképe közös.
+ */
+export function ivUtvonal(bp: readonly [number, number], x: number, y: number): string {
+  const dx = x - bp[0];
+  const dy = y - bp[1];
+  const tav = Math.hypot(dx, dy);
+  const mx = (bp[0] + x) / 2 - dy * 0.18;
+  const my = (bp[1] + y) / 2 - Math.abs(dx) * 0.22 - tav * 0.05;
+  return `M${bp[0].toFixed(1)} ${bp[1].toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+}
+
+/**
  * A régió bbox-ának vetített befoglaló téglalapjára illesztett transzformáció. A `zoom.transform`
  * NEM alkalmazza a d3 constrain-jét és a scaleExtent-et, ezért a k ≥ 1 és a translateExtent
  * ([[0, 0], [W, H]]) korlátját itt tartjuk be – különben a nézet lelógna a térképről, és az első

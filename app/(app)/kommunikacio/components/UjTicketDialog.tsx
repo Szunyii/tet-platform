@@ -1,5 +1,6 @@
 'use client';
 
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { CimkesSelect } from '../../../../components/form/CimkesSelect';
 import { Mezo } from '../../../../components/form/Mezo';
@@ -28,7 +29,8 @@ export function UjTicketDialog({ jeloltek }: { jeloltek: CimzettJelolt[] }) {
   const { open, setOpen, kulcs, nyit } = useNyitas();
   return (
     <>
-      <Button className="w-full" onClick={nyit}>
+      <Button variant="outline" onClick={nyit}>
+        <Plus aria-hidden />
         Új ticket
       </Button>
       {kulcs > 0 && <UjTicketModal key={kulcs} open={open} onOpenChange={setOpen} jeloltek={jeloltek} />}

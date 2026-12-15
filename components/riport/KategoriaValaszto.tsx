@@ -73,7 +73,7 @@ export function KategoriaValaszto({
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
               'flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-              on ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-input bg-card hover:bg-muted/50',
+              on ? 'border-link bg-accent ring-1 ring-link' : 'border-input bg-card hover:bg-muted/60',
               invalid && !on && 'border-destructive/40',
             )}
           >
@@ -81,7 +81,7 @@ export function KategoriaValaszto({
               <Ikon className="size-4" aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-medium leading-snug">{k.cimke}</span>
+              <span className="block text-sm font-semibold leading-snug">{k.cimke}</span>
               <span className="mt-0.5 block text-xs text-muted-foreground">{k.leiras}</span>
             </span>
           </button>

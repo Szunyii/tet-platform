@@ -1,3 +1,4 @@
+import { MessagesSquare } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Card } from '../../../components/ui/card';
 import {
@@ -13,12 +14,13 @@ import { maiNaptariNap } from '../../../lib/datum';
 import type { SearchParams } from '../../../lib/routes';
 import { requireSession } from '../../../lib/session';
 import { canViewTicket } from '../../../lib/ticket-jog';
-import { parseSzuro } from '../../../lib/ticket-szotar';
+import { parseSzuro, SZURO_KULCSOK, type TicketSzuro } from '../../../lib/ticket-szotar';
 import { closeTicketAction, reopenTicketAction, sendUzenetAction } from './actions';
 import { OlvasatlanSzinkron } from './components/OlvasatlanSzinkron';
 import { TicketAdatlap } from './components/TicketAdatlap';
 import { TicketBeszelgetes } from './components/TicketBeszelgetes';
 import { TicketLista } from './components/TicketLista';
+import { TicketStatuszGombok } from './components/TicketStatuszGombok';
 import { UjTicketDialog } from './components/UjTicketDialog';
 
 export const metadata: Metadata = { title: 'Kommunikáció' };
@@ -31,6 +33,10 @@ export default async function KommunikacioPage({ searchParams }: { searchParams:
   const tParam = typeof sp.t === 'string' ? sp.t : undefined;
 
   const lista = listTicketek(session, szuro);
+  // A szegmentált szűrő darabszám-pilljei: ugyanaz a lekérdezés szűrőnként (a lista a sajátjáét már adja).
+  const darabok = Object.fromEntries(
+    SZURO_KULCSOK.map((k) => [k, k === szuro ? lista.length : listTicketek(session, k).length]),
+  ) as Record<TicketSzuro, number>;
 
   // Kiválasztott: a ?t=, ha létezik és látható; különben a lista első eleme. Idegen vagy
   // hiányzó id-nál nincs 404 (a lista URL-e nem érzékeny), egyszerűen az első elem jön.
@@ -60,37 +66,66 @@ export default async function KommunikacioPage({ searchParams }: { searchParams:
   const korlevel = admin && kivalasztott?.korlevelId ? listKorlevelTagok(kivalasztott.korlevelId, session) : null;
 
   return (
-    <div className="grid max-w-[1500px] items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] 2xl:grid-cols-[22rem_minmax(0,1fr)_17rem]">
+    <div className="flex max-w-[1500px] flex-col gap-5">
       <OlvasatlanSzinkron ertek={olvasatlan} />
-      <TicketLista sorok={sorok} kivalasztottId={kivalasztottId} szuro={szuro} admin={admin} ma={ma} />
-
-      {kivalasztott ? (
-        <TicketBeszelgetes
-          key={kivalasztott.id}
-          ticket={kivalasztott}
-          nezoSzerep={session.role}
-          nezoNev={session.name}
-          kuldesAction={sendUzenetAction.bind(null, kivalasztott.id)}
-        />
-      ) : (
-        <Card className="p-6 text-sm text-muted-foreground">
-          {admin ? 'Nincs kiválasztott ticket. Nyiss egyet az Új ticket gombbal.' : 'Még nincs hozzád címzett ticket.'}
-        </Card>
+      {admin && (
+        <div className="flex justify-end">
+          <UjTicketDialog jeloltek={jeloltek} />
+        </div>
       )}
+      {/* Két oszlop: balra a lista és alatta az adatlap, jobbra a beszélgetés (a két sort átfogja).
+          Keskeny ablakban a DOM-sorrend: lista, beszélgetés, adatlap. */}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,370px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        <TicketLista
+          sorok={sorok}
+          kivalasztottId={kivalasztottId}
+          szuro={szuro}
+          admin={admin}
+          ma={ma}
+          darabok={darabok}
+        />
 
-      <div className="flex flex-col gap-4">
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          {kivalasztott ? (
+            <TicketBeszelgetes
+              key={kivalasztott.id}
+              ticket={kivalasztott}
+              nezoSzerep={session.role}
+              nezoNev={session.name}
+              kuldesAction={sendUzenetAction.bind(null, kivalasztott.id)}
+              korlevel={admin && Boolean(kivalasztott.korlevelId)}
+              muveletek={
+                admin ? (
+                  <TicketStatuszGombok
+                    lezart={kivalasztott.statusz === 'lezart'}
+                    targy={kivalasztott.targy}
+                    lezarAction={closeTicketAction.bind(null, kivalasztott.id)}
+                    ujranyitAction={reopenTicketAction.bind(null, kivalasztott.id)}
+                  />
+                ) : null
+              }
+            />
+          ) : (
+            <Card className="flex min-h-[320px] flex-col items-center justify-center gap-2 px-6 py-10 text-center">
+              <span
+                aria-hidden
+                className="mb-1 flex size-14 items-center justify-center rounded-full bg-muted text-foreground"
+              >
+                <MessagesSquare className="size-6" />
+              </span>
+              <h2 className="text-[18px] font-semibold">Nincs megnyitott beszélgetés</h2>
+              <p className="text-sm text-muted-foreground">
+                {admin ? 'Nincs kiválasztott ticket. Nyiss egyet az Új ticket gombbal.' : 'Még nincs hozzád címzett ticket.'}
+              </p>
+            </Card>
+          )}
+        </div>
+
         {kivalasztott && (
-          <TicketAdatlap
-            ticket={kivalasztott}
-            admin={admin}
-            ma={ma}
-            szuro={szuro}
-            korlevel={korlevel}
-            lezarAction={closeTicketAction.bind(null, kivalasztott.id)}
-            ujranyitAction={reopenTicketAction.bind(null, kivalasztott.id)}
-          />
+          <div className="min-w-0 lg:col-start-1">
+            <TicketAdatlap ticket={kivalasztott} admin={admin} ma={ma} szuro={szuro} korlevel={korlevel} />
+          </div>
         )}
-        {admin && <UjTicketDialog jeloltek={jeloltek} />}
       </div>
     </div>
   );

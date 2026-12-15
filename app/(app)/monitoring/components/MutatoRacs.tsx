@@ -7,12 +7,12 @@ import type { MutatoKartya } from '../../../../lib/ertekeles-megjelenites';
 export function MutatoRacs({ kartyak, korlat }: { kartyak: readonly MutatoKartya[]; korlat?: string | null }) {
   return (
     <>
-      <dl className="grid grid-cols-[repeat(auto-fill,minmax(min(8.5rem,100%),1fr))] gap-1.5">
+      <dl className="grid grid-cols-[repeat(auto-fill,minmax(min(9rem,100%),1fr))] gap-2">
         {kartyak.map((k) => (
-          <div key={k.cimke} className="min-w-0 rounded bg-muted/60 px-2 py-1.5">
-            <dt className="text-[11px] text-muted-foreground">{k.cimke}</dt>
+          <div key={k.cimke} className="min-w-0 rounded-xl bg-muted px-3 py-2.5">
+            <dt className="text-[12px] text-muted-foreground">{k.cimke}</dt>
             <dd>
-              <span className="block text-[14px] leading-tight font-semibold wrap-anywhere">
+              <span className="mt-0.5 block text-[18px] leading-tight font-semibold wrap-anywhere tabular-nums">
                 {k.ertek === '–' ? (
                   <>
                     <span aria-hidden="true">–</span>
@@ -22,12 +22,12 @@ export function MutatoRacs({ kartyak, korlat }: { kartyak: readonly MutatoKartya
                   k.ertek
                 )}
               </span>
-              <span className="block text-[11px] text-muted-foreground">{k.megjegyzes}</span>
+              <span className="mt-0.5 block text-[12px] text-muted-foreground">{k.megjegyzes}</span>
             </dd>
           </div>
         ))}
       </dl>
-      {korlat && <p className="mt-2 text-[11px] text-muted-foreground">{korlat}</p>}
+      {korlat && <p className="mt-2.5 text-[12.5px] text-muted-foreground">{korlat}</p>}
     </>
   );
 }

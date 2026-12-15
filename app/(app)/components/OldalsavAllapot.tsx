@@ -31,7 +31,7 @@ function Potty({ allapot }: { allapot: Allapot }) {
 
 function Keret({ cim, link, children }: { cim: string; link?: { href: string; felirat: string }; children: React.ReactNode }) {
   return (
-    <div className="border-t border-t-sidebar-border px-[18px] py-3.5 text-[11.5px] leading-[1.6] text-sidebar-halvany">
+    <div className="mx-2.5 mb-2.5 rounded-xl bg-sidebar-hover px-3.5 py-3 text-[12.5px] leading-[1.6] text-sidebar-halvany">
       <div className="font-semibold text-sidebar-cim">{cim}</div>
       <div className="mt-1 flex flex-col gap-0.5">{children}</div>
       {link && (

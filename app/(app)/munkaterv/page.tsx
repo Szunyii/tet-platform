@@ -17,6 +17,7 @@ import { AttaseTerv, type TervHiany } from './components/AttaseTerv';
 import { EvValaszto } from './components/EvValaszto';
 import { KozpontiCelok } from './components/KozpontiCelok';
 import { TervAttekintes } from './components/TervAttekintes';
+import { TervFolyamat } from './components/TervFolyamat';
 
 export const metadata: Metadata = { title: 'Éves munkaterv' };
 
@@ -24,26 +25,22 @@ export const metadata: Metadata = { title: 'Éves munkaterv' };
 function KozpontNezet({ ev, most }: { ev: number; most: number }) {
   const sorok = listTervAttekintes(ev);
   const jovahagyva = sorok.filter((s) => s.statusz === 'jovahagyott').length;
+  const celok = listKozpontiCelok(ev);
+  const kozzetetel = getMunkatervEv(ev);
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+    <div className="flex min-w-0 flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <EvValaszto ev={ev} evek={tervEvOpciok(listTervesEvek(), ev, most)} />
         <div className="min-w-0">
-          <h2 className="text-base leading-snug font-semibold wrap-anywhere">Munkatervek · {ev}</h2>
-          <p className="text-xs text-muted-foreground">
+          <h2 className="text-[19px] leading-snug font-semibold wrap-anywhere">Munkatervek · {ev}</h2>
+          <p className="text-[13px] text-muted-foreground">
             {sorok.length} attasé · {jovahagyva} jóváhagyva
           </p>
         </div>
-        <div className="ml-auto max-w-full">
-          <EvValaszto ev={ev} evek={tervEvOpciok(listTervesEvek(), ev, most)} />
-        </div>
       </div>
-      <div className="grid min-w-0 items-start gap-3 xl:grid-cols-[22rem_minmax(0,1fr)]">
-        <KozpontiCelok
-          ev={ev}
-          celok={listKozpontiCelok(ev)}
-          kozzetetel={getMunkatervEv(ev)}
-          tervezheto={tervEvek(most).includes(ev)}
-        />
+      <TervFolyamat kozzetetel={kozzetetel} celDb={celok.length} sorok={sorok} tervezheto={tervEvek(most).includes(ev)} />
+      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <KozpontiCelok ev={ev} celok={celok} kozzetetel={kozzetetel} tervezheto={tervEvek(most).includes(ev)} />
         <TervAttekintes sorok={sorok} ev={ev} />
       </div>
     </div>

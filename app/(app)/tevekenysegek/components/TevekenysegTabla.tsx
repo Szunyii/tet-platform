@@ -21,7 +21,9 @@ import type { TevekenysegSor } from '../../../../db/queries/tevekenyseg';
 import { formatNaptariDatum } from '../../../../lib/datum';
 import { orszagNev } from '../../../../lib/orszagok';
 import { tipusCimke } from '../../../../lib/tevekenyseg-szotar';
+import { cn } from '../../../../lib/utils';
 import { torolTevekenysegAction } from '../actions';
+import { KARTYA, KIFOGAS_SAV, URES } from './stilus';
 import { TevekenysegDialog, type TevekenysegUrlapAdat } from './TevekenysegDialog';
 
 const OSZLOP_DB = 8;
@@ -115,8 +117,8 @@ export function TevekenysegTabla({
 
   if (tevekenysegek.length === 0) {
     return (
-      <div ref={doboz} tabIndex={-1} className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        <p className="rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
+      <div ref={doboz} tabIndex={-1} className="rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <p className={URES}>
           Ebben az időszakban nincs rögzített tevékenység.
         </p>
       </div>
@@ -126,7 +128,7 @@ export function TevekenysegTabla({
     <div
       ref={doboz}
       tabIndex={-1}
-      className="rounded-lg border border-border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className={cn(KARTYA, 'overflow-hidden px-2 pb-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50')}
     >
       <Table className="min-w-[60rem]">
         <TableHeader>
@@ -147,13 +149,13 @@ export function TevekenysegTabla({
               <TableRow className={t.kifogas ? 'border-b-0' : undefined}>
                 <TableCell className="align-top whitespace-nowrap">{formatNaptariDatum(t.datum)}</TableCell>
                 <TableCell className="align-top whitespace-nowrap">{tipusCimke(t.tipus)}</TableCell>
-                <TableCell className="max-w-56 align-top font-medium break-words whitespace-normal">{t.megnevezes}</TableCell>
+                <TableCell className="max-w-56 align-top font-semibold break-words whitespace-normal">{t.megnevezes}</TableCell>
                 <TableCell className="align-top whitespace-nowrap">{orszagNev(t.orszagKod)}</TableCell>
                 <TableCell className="max-w-44 align-top break-words whitespace-normal">{t.partner}</TableCell>
                 <TableCell className="max-w-44 align-top break-words whitespace-normal">{t.magyarSzereplo ?? '–'}</TableCell>
                 <TableCell className="max-w-44 align-top break-words whitespace-normal">
                   {t.eredmenyId && t.eredmenyNev ? (
-                    <Link href={`/tevekenysegek/eredmeny/${encodeURIComponent(t.eredmenyId)}`} className="underline underline-offset-2">
+                    <Link href={`/tevekenysegek/eredmeny/${encodeURIComponent(t.eredmenyId)}`} className="text-link underline underline-offset-2">
                       {t.eredmenyNev}
                     </Link>
                   ) : (
@@ -166,8 +168,8 @@ export function TevekenysegTabla({
               </TableRow>
               {t.kifogas && (
                 <TableRow>
-                  <TableCell colSpan={OSZLOP_DB} className="bg-red-50 text-xs break-words whitespace-normal text-red-950">
-                    <span className="font-semibold">Kifogásolva{t.kifogasSzerzoNev && ` (${t.kifogasSzerzoNev})`}:</span> {t.kifogas}
+                  <TableCell colSpan={OSZLOP_DB} className={cn(KIFOGAS_SAV, 'rounded-lg text-[13px] break-words whitespace-normal')}>
+                    <span className="font-semibold text-bad">Kifogásolva{t.kifogasSzerzoNev && ` (${t.kifogasSzerzoNev})`}:</span> {t.kifogas}
                     {!t.zarolt && ' A kifogás megszűnik, ha módosítod a bejegyzést.'}
                   </TableCell>
                 </TableRow>

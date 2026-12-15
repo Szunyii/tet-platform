@@ -23,27 +23,27 @@ export function EredmenyTabla({
 }) {
   return (
     <div className="@container">
-      <div className="grid grid-cols-1 gap-2 @4xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-4">
         {SZAKASZOK.map((sz) => {
           const kartyak = eredmenyek.filter((u) => tablanLatszik(u, ev) && oszlopSzakasz(u) === sz.kulcs);
           return (
-            <section key={sz.kulcs} aria-labelledby={`oszlop-${sz.kulcs}`} className="min-w-0 rounded-md bg-foreground/5 p-2">
-              <div className="flex items-baseline justify-between gap-2 px-0.5 pb-2">
-                <h3 id={`oszlop-${sz.kulcs}`} className="text-[12.5px] font-semibold">
+            <section key={sz.kulcs} aria-labelledby={`oszlop-${sz.kulcs}`} className="flex min-w-0 flex-col rounded-2xl bg-secondary p-3 ring-1 ring-border">
+              <div className="flex items-center justify-between gap-2 px-1 pt-0.5 pb-3">
+                <h3 id={`oszlop-${sz.kulcs}`} className="text-[14px] font-semibold">
                   {sz.cimke}
                 </h3>
-                <span className="text-[12.5px] font-semibold">
+                <span className="min-w-6 rounded-full bg-card px-2 text-center text-[12px] leading-5 font-semibold text-muted-foreground tabular-nums">
                   {kartyak.length}
                   <span className="sr-only"> ügy</span>
                 </span>
               </div>
               {sz.kulcs === 'megallapodas' && (
-                <p className="px-0.5 pb-2 text-[11px] text-muted-foreground">Függő kérések és a {ev}. évbe számított megállapodások</p>
+                <p className="-mt-1.5 px-1 pb-3 text-[12px] text-muted-foreground">Függő kérések és a {ev}. évbe számított megállapodások</p>
               )}
               {kartyak.length === 0 ? (
-                <p className="px-0.5 pb-1 text-xs text-muted-foreground">Nincs ügy ebben a szakaszban.</p>
+                <p className="rounded-xl border border-dashed border-input px-3 py-4 text-center text-[12.5px] text-muted-foreground">Nincs ügy ebben a szakaszban.</p>
               ) : (
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-2">
                   {kartyak.map((u) => (
                     <EredmenyKartya key={u.id} ugy={u} megjegyzes={megjegyzesek.get(u.id)} />
                   ))}

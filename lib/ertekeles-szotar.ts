@@ -136,15 +136,15 @@ export function fokozatRovid(f: Fokozat): string {
 }
 
 /**
- * A fokozat jelvényének színe. A szín mellett mindig szöveg áll; a „nem értékelhető” csíkozott szürke,
- * hogy ne tűnjön sem gyenge, sem jó eredménynek.
+ * A fokozat jelvényének színe. A szín mellett mindig szöveg áll; a „nem értékelhető” színtelen, csak körvonalas,
+ * hogy ne tűnjön sem gyenge, sem jó eredménynek. Szemantikus tokenek: világos és sötét témában is olvashatók.
  */
 export const FOKOZAT_OSZTALY: Record<Fokozat, string> = {
-  4: 'bg-[#0f7a68] text-white',
-  3: 'bg-[#cde9e1] text-[#0b4f44]',
-  2: 'bg-[#fbe3b8] text-[#6e4700]',
-  1: 'bg-[#f2b8b3] text-[#7a1710]',
-  0: 'bg-[repeating-linear-gradient(135deg,#eef0f3_0_4px,#e1e5ea_4px_8px)] text-[#4a5462]',
+  4: 'bg-info-bg text-info',
+  3: 'bg-ok-bg text-ok',
+  2: 'bg-warn-bg text-warn',
+  1: 'bg-bad-bg text-bad',
+  0: 'bg-transparent text-muted-foreground ring-1 ring-inset ring-border',
 };
 
 /** A „nem értékelhető” szempont-fokozat értéke (nem számít gyenge eredménynek). */

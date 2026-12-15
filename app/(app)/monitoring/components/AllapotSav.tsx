@@ -1,11 +1,12 @@
 import type { ComponentProps } from 'react';
-import { Badge } from '../../../../components/ui/badge';
 import type { IdoszakSor } from '../../../../db/queries/ertekeles';
 import { formatDatum } from '../../../../lib/datum';
 import { felevBefejezodott, felevCimke, megnyithato, type Felev } from '../../../../lib/ertekeles-idoszak';
 import { hianyzoAttasek, osszesit, type ErtekelesSor } from '../../../../lib/ertekeles-osszesites';
 import { lezarFelevAction, megnyitFelevAction, ujranyitFelevAction } from '../actions';
+import { FelevAllapotPill } from './FelevAllapotPill';
 import { FelevMuveletGomb } from './FelevMuveletGomb';
+import { FIGYELMEZTETES, KARTYA } from './stilus';
 
 type GombAdat = Omit<ComponentProps<typeof FelevMuveletGomb>, 'felev' | 'felevUrl'>;
 
@@ -28,11 +29,6 @@ function felevGomb(
   if (!felevBefejezodott(f, ma)) tiltasOka = 'A félév még nem ért véget.';
   else if (hianyzok.length > 0) tiltasOka = `Hiányzó minősítés: ${hianyzok.join(', ')}.`;
   return { muvelet: 'lezaras', action: lezarFelevAction.bind(null, f.ev, f.felev), tiltasOka, figyelmeztetes };
-}
-
-function allapotFelirat(idoszak: IdoszakSor | null): string {
-  if (idoszak === null) return 'Nincs megnyitva';
-  return idoszak.statusz === 'lezart' ? 'Lezárva' : 'Nyitott';
 }
 
 /** A félév állapota, az elkészült attasék száma (a szűrőktől függetlenül) és az életciklus-művelet. */
@@ -65,16 +61,16 @@ export function AllapotSav({
   return (
     <section
       aria-label="A félév állapota"
-      className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-3 @3xl:flex-row @3xl:justify-between"
+      className={`${KARTYA} flex flex-col items-start gap-4 px-5 py-4 @3xl:flex-row @3xl:items-center @3xl:justify-between`}
     >
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-[15px] font-semibold">{cimke}</h2>
-          <Badge variant={idoszak?.statusz === 'nyitott' ? 'default' : 'secondary'}>{allapotFelirat(idoszak)}</Badge>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h2 className="text-[18px] leading-snug font-semibold tracking-[-.01em]">{cimke}</h2>
+          <FelevAllapotPill statusz={idoszak?.statusz ?? null} />
         </div>
         {idoszak !== null && (
-          <p className="mt-1 text-[12px] text-muted-foreground">
-            <span className="font-medium text-foreground">
+          <p className="text-[13px] text-muted-foreground">
+            <span className="font-semibold text-foreground tabular-nums">
               {kesz} / {osszes}
             </span>{' '}
             értékelt attasé
@@ -85,13 +81,9 @@ export function AllapotSav({
             )}
           </p>
         )}
-        {figyelmeztetes !== undefined && (
-          <p className="mt-1 text-[12px] font-medium wrap-anywhere text-amber-800">{figyelmeztetes}</p>
-        )}
+        {figyelmeztetes !== undefined && <p className={`mt-1 ${FIGYELMEZTETES}`}>{figyelmeztetes}</p>}
         {fuggoKeresDb > 0 && idoszak?.lezarvaAt === null && (
-          <p className="mt-1 text-[12px] font-medium wrap-anywhere text-amber-800">
-            Ehhez a félévhez {fuggoKeresDb} igazolásra váró kérés tartozik.
-          </p>
+          <p className={`mt-1 ${FIGYELMEZTETES}`}>Ehhez a félévhez {fuggoKeresDb} igazolásra váró kérés tartozik.</p>
         )}
       </div>
       {gomb && <FelevMuveletGomb {...gomb} felev={cimke} felevUrl={felevUrl} />}

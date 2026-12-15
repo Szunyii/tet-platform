@@ -7,6 +7,7 @@ import { Button } from '../../../../components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../../../components/ui/card';
 import type { MezoHibak } from '../../../../lib/urlap';
 import { blokkCim, type BlokkKulcs } from '../../../../lib/orszagprofil-szotar';
+import { cn } from '../../../../lib/utils';
 
 export interface BlokkFormProps {
   kod: string;
@@ -34,11 +35,19 @@ export function BlokkForm({ kod, ev, blokk, mentve, action, children }: BlokkFor
         <input type="hidden" name="kod" value={kod} />
         <input type="hidden" name="ev" value={ev} />
         <input type="hidden" name="blokk" value={blokk} />
-        <CardHeader>
+        <CardHeader className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b">
           <CardTitle>{blokkCim(blokk)}</CardTitle>
-          <CardDescription>{mentve ? `Mentve: ${mentve}` : 'Még nincs kitöltve'}</CardDescription>
+          {/* Állapot-pill: mentett blokk zöld, kitöltetlen semleges. */}
+          <CardDescription
+            className={cn(
+              'rounded-full px-2.5 py-0.5 text-[12.5px] font-medium',
+              mentve ? 'bg-ok-bg text-ok' : 'bg-muted text-muted-foreground',
+            )}
+          >
+            {mentve ? `Mentve: ${mentve}` : 'Még nincs kitöltve'}
+          </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">{children(errors)}</CardContent>
+        <CardContent className="flex flex-col gap-5">{children(errors)}</CardContent>
         <CardFooter className="flex items-center gap-3">
           <Button type="submit" disabled={pending}>{pending ? 'Mentés…' : 'Mentés'}</Button>
           <MezoHiba mezo="form" errors={errors} alert />

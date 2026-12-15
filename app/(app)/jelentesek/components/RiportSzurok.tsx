@@ -128,7 +128,7 @@ export function RiportSzurok({
 
   return (
     <div
-      className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-3"
+      className="flex flex-wrap items-end gap-3 rounded-2xl bg-card px-[18px] py-4 shadow-card ring-1 ring-border"
       aria-busy={pending}
     >
       <div className="flex min-w-56 flex-1 flex-col gap-1.5">
@@ -206,6 +206,7 @@ export function RiportSzurok({
         <Button
           type="button"
           variant="ghost"
+          className="text-link"
           onClick={() => {
             setQ('');
             kuldottQRef.current = '';

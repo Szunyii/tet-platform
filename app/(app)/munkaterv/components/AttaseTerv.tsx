@@ -50,7 +50,7 @@ export function AttaseTerv({
   const alcim = terv ? `${hely} · ${terv.celok.length} cél (${CEL_MIN}–${CEL_MAX} lehet)` : hely;
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-5">
       <TervFejlec cim={`Éves munkaterv · ${ev}`} alcim={alcim} terv={terv} jobbra={<EvValaszto ev={ev} evek={evek} />} />
       {terv ? (
         <>

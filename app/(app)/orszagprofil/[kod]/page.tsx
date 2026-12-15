@@ -7,6 +7,7 @@ import { BlokkNezet } from '../components/BlokkNezet';
 import { KuldGomb } from '../../../../components/form/KuldGomb';
 import { SzerkesztesGomb } from '../../../../components/orszagprofil/SzerkesztesGomb';
 import { buttonVariants } from '../../../../components/ui/button';
+import { Card } from '../../../../components/ui/card';
 import { listOrszagAttasek } from '../../../../db/queries/attase-orszag';
 import { getProfil, getUtolsoEv } from '../../../../db/queries/orszagprofil';
 import { aktualisEv, formatDatumIdo } from '../../../../lib/datum';
@@ -46,12 +47,27 @@ export default async function OrszagprofilPage({ params }: { params: Promise<{ k
   const blokk = <K extends BlokkKulcs>(k: K) => <BlokkNezet key={k} kulcs={k} tartalom={profil?.blokkok[k] ?? null} />;
 
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-semibold">{orszag.nev}</h2>
-          <AllapotBadge allapot={allapot} ev={utolsoEv} />
-          <div className="ml-auto flex gap-2">
+    <div className="flex max-w-4xl flex-col gap-6">
+      {/* Fejléc-kártya a térkép országpaneljének nyelvén: halvány színátmenetes fejrész (kód, állapot,
+          nagy országnév, műveletek), alatta az attasék és a profil adatai. */}
+      <Card className="gap-0 py-0">
+        <div className="flex flex-wrap items-start gap-4 border-b bg-[linear-gradient(160deg,var(--muted),var(--accent))] px-6 py-5">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span aria-hidden className="inline-grid h-6 min-w-[34px] place-items-center rounded-[7px] bg-card px-1.5 text-[11px] font-semibold tracking-[.04em] text-muted-foreground ring-1 ring-border">
+                {kod}
+              </span>
+              <AllapotBadge allapot={allapot} ev={utolsoEv} />
+            </div>
+            <h2 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-.02em] break-words">{orszag.nev}</h2>
+            {profil && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                {profil.ev}. évi profil · utoljára módosítva {formatDatumIdo(profil.updatedAt)}
+                {profil.szerzo ? ` · ${profil.szerzo.nev}` : ''} · {profil.mentett.length}/{BLOKK_KULCSOK.length} blokk kitöltve
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
             <Link href={`/terkep?o=${kod}`} className={cn(buttonVariants({ variant: 'outline' }))}>Vissza a térképre</Link>
             <SzerkesztesGomb
               kod={kod}
@@ -63,28 +79,25 @@ export default async function OrszagprofilPage({ params }: { params: Promise<{ k
             />
           </div>
         </div>
-        <AttaseLista kod={kod} attasek={attasek} />
-      </div>
-      {profil ? (
-        <p className="text-sm text-muted-foreground">
-          {profil.ev}. évi profil · utoljára módosítva {formatDatumIdo(profil.updatedAt)}
-          {profil.szerzo ? ` · ${profil.szerzo.nev}` : ''} · {profil.mentett.length}/{BLOKK_KULCSOK.length} blokk kitöltve
-        </p>
-      ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm text-muted-foreground">
-            Ehhez az évhez ({ev}) még nincs országprofil.
-            {utolsoEv !== null && ` A legutóbbi mentett profil a ${utolsoEv}. évi.`}
-          </p>
-          {/* Nincs automatikus visszaesés a korábbi évre (a jelvény arra vonatkozik): a váltás a felhasználó döntése. */}
-          {utolsoEv !== null && (
-            <form action={valasztEvAction}>
-              <input type="hidden" name="ev" value={utolsoEv} />
-              <KuldGomb variant="outline">Ugrás a(z) {utolsoEv}. évi profilra</KuldGomb>
-            </form>
+        <div className="flex flex-col gap-4 px-6 py-5">
+          <AttaseLista kod={kod} attasek={attasek} />
+          {!profil && (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl bg-muted px-4 py-3">
+              <p className="text-sm text-muted-foreground">
+                Ehhez az évhez ({ev}) még nincs országprofil.
+                {utolsoEv !== null && ` A legutóbbi mentett profil a ${utolsoEv}. évi.`}
+              </p>
+              {/* Nincs automatikus visszaesés a korábbi évre (a jelvény arra vonatkozik): a váltás a felhasználó döntése. */}
+              {utolsoEv !== null && (
+                <form action={valasztEvAction}>
+                  <input type="hidden" name="ev" value={utolsoEv} />
+                  <KuldGomb variant="outline">Ugrás a(z) {utolsoEv}. évi profilra</KuldGomb>
+                </form>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </Card>
       {BLOKK_KULCSOK.map(blokk)}
     </div>
   );

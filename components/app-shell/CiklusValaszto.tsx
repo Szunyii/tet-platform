@@ -30,9 +30,14 @@ export function CiklusValaszto({ ev, evek, action }: { ev: number; evek: readonl
     });
   };
   return (
-    <label className="flex items-center gap-[7px] text-[11.5px] text-[#6b7684]">
+    <label className="flex items-center gap-2 text-[13px] text-muted-foreground dark:text-[#AFC1E0]">
       Ciklus
-      <select className="input" value={optimistaEv} aria-busy={fut} onChange={(e) => valaszt(e.target.value)}>
+      <select
+        className="h-[42px] cursor-pointer rounded-[9px] border border-input bg-card px-3 text-[14px] font-medium text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:border-white/20 dark:bg-white/8 dark:text-white [&>option]:text-foreground"
+        value={optimistaEv}
+        aria-busy={fut}
+        onChange={(e) => valaszt(e.target.value)}
+      >
         {evek.map((y) => (
           <option key={y} value={y}>
             {y}

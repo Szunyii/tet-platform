@@ -92,7 +92,7 @@ export function CsatolmanyMezo({
         tabIndex={-1}
         aria-invalid={hiba ? true : undefined}
         aria-describedby={hiba ? 'csatolmany-hiba' : undefined}
-        className="rounded-xl border border-dashed border-input p-3 outline-none"
+        className="rounded-xl border border-dashed border-input bg-muted/40 p-3.5 outline-none"
       >
         <Button type="button" variant="outline" size="sm" onClick={() => valaszto.current?.click()}>
           <PaperclipIcon /> Fájl hozzáadása
@@ -109,7 +109,7 @@ export function CsatolmanyMezo({
                   {jelolt && <input type="hidden" name="torlendoCsatolmany" value={m.id} />}
                   <a
                     href={csatolmanyUrl(m.id)}
-                    className={jelolt ? 'line-through text-muted-foreground' : 'underline underline-offset-2'}
+                    className={jelolt ? 'line-through text-muted-foreground' : 'text-link underline underline-offset-2'}
                   >
                     {m.fajlnev}
                   </a>

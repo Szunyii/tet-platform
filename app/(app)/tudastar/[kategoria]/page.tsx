@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { InboxIcon, PlusIcon } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { buttonVariants } from '../../../../components/ui/button';
@@ -32,19 +33,19 @@ export default async function KategoriaPage({ params }: Props) {
   return (
     <TudastarElrendezes aktivKategoria={kategoria.slug} kartyak={kartyak}>
       <Morzsa elemek={[{ felirat: 'TéT Tudástár', href: tudastarUrl() }, { felirat: `${kategoria.szam}. ${kategoria.rovidCim}` }]} />
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="flex items-center gap-2 text-xl leading-snug font-semibold">
-            <SzamJelveny szam={kategoria.szam} />
+          <h2 className="flex min-w-0 items-center gap-3 text-[19px] leading-snug font-semibold tracking-[-.01em]">
+            <SzamJelveny szam={kategoria.szam} meret="nagy" />
             {kategoria.cim}
           </h2>
           {admin && (
             <div className="ml-auto flex gap-2">
               <Link href={ujKartyaUrl(kategoria.slug, 'intezmeny')} className={cn(buttonVariants({ variant: 'outline' }))}>
-                <span aria-hidden>+</span> Új intézmény
+                <PlusIcon aria-hidden /> Új intézmény
               </Link>
               <Link href={ujKartyaUrl(kategoria.slug, 'lista')} className={cn(buttonVariants({ variant: 'outline' }))}>
-                <span aria-hidden>+</span> Új lista
+                <PlusIcon aria-hidden /> Új lista
               </Link>
             </div>
           )}
@@ -52,7 +53,10 @@ export default async function KategoriaPage({ params }: Props) {
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{kategoria.bevezeto}</p>
       </header>
       {kartyak.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-input p-6 text-sm text-muted-foreground">
+        <p className="flex items-center gap-3 rounded-2xl border border-dashed border-input bg-card/60 p-6 text-sm text-muted-foreground">
+          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted">
+            <InboxIcon className="size-5" />
+          </span>
           Ebben a kategóriában még nincs kártya.
         </p>
       ) : (

@@ -102,8 +102,8 @@ export function UgyMuveletek({
   }
 
   return (
-    <section aria-labelledby="ugy-muveletek-cim" className="flex flex-col gap-2">
-      <h3 id="ugy-muveletek-cim" ref={cim} tabIndex={-1} className="w-fit rounded-sm text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+    <section aria-labelledby="ugy-muveletek-cim" className="flex flex-col gap-3">
+      <h3 id="ugy-muveletek-cim" ref={cim} tabIndex={-1} className="w-fit rounded-sm text-[15px] font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
         Műveletek
       </h3>
       <div className="flex flex-wrap items-center gap-2">
@@ -151,13 +151,13 @@ export function UgyMuveletek({
         )}
       </div>
       {ugy.kertSzakasz && (
-        <p className="text-xs text-muted-foreground">A kérés elbírálásáig nem indítható újabb szakaszváltás.</p>
+        <p className="text-[12.5px] text-muted-foreground">A kérés elbírálásáig nem indítható újabb szakaszváltás.</p>
       )}
       {befejezettE(ugy) && (
-        <p className="text-xs text-muted-foreground">Az ügy befejeződött: a megállapodást a központ igazolta.</p>
+        <p className="text-[12.5px] text-muted-foreground">Az ügy befejeződött: a megállapodást a központ igazolta.</p>
       )}
       {hiba && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-[12.5px] text-destructive">
           {hiba}
         </p>
       )}

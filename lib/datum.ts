@@ -126,3 +126,21 @@ export function maiNaptariNap(): string {
 export function aktualisEv(): number {
   return Number(maiNaptariNap().slice(0, 4));
 }
+
+/**
+ * A fejlécsáv dátumsora: „2026. december 14., hétfő · 2026/2. félév” (Europe/Budapest). A félév a
+ * naptári félév (január–június az 1., július–december a 2.), mint a monitoring időszakai.
+ */
+export function fejlecDatum(d: Date): string {
+  const reszek = new Intl.DateTimeFormat('hu-HU', {
+    timeZone: IDOZONA,
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long',
+  }).formatToParts(d);
+  const resz = (t: Intl.DateTimeFormatPartTypes) => reszek.find((p) => p.type === t)?.value ?? '';
+  const ho = Number(new Intl.DateTimeFormat('en-US', { timeZone: IDOZONA, month: 'numeric' }).format(d));
+  const ev = resz('year');
+  return `${ev}. ${resz('month')} ${resz('day')}., ${resz('weekday')} · ${ev}/${ho <= 6 ? 1 : 2}. félév`;
+}

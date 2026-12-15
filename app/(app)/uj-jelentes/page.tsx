@@ -1,4 +1,6 @@
+import { FileTextIcon } from 'lucide-react';
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { RiportForm } from '../../../components/riport/RiportForm';
 import { listSajatRiportok } from '../../../db/queries/riport';
 import { orszagNev } from '../../../lib/orszagok';
@@ -13,26 +15,22 @@ export default async function UjRiportPage() {
   if (session.orszagok.length === 0) {
     if (session.role === 'admin') {
       return (
-        <div className="max-w-3xl rounded-xl border border-border bg-card p-6 text-sm">
-          <p className="font-medium">Adminként nem adhatsz be bejegyzést.</p>
-          <p className="mt-1 text-muted-foreground">Bejegyzést TéT poszthoz rendelt attasé fiók adhat be.</p>
-        </div>
+        <UresKartya cim="Adminként nem adhatsz be bejegyzést.">
+          Bejegyzést TéT poszthoz rendelt attasé fiók adhat be.
+        </UresKartya>
       );
     }
     return (
-      <div className="max-w-3xl rounded-xl border border-border bg-card p-6 text-sm">
-        <p className="font-medium">A fiókodhoz nincs ország rendelve.</p>
-        <p className="mt-1 text-muted-foreground">
-          Bejegyzést csak TéT poszthoz rendelt fiókkal lehet beadni. Kérd az admint, hogy állítsa be az országot.
-        </p>
-      </div>
+      <UresKartya cim="A fiókodhoz nincs ország rendelve.">
+        Bejegyzést csak TéT poszthoz rendelt fiókkal lehet beadni. Kérd az admint, hogy állítsa be az országot.
+      </UresKartya>
     );
   }
   // A választható országok a session sorrendjében (székhely elöl), magyar névvel.
   const orszagok = session.orszagok.map((o) => ({ kod: o.kod, nev: orszagNev(o.kod) }));
   const korabbi = listSajatRiportok(session.userId, KORABBI_LIMIT);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <p className="text-sm text-muted-foreground">
         {orszagok.length === 1 ? (
           <>
@@ -53,6 +51,19 @@ export default async function UjRiportPage() {
           tobbOrszag={orszagok.length > 1 || new Set(korabbi.sorok.map((r) => r.orszag)).size > 1}
         />
       </div>
+    </div>
+  );
+}
+
+/** Tájékoztató kártya a design üres állapotának nyelvén: ikon halvány körben, cím, rövid szöveg. */
+function UresKartya({ cim, children }: { cim: string; children: ReactNode }) {
+  return (
+    <div className="flex max-w-3xl flex-col items-center gap-3 rounded-2xl bg-card px-6 py-12 text-center shadow-card ring-1 ring-border">
+      <span className="grid size-16 place-items-center rounded-full bg-muted text-muted-foreground" aria-hidden>
+        <FileTextIcon className="size-7" />
+      </span>
+      <h2 className="text-lg font-semibold">{cim}</h2>
+      <p className="max-w-[46ch] text-sm text-muted-foreground">{children}</p>
     </div>
   );
 }

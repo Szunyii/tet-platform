@@ -3,10 +3,12 @@ import { countTervTeendo } from '../../db/queries/munkaterv';
 import { listProfilEvek } from '../../db/queries/orszagprofil';
 import { countTevekenysegTeendo, listSajatEvek } from '../../db/queries/tevekenyseg';
 import { countOlvasatlan } from '../../db/queries/ticket';
-import { aktualisEv } from '../../lib/datum';
+import { cookies } from 'next/headers';
+import { aktualisEv, fejlecDatum } from '../../lib/datum';
 import { requireSession } from '../../lib/session';
+import { TEMA_COOKIE, temaCookiebol } from '../../lib/tema';
 import { ciklusEvek, getValasztottEv } from '../../lib/valasztott-ev';
-import { logoutAction, valasztEvAction } from './actions';
+import { logoutAction, valasztEvAction, valasztTemaAction } from './actions';
 import OldalsavAllapot from './components/OldalsavAllapot';
 
 // Minden védett oldal ebben a route groupban van. A requireSession() itt egy helyen
@@ -26,12 +28,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const olvasatlan = countOlvasatlan(session);
   const most = aktualisEv();
   const ev = await getValasztottEv(most);
+  const tema = temaCookiebol((await cookies()).get(TEMA_COOKIE)?.value);
   const evek = ciklusEvek(session.role, most, ev, listProfilEvek, () => listSajatEvek(session.userId));
   return (
     <AppShell
       user={session}
       logoutAction={logoutAction}
       valasztEvAction={valasztEvAction}
+      valasztTemaAction={valasztTemaAction}
+      tema={tema}
+      datumSor={fejlecDatum(new Date())}
       olvasatlan={olvasatlan}
       menuSzamlalok={{ tevekenyseg: countTevekenysegTeendo(session), munkaterv: countTervTeendo(session, most) }}
       ev={ev}

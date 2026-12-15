@@ -21,6 +21,7 @@ import {
   PanelSzakasz,
   type PanelProps,
 } from './SzempontPanel';
+import { KIS_CIM } from './stilus';
 
 /** A fejlesztési cél ezeknél az összminősítéseknél nem kötelező (a validátor szabálya). */
 const CEL_OPCIONALIS = ['3', '4'];
@@ -56,12 +57,12 @@ export function OsszPanel({
             {SZEMPONTOK.map((s) => {
               const indoklas = minositesek[s.kulcs]?.indoklas;
               return (
-                <li key={s.kulcs} className="border-b border-border/60 py-1.5 first:pt-0 last:border-b-0">
+                <li key={s.kulcs} className="border-b border-border py-2.5 first:pt-0 last:border-b-0">
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <span className="font-medium wrap-anywhere">{s.nev}</span>
                     <MinositesJelveny fokozat={fokozatok[s.kulcs]} />
                   </div>
-                  {indoklas && <p className="mt-1 text-[12px] whitespace-pre-line wrap-anywhere text-muted-foreground">{indoklas}</p>}
+                  {indoklas && <p className="mt-1 text-[13px] whitespace-pre-line wrap-anywhere text-muted-foreground">{indoklas}</p>}
                 </li>
               );
             })}
@@ -73,8 +74,8 @@ export function OsszPanel({
       </section>
 
       {hianyzok.length > 0 ? (
-        <section aria-labelledby="ossz-hianyzok-cim" className={`${OSZLOP_OSZTALY} text-[12.5px]`}>
-          <h4 id="ossz-hianyzok-cim" className="mb-1.5 text-[11px] font-semibold text-muted-foreground">
+        <section aria-labelledby="ossz-hianyzok-cim" className={`${OSZLOP_OSZTALY} text-[13.5px]`}>
+          <h4 id="ossz-hianyzok-cim" className={`mb-2 ${KIS_CIM}`}>
             Az összminősítés még nem adható meg
           </h4>
           <p>Összminősítés csak mind az öt szempont minősítése után adható. Még hiányzik:</p>
@@ -85,7 +86,7 @@ export function OsszPanel({
           </ul>
         </section>
       ) : (
-        <form action={formAction} noValidate aria-label="Összminősítés" className={`${OSZLOP_OSZTALY} flex flex-col gap-3`}>
+        <form action={formAction} noValidate aria-label="Összminősítés" className={`${OSZLOP_OSZTALY} flex flex-col gap-4`}>
           <input type="hidden" name="verzio" value={verzio ?? ''} />
           <FokozatValaszto
             legend="Az admin összminősítése"

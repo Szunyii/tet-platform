@@ -13,13 +13,15 @@ import { ElozoFelevek } from './ElozoFelevek';
 import { FokozatValaszto } from './FokozatValaszto';
 import type { Piszkozat } from './Munkalap';
 import { Meres } from './SzempontSorok';
+import { KARTYA, KIS_CIM } from './stilus';
 
 /** A munkalap oszlopainak közös kerete. */
-export const OSZLOP_OSZTALY = 'min-w-0 rounded-xl border border-border bg-card p-3.5';
+export const OSZLOP_OSZTALY = `min-w-0 ${KARTYA} px-5 py-[18px]`;
 /** A panel címe: a mentés utáni léptetéskor ide kerül a fókusz. */
-export const PANEL_CIM_OSZTALY = 'rounded-sm text-[14px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#1f4e9c] focus-visible:ring-offset-2';
+export const PANEL_CIM_OSZTALY =
+  'rounded-sm text-[17px] font-semibold tracking-[-.01em] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card';
 /** A munkalap vezérlőinek jól látható fókusza: a shadcn alap halvány szürke gyűrűje helyett. */
-export const FOKUSZ_OSZTALY = 'focus-visible:border-[#1f4e9c] focus-visible:ring-2 focus-visible:ring-[#1f4e9c]';
+export const FOKUSZ_OSZTALY = 'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring';
 /** A mező címkéje keskeny helyen tördelhető: az „(opcionális)” jelölés nem lóghat ki. */
 export const MEZO_OSZTALY = '[&_label]:flex-wrap';
 /** A mentés gombja mentés közben is fókuszálható, hogy a billentyűzetes felhasználó ne veszítse el a helyét. */
@@ -37,8 +39,8 @@ export interface PanelProps {
 
 export function PanelSzakasz({ cim, children }: { cim: string; children: ReactNode }) {
   return (
-    <div className="mt-3.5 text-[12.5px]">
-      <h4 className="mb-1.5 text-[11px] font-semibold text-muted-foreground">{cim}</h4>
+    <div className="mt-5 text-[13.5px]">
+      <h4 className={`mb-2 ${KIS_CIM}`}>{cim}</h4>
       {children}
     </div>
   );
@@ -98,7 +100,7 @@ export function SzempontPanel({
         </PanelSzakasz>
       </section>
 
-      <form action={formAction} noValidate aria-label={`${szempont.nev}: minősítés`} className={`${OSZLOP_OSZTALY} flex flex-col gap-3`}>
+      <form action={formAction} noValidate aria-label={`${szempont.nev}: minősítés`} className={`${OSZLOP_OSZTALY} flex flex-col gap-4`}>
         <input type="hidden" name="szempont" value={szempont.kulcs} />
         <input type="hidden" name="verzio" value={verzio ?? ''} />
         <FokozatValaszto

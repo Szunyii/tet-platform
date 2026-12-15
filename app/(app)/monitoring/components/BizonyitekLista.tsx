@@ -10,6 +10,7 @@ import {
 import type { ErtekelesMutatok } from '../../../../lib/ertekeles-mutatok';
 import type { SzempontKulcs } from '../../../../lib/ertekeles-szotar';
 import { listaUrl } from '../../../../lib/ticket-szotar';
+import { LINK } from './stilus';
 
 /** Ennyi elem látszik azonnal, a többi egy lenyitható részben. */
 const LATHATO = 8;
@@ -90,7 +91,7 @@ function Elemek({ lista, ujLapon }: { lista: readonly Elem[]; ujLapon: boolean }
   return (
     <ul>
       {lista.map((e) => (
-        <li key={e.id} className="border-b border-border/60 py-1.5 first:pt-0 last:border-b-0">
+        <li key={e.id} className="border-b border-border py-2 first:pt-0 last:border-b-0">
           {e.url === null ? (
             <span className="font-medium wrap-anywhere">{e.targy}</span>
           ) : (
@@ -98,13 +99,13 @@ function Elemek({ lista, ujLapon }: { lista: readonly Elem[]; ujLapon: boolean }
               href={e.url}
               target={ujLapon ? '_blank' : undefined}
               rel={ujLapon ? 'noopener' : undefined}
-              className="rounded-sm font-medium wrap-anywhere text-[#1f4e9c] underline underline-offset-2 outline-none hover:text-[#16376e] focus-visible:ring-2 focus-visible:ring-[#1f4e9c]"
+              className={LINK}
             >
               {e.targy}
               {ujLapon && <span className="sr-only"> (új lapon nyílik)</span>}
             </Link>
           )}
-          <div className="text-[11px] text-muted-foreground">{e.reszlet}</div>
+          <div className="mt-0.5 text-[12.5px] text-muted-foreground">{e.reszlet}</div>
         </li>
       ))}
     </ul>
@@ -163,8 +164,8 @@ export function BizonyitekLista({
       {jelzes}
       <Elemek lista={lista.slice(0, LATHATO)} ujLapon={ujLapon} />
       {tobb.length > 0 && (
-        <details className="mt-1.5 border-t border-border/60 pt-1.5">
-          <summary className="cursor-pointer rounded-sm text-[11.5px] font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[#1f4e9c]">
+        <details className="mt-2 border-t border-border pt-2">
+          <summary className="cursor-pointer rounded-sm text-[12.5px] font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
             További {tobb.length} elem
           </summary>
           <div className="mt-1.5">

@@ -15,9 +15,9 @@ export function KeresesiTalalatok({ q, talalatok }: { q: string; talalatok: read
     sorok: talalatok.filter((t) => t.kartya.kategoria === k.slug),
   })).filter((c) => c.sorok.length > 0);
   return (
-    <section aria-labelledby="tudastar-talalatok" className="flex flex-col gap-5">
+    <section aria-labelledby="tudastar-talalatok" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id="tudastar-talalatok" className="min-w-0 text-base font-semibold break-words">
+        <h2 id="tudastar-talalatok" className="min-w-0 text-[19px] leading-snug font-semibold tracking-[-.01em] break-words">
           {talalatok.length === 0 ? `Nincs találat erre: „${q}”.` : `${talalatok.length} találat erre: „${q}”`}
         </h2>
         <Link href={tudastarUrl()} className="text-sm">
@@ -25,16 +25,19 @@ export function KeresesiTalalatok({ q, talalatok }: { q: string; talalatok: read
         </Link>
       </div>
       {csoportok.map(({ kategoria, sorok }) => (
-        <div key={kategoria.slug} className="flex flex-col gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <SzamJelveny szam={kategoria.szam} />
-            <Link href={tudastarUrl(kategoria.slug)} className="text-foreground">
-              {kategoria.cim}
-            </Link>
-          </h3>
-          <ul className="flex flex-col divide-y divide-border rounded-xl bg-card ring-1 ring-foreground/10">
+        <div key={kategoria.slug} className="overflow-hidden rounded-2xl bg-card shadow-card ring-1 ring-border">
+          <div className="flex items-center gap-3 border-b border-border px-5 py-3">
+            <h3 className="flex min-w-0 items-center gap-2.5 text-[15px] leading-snug font-semibold">
+              <SzamJelveny szam={kategoria.szam} meret="kozepes" />
+              <Link href={tudastarUrl(kategoria.slug)} className="text-foreground">
+                {kategoria.cim}
+              </Link>
+            </h3>
+            <span className="ml-auto shrink-0 text-[13px] text-muted-foreground tabular-nums">{sorok.length} találat</span>
+          </div>
+          <ul className="flex flex-col divide-y divide-border">
             {sorok.map(({ kartya, hol, reszlet }) => (
-              <li key={kartya.id} className="flex flex-col gap-0.5 px-4 py-2.5">
+              <li key={kartya.id} className="flex flex-col gap-0.5 px-5 py-3">
                 <Link href={kartyaUrl(kartya)} className="font-medium">
                   {kartya.nev}
                   {kartya.rovidites && ` (${kartya.rovidites})`}

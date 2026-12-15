@@ -5,8 +5,8 @@ import { cn } from '../../../../lib/utils';
 import type { FormAction } from '../../../../components/form/useMuveletForm';
 import { useNyitas } from '../../../../components/form/useNyitas';
 import { buttonVariants } from '../../../../components/ui/button';
-import { FokozatJelveny } from '../../monitoring/components/FokozatJelveny';
 import { MinositesDialog } from './MinositesDialog';
+import { MinositesPill } from './MinositesPill';
 
 /**
  * A jelentés központi minősítésének kiváltó eleme és a dialógus nyitás-állapota; csak a központnak renderelődik.
@@ -55,12 +55,15 @@ export function MinositesSzerkeszto({
         }
         className={cn(
           jelveny
-            ? 'cursor-pointer rounded-[10px] align-middle outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50'
-            : buttonVariants({ variant: 'outline', size: 'sm' }),
+            ? 'cursor-pointer rounded-full align-middle outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50'
+            : valtozat === 'cella'
+              ? // A minősítetlen sor: szaggatott keretes pill (a design „Nincs” jelzése), de a felirat a régi.
+                'inline-flex cursor-pointer items-center rounded-full border border-dashed border-input px-2.5 py-0.5 text-[12.5px] font-medium whitespace-nowrap text-muted-foreground outline-none hover:border-ring hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+              : buttonVariants({ variant: 'outline', size: 'sm' }),
         )}
       >
         {jelveny ? (
-          <FokozatJelveny fokozat={fokozat} />
+          <MinositesPill fokozat={fokozat} />
         ) : valtozat === 'cella' ? (
           'Minősítés'
         ) : fokozat === null ? (
