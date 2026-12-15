@@ -70,12 +70,12 @@ export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, cs
     >
       <p className="font-medium">
         {iparagSzamok && iparag ? (
-          `${iparag} – helyezés az országok kiemelt iparágai között · a térkép húzható és görgethető`
+          `${iparag} – súlya az országok kiemelt iparágai között · a térkép húzható és görgethető`
         ) : (
           <>
             {mutato.cimke}
             {mutato.tipus === 'szam' && mutato.skala === 'log' && <span className="ml-1 font-normal">(logaritmikus skála)</span>}
-            {iparagSzamok && <span className="font-normal"> · szám: első helyen / bármely helyen · kattints a szűréshez · a térkép húzható és görgethető</span>}
+            {iparagSzamok && <span className="font-normal"> · szám: elsődlegesként / bármely helyen · kattints a szűréshez · a térkép húzható és görgethető</span>}
           </>
         )}
       </p>
@@ -115,8 +115,8 @@ export const Jelmagyarazat = memo(function Jelmagyarazat({ mutato, tartomany, cs
                   type="button"
                   aria-pressed={be}
                   title={be
-                    ? `Szűrés kikapcsolása · ${c.elso} ország első helyen, ${c.osszes} bármely helyen emeli ki`
-                    : `${c.elso} ország első helyen, ${c.osszes} bármely helyen emeli ki · kattints a szűréshez`}
+                    ? `Szűrés kikapcsolása · ${c.elso} ország elsődlegesként, ${c.osszes} bármely helyen emeli ki`
+                    : `${c.elso} ország elsődlegesként, ${c.osszes} bármely helyen emeli ki · kattints a szűréshez`}
                   onClick={() => onIparag(be ? '' : c.iparag)}
                   className={cn(
                     CHIP,

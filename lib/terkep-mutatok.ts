@@ -147,9 +147,9 @@ export interface HelyFokozat {
 
 /** Sorrendben az első, a középső és a hátsó fokozat; az utolsó `ig`-je végtelen, így minden helyezés kap fokozatot. */
 export const HELY_FOKOZATOK: readonly HelyFokozat[] = [
-  { kulcs: 'elso', cimke: '1. helyen', ig: 1, arany: 100 },
-  { kulcs: 'kozep', cimke: '2–3. helyen', ig: 3, arany: 65 },
-  { kulcs: 'hatso', cimke: '4. helytől', ig: Infinity, arany: 40 },
+  { kulcs: 'elso', cimke: 'elsődleges', ig: 1, arany: 100 },
+  { kulcs: 'kozep', cimke: 'másodlagos', ig: 3, arany: 65 },
+  { kulcs: 'hatso', cimke: 'kiegészítő', ig: Infinity, arany: 40 },
 ];
 
 /** Az iparág 1-alapú helyezése az ország kiemelt iparágai között; null, ha nincs benne (vagy nincs iparág). */
@@ -337,19 +337,19 @@ export function szamlaloSzoveg(adatok: readonly TerkepOrszag[], r: Rangsor | nul
   if (r) return `${r.sorok.length} ország adattal · ${r.adatNelkul.length} adat nélkül`;
   if (iparag) {
     const kiemelok = szures(adatok, iparag);
-    return `${kiemelok.length} ország emeli ki ezt az iparágat, ${kiemelok.filter((o) => iparagHely(o, iparag) === 1).length} első helyen`;
+    return `${kiemelok.length} ország emeli ki ezt az iparágat, ${kiemelok.filter((o) => iparagHely(o, iparag) === 1).length} elsődlegesként`;
   }
   return `${adatok.length} ország · ${adatok.filter((o) => o.allapot === 'friss').length} profil (${ev})`;
 }
 
 /**
  * Az országlista sorának jobb oldali felirata (a design `.crow small`-ja): a hazai országnál „központ”,
- * székhelyes attasénál „N poszt”, csak regionális lefedésnél „régiós”, attasé nélkül „–”.
+ * székhelyes attasénál „N attasé”, csak regionális lefedésnél „régiós”, attasé nélkül „–”.
  */
 export function posztFelirat(o: TerkepOrszag): string {
   if (hazaiE(o.kod)) return 'központ';
   const sajat = o.attasek.filter((a) => a.szekhelyKod === o.kod).length;
-  if (sajat > 0) return `${sajat} poszt`;
+  if (sajat > 0) return `${sajat} attasé`;
   return o.attasek.length > 0 ? 'régiós' : '–';
 }
 

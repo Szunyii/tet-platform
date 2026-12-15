@@ -6,15 +6,16 @@ import type { TerkepOrszag } from '../../../../db/queries/orszagprofil';
 import { NativeSelect } from '../../../../components/form/NativeSelect';
 import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
-import { AGAZAT_SZINEK, AGAZATOK, type Agazat } from '../../../../lib/orszagprofil-szotar';
+import { AGAZATOK, type Agazat } from '../../../../lib/orszagprofil-szotar';
 import { hazaiE } from '../../../../lib/orszagok';
 import { ekezetNelkul } from '../../../../lib/slug';
 import { formatSzam } from '../../../../lib/szam';
 import {
-  ALAP_SZAM_MUTATO, arany, csoportKulcs, posztFelirat, SKALA_SZINEK, SZAM_MUTATOK,
+  ALAP_SZAM_MUTATO, arany, csoportKulcs, iparagHely, posztFelirat, SKALA_SZINEK, SZAM_MUTATOK,
   type Csoport, type Mutato, type MutatoKulcs, type Rangsor, type Tartomany,
 } from '../../../../lib/terkep-mutatok';
 import { cn } from '../../../../lib/utils';
+import { IparagPottyok } from './IparagPottyok';
 
 const SAV_SZIN = SKALA_SZINEK[3];
 /** A legkisebb érték sávja se tűnjön el: a térképen a minimum is kap (a legvilágosabb) színt. */
@@ -69,45 +70,13 @@ interface SorProps {
   iparagak?: readonly Agazat[];
   /** A kiválasztott iparág (iparag-szűrő); a pöttysorban ez kiemelt, a többi halvány. */
   kiemelt?: string;
+  /** Számszerű mutatónál, iparág-szűrővel: a kiválasztott iparág helye az ország kiemelt iparágai között. */
+  iparagHelye?: number;
   onKivalaszt: (kod: string) => void;
   onVsToggle: (kod: string) => void;
 }
 
-/**
- * Az ország kiemelt iparágainak pöttysora (a prioritás sorrendjében): egy pötty iparáganként, a színe a
- * térképpel közös `AGAZAT_SZINEK`-ből (inline style, mint a csoportcím pötty). Kiválasztott iparágnál annak
- * pöttye nagyobb és kerettel kiemelt, a többi halvány. A felolvasó elől rejtett; a `title` az egérrel böngészőknek
- * olvashatóvá teszi a pöttyök jelentését, a felolvasó és a billentyűzet egyenértékese az adatlap (`ProfilKivonat`)
- * számozott iparág-listája. A sor `w-fit max-w-full overflow-hidden`: sok (akár 21) pötty se lógjon a név oszlopából
- * a posztfelirat vagy az összehasonlítás gombja alá, és a `title` csak a pöttyök fölött jelenjen meg, ne az üres
- * sorvégen; az 1 px-es `p-px` a pöttyök keretének (`ring-1`) helye, amit az `overflow-hidden` különben levágna.
- */
-function IparagPottyok({ iparagak, kiemelt }: { iparagak: readonly Agazat[]; kiemelt?: string }) {
-  return (
-    <span
-      aria-hidden
-      className="mt-px flex h-2.5 w-fit max-w-full items-center gap-1 overflow-hidden p-px"
-      title={`Kiemelt iparágak: ${iparagak.map((i, n) => `${n + 1}. ${i}`).join(', ')}`}
-    >
-      {iparagak.map((i) => {
-        const ez = kiemelt === i;
-        return (
-          <span
-            key={i}
-            className={cn(
-              'shrink-0 rounded-full',
-              ez ? 'size-2 ring-1 ring-foreground' : 'size-1.5 dark:ring-1 dark:ring-foreground/25',
-              kiemelt && !ez && 'opacity-40',
-            )}
-            style={{ background: AGAZAT_SZINEK[i] }}
-          />
-        );
-      })}
-    </span>
-  );
-}
-
-function OrszagSor({ o, szin, hely, sav, ertek, aktiv, vsMod, benne, vsTele, iparagak, kiemelt, onKivalaszt, onVsToggle }: SorProps) {
+function OrszagSor({ o, szin, hely, sav, ertek, aktiv, vsMod, benne, vsTele, iparagak, kiemelt, iparagHelye, onKivalaszt, onVsToggle }: SorProps) {
   return (
     <li className={cn('mx-2 rounded-lg transition-colors hover:bg-muted', aktiv && 'bg-accent hover:bg-accent')}>
       <div className="flex items-center gap-1.5 pr-1.5">
@@ -126,10 +95,23 @@ function OrszagSor({ o, szin, hely, sav, ertek, aktiv, vsMod, benne, vsTele, ipa
             <span className="truncate" title={o.nev}>{o.nev}</span>
             {iparagak && iparagak.length > 0 && <IparagPottyok iparagak={iparagak} kiemelt={kiemelt} />}
           </span>
-          {ertek !== undefined ? (
-            <span className="shrink-0 text-[12.5px] font-normal text-muted-foreground tabular-nums">{ertek}</span>
-          ) : (
-            !vsMod && <span className="shrink-0 text-[12.5px] font-normal whitespace-nowrap text-muted-foreground">{posztFelirat(o)}</span>
+          {(ertek !== undefined || !vsMod || iparagHelye !== undefined) && (
+            <span className="flex shrink-0 flex-col items-end">
+              {ertek !== undefined ? (
+                <span className="text-[12.5px] font-normal text-muted-foreground tabular-nums">{ertek}</span>
+              ) : (
+                !vsMod && <span className="text-[12.5px] font-normal whitespace-nowrap text-muted-foreground">{posztFelirat(o)}</span>
+              )}
+              {/* A szűrő bármely helyen kiemelő országot átenged: a helyezés mutatja, mennyire fontos neki. */}
+              {iparagHelye !== undefined && (
+                <span
+                  className="text-[11.5px] font-normal whitespace-nowrap text-muted-foreground tabular-nums"
+                  title={`A kiválasztott iparág az ország kiemelt iparágai közül a(z) ${iparagHelye}.`}
+                >
+                  {iparagHelye}. iparág
+                </span>
+              )}
+            </span>
           )}
         </button>
         {/* Magyarország mindig viszonyítási alap, a halmazba nem vehető fel: a gomb helyén azonos méretű
@@ -211,6 +193,8 @@ export function OrszagLista({
   const sav = mutato.tipus === 'szam' && tartomany ? arany(mutato, tartomany) : () => 0;
   // A pöttysor csak az iparág szerinti nézetben van (a kiemelt iparágak prioritása ilyenkor a téma).
   const iparagNezet = mutato.kulcs === 'iparag';
+  // Számszerű mutatónál az iparág-szűrő csak szűr (a sorrend és a szín a mutatóé): a helyezést a sor írja ki.
+  const helyKiirva = mutato.tipus === 'szam' && iparag !== '';
   const sor = (o: TerkepOrszag, extra: Partial<Pick<SorProps, 'szin' | 'hely' | 'sav' | 'ertek'>> = {}) => (
     <OrszagSor
       key={o.kod}
@@ -222,6 +206,7 @@ export function OrszagLista({
       vsTele={vsTele}
       iparagak={iparagNezet ? o.iparagak : undefined}
       kiemelt={iparagNezet ? iparag : undefined}
+      iparagHelye={helyKiirva ? (iparagHely(o, iparag) ?? undefined) : undefined}
       onKivalaszt={onKivalaszt}
       onVsToggle={onVsToggle}
     />
@@ -362,6 +347,12 @@ export function OrszagLista({
       {/* relative: a görgetett dobozban az sr-only elemek ne szélesítsék a lapot (lásd CLAUDE.md). */}
       <div id="orszag-lista" className="relative min-h-0 flex-1 overflow-y-auto pb-4">
         <p className="px-4 pt-3 text-[12.5px] text-muted-foreground" aria-live="polite">{szamlalo}</p>
+        {helyKiirva && (
+          <p className="px-4 pt-1 text-[12.5px] text-muted-foreground">
+            Csak azok az országok, amelyek kiemelik ezt az iparágat – bármelyik helyen. Az „N. iparág” azt jelzi,
+            hányadik az ország kiemelt iparágai között.
+          </p>
+        )}
         {lista}
       </div>
     </div>

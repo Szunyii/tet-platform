@@ -102,7 +102,7 @@ export function VilagTerkep({
               ref={svgRef}
               viewBox={`0 0 ${W} ${H}`}
               role="img"
-              aria-label="TéT attasé posztok világtérképe"
+              aria-label="TéT attasék világtérképe"
               className="absolute inset-0 block size-full touch-none select-none"
               onPointerLeave={() => setHover(null)}
             >
