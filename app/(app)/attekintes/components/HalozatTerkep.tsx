@@ -11,8 +11,10 @@ import { GOMB_D, ivUtvonal, proj, RACS_D } from '../../terkep/components/vetulet
 // hálózat országai kiemelve, Magyarország sötéten. A vetület és a poligonok a /terkep-pel közösek (`vetulet.ts`,
 // `useVilagAtlasz` – modulszinten egyszer töltődnek, internet nélkül); a nézet egy rögzített kivágás, zoom nincs.
 // A színek Tailwind-osztályokból jönnek (világos és `.dark` változat), nem JS-ből, így a téma váltása CSS-ben
-// történik. Ha van függő igazoláskérés (csak admin kapja meg a propot), a legrégebbiekhez (legfeljebb kettő)
-// döntés-kártya kerül a poszt mellé; a gombjuk a /tevekenysegek oldalra visz, itt mutáló művelet nincs.
+// történik. Adminnál a legrégebbi függő igazoláskérésekhez (legfeljebb kettő) döntés-kártya kerül a poszt mellé; a
+// gombjuk a /tevekenysegek oldalra visz, itt mutáló művelet nincs. Attasénál (`kiemeles`) a saját poszt íve és
+// pinje, valamint a saját országai kapnak külön (sárga) színt, a többi poszt a szokásos színű marad; a kártya itt a
+// saját rendezendő ügye, a saját pin JOBB oldalán, hogy a kiemelt országot és Budapestet ne takarja.
 
 /** A kivágás a 960×505-ös vetületi síkon: a lakott szélességek Kaliforniától Japánig. */
 const VB = { x: 120, y: 18, w: 760, h: 380 };
@@ -35,6 +37,8 @@ export interface DontesKartya {
   cim: string;
   reszlet: string;
   href: string;
+  /** A kártya gombjának felirata. */
+  gomb: string;
 }
 
 interface Props {
@@ -46,6 +50,8 @@ interface Props {
   leiras: string;
   cimke: string;
   dontesek: readonly DontesKartya[];
+  /** Attasénál a saját pin(ek) kulcsa és a saját országok world-atlas neve (külön színnel); adminnál `null`. */
+  kiemeles: { pinKulcsok: readonly string[]; geok: readonly string[] } | null;
 }
 
 interface Pont extends TerkepPin {
@@ -91,7 +97,13 @@ interface Hely {
  * másik oldalára, vagy egy korábbi kártya alá/fölé kerül – a jelöltek közül az alaphelyéhez legközelebbi, ütközés
  * nélküli helyre; ha egyik sem fér el, az alaphelyén marad.
  */
-function kartyaHelyek(pinek: readonly { px: number; py: number }[], magassagok: readonly number[], W: number, H: number): Hely[] {
+function kartyaHelyek(
+  pinek: readonly { px: number; py: number }[],
+  magassagok: readonly number[],
+  W: number,
+  H: number,
+  jobbra: boolean,
+): Hely[] {
   const { szel, perem, pinTav, koz, fel } = KARTYA;
   const xKorlat = (x: number) => Math.min(Math.max(x, perem), W - szel - perem);
   const yKorlat = (y: number, h: number) => Math.max(perem, Math.min(y, H - h - perem));
@@ -100,14 +112,18 @@ function kartyaHelyek(pinek: readonly { px: number; py: number }[], magassagok: 
     const h = magassagok[i];
     const x = px * W;
     const balra = px > 0.45;
-    const alap = { x: xKorlat(balra ? x - szel - pinTav : x + pinTav), y: yKorlat(py * H - fel, h) };
+    // `jobbra` (attasé): a kártya teteje a pin alatt, hogy a pin felirata és a jobb felső címke látsszon.
+    const alap = {
+      x: xKorlat(balra && !jobbra ? x - szel - pinTav : x + pinTav),
+      y: yKorlat(jobbra ? py * H + koz : py * H - fel, h),
+    };
     const utkozik = (c: Hely) =>
       helyek.some((q, j) => c.x < q.x + szel + koz && q.x < c.x + szel + koz && c.y < q.y + magassagok[j] + koz && q.y < c.y + h + koz);
     if (!utkozik(alap)) {
       helyek.push(alap);
       return;
     }
-    const jeloltek: Hely[] = [{ x: xKorlat(balra ? x + pinTav : x - szel - pinTav), y: alap.y }];
+    const jeloltek: Hely[] = [{ x: xKorlat(balra && !jobbra ? x + pinTav : x - szel - pinTav), y: alap.y }];
     helyek.forEach((q, j) => {
       jeloltek.push({ x: alap.x, y: q.y + magassagok[j] + koz }, { x: alap.x, y: q.y - h - koz });
     });
@@ -119,9 +135,14 @@ function kartyaHelyek(pinek: readonly { px: number; py: number }[], magassagok: 
   return helyek;
 }
 
-const Orszagok = memo(function Orszagok({ halozatGeok, hazaiGeo }: { halozatGeok: readonly string[]; hazaiGeo: string }) {
+const URES: readonly string[] = [];
+
+const Orszagok = memo(function Orszagok({
+  halozatGeok, sajatGeok, hazaiGeo,
+}: { halozatGeok: readonly string[]; sajatGeok: readonly string[]; hazaiGeo: string }) {
   const { poligonok } = useVilagAtlasz();
   const halozat = useMemo(() => new Set(halozatGeok), [halozatGeok]);
+  const sajat = useMemo(() => new Set(sajatGeok), [sajatGeok]);
   if (!poligonok) return null;
   return (
     <g className="stroke-white dark:stroke-[#0E2348]" strokeWidth={0.5}>
@@ -133,9 +154,11 @@ const Orszagok = memo(function Orszagok({ halozatGeok, hazaiGeo }: { halozatGeok
           className={
             p.nev === hazaiGeo
               ? 'fill-[#0B1D3A] dark:fill-[#C9D6EA]'
-              : halozat.has(p.nev)
-                ? 'fill-[#AFC2DE] dark:fill-[#24497F]'
-                : 'fill-[#CBD7E8] dark:fill-[#172D52]'
+              : sajat.has(p.nev)
+                ? 'fill-[#F2CF6B] dark:fill-[#8A6A12]'
+                : halozat.has(p.nev)
+                  ? 'fill-[#AFC2DE] dark:fill-[#24497F]'
+                  : 'fill-[#CBD7E8] dark:fill-[#172D52]'
           }
         />
       ))}
@@ -143,10 +166,14 @@ const Orszagok = memo(function Orszagok({ halozatGeok, hazaiGeo }: { halozatGeok
   );
 });
 
-export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, cimke, dontesek }: Props) {
+export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, cimke, dontesek, kiemeles }: Props) {
   const bp = useMemo(() => proj(budapest) ?? [0, 0], [budapest]) as [number, number];
   const pontok = useMemo(() => feliratokkal(pinek, bp), [pinek, bp]);
-  const forroKulcsok = useMemo(() => new Set(dontesek.map((d) => d.pinKulcs)), [dontesek]);
+  // Kiemelt (sárga) pin és ív: a döntés-kártyás posztok és – attasénál – a saját poszt.
+  const forroKulcsok = useMemo(
+    () => new Set([...dontesek.map((d) => d.pinKulcs), ...(kiemeles?.pinKulcsok ?? [])]),
+    [dontesek, kiemeles],
+  );
   // A kártyák pinjének helye a térkép arányában (0–1); a nézet md fölött pontosan a 2:1-es kivágás, ezért a
   // vetületi koordináta egyenesen arányos a doboz méretével.
   const kartyaPinek = useMemo(
@@ -160,6 +187,9 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
 
   // A végleges helyet a mért méretekből a `kartyaHelyek` adja (a kártyák ne fedjék egymást); a mérésig – és a
   // szerveren – a CSS-es becslés áll. md alatt a kártyák a térkép alatt, folyásban vannak: ott nincs hely.
+  // Attasénál a kártya mindig a pin jobb oldalára kerül: balra az európai pineket, Budapestet és a kiemelt
+  // országot takarná (a posztok többsége Európában van).
+  const jobbra = kiemeles !== null;
   const dobozRef = useRef<HTMLDivElement>(null);
   const kartyaRefek = useRef<(HTMLElement | null)[]>([]);
   const [helyek, setHelyek] = useState<Hely[] | null>(null);
@@ -179,6 +209,7 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
           kartyak.map((k) => k!.offsetHeight),
           doboz.clientWidth,
           doboz.clientHeight,
+          jobbra,
         ),
       );
     };
@@ -186,7 +217,7 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
     const figyelo = new ResizeObserver(szamol);
     figyelo.observe(doboz);
     return () => figyelo.disconnect();
-  }, [dontesek, kartyaPinek]);
+  }, [dontesek, kartyaPinek, jobbra]);
 
   return (
     <div ref={dobozRef} className="relative flex flex-col overflow-hidden rounded-[18px] bg-[#E3EBF6] shadow-[inset_0_0_0_1px_rgba(11,29,58,.06),0_30px_60px_-40px_rgba(11,29,58,.45)] md:block md:aspect-[2/1] md:rounded-[24px] dark:bg-[#0E2348] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,.07),0_30px_80px_-40px_rgba(0,0,0,.8)]">
@@ -199,7 +230,7 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
       >
         <path d={GOMB_D} className="fill-[#E3EBF6] dark:fill-[#0E2348]" />
         <path d={RACS_D} fill="none" stroke="currentColor" strokeOpacity={0.05} vectorEffect="non-scaling-stroke" />
-        <Orszagok halozatGeok={halozatGeok} hazaiGeo={hazaiGeo} />
+        <Orszagok halozatGeok={halozatGeok} sajatGeok={kiemeles?.geok ?? URES} hazaiGeo={hazaiGeo} />
         <g fill="none">
           {/* Az ívek betöltéskor kirajzolódnak (a design.html `.arc`-ja: `iv-rajz` a globals.css-ben, ívenként
               70 ms késéssel; csökkentett mozgásnál azonnal teljesek). A vastagság vetületi egységben, nézetméret
@@ -282,6 +313,13 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
       <p className="absolute top-4 right-[18px] hidden items-center gap-2 rounded-full border border-[rgba(11,29,58,.08)] bg-white/80 px-3 py-[7px] text-[13px] text-[#24324D] backdrop-blur-[8px] md:flex dark:border-white/10 dark:bg-[rgba(11,29,58,.6)] dark:text-[#C3D0E6]">
         <i aria-hidden className="size-2 rounded-full bg-[#0B1D3A] shadow-[0_0_0_4px_rgba(11,29,58,.12)] dark:bg-white dark:shadow-[0_0_0_4px_rgba(255,255,255,.15)]" />
         {cimke}
+        {kiemeles && kiemeles.pinKulcsok.length > 0 && (
+          <>
+            <span aria-hidden className="text-[#5B6880] dark:text-[#8FA3C4]">·</span>
+            <i aria-hidden className="size-2 rounded-full bg-[#FFC845] shadow-[0_0_0_4px_rgba(255,200,69,.3)]" />
+            saját posztod
+          </>
+        )}
       </p>
 
       {dontesek.map((dontes, i) => {
@@ -292,10 +330,10 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
         const becsles = pin
           ? {
               '--dontes-x':
-                pin.px > 0.45
+                pin.px > 0.45 && !jobbra
                   ? `clamp(12px, calc(${pin.px * 100}% - 316px), calc(100% - 312px))`
                   : `clamp(12px, calc(${pin.px * 100}% + 16px), calc(100% - 312px))`,
-              '--dontes-y': `clamp(12px, calc(${pin.py * 100}% - 30px), calc(100% - 200px))`,
+              '--dontes-y': `clamp(12px, calc(${pin.py * 100}% ${jobbra ? '+ 10px' : '- 30px'}), calc(100% - 200px))`,
             }
           : { '--dontes-x': '18px', '--dontes-y': `${16 + i * 210}px` };
         return (
@@ -322,7 +360,7 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
                 href={dontes.href}
                 className={cn(buttonVariants({ size: 'sm' }), 'h-8 bg-[#0B1D3A] px-3 text-white hover:bg-[#0B1D3A]/85 hover:text-white')}
               >
-                Döntés megnyitása
+                {dontes.gomb}
               </Link>
             </div>
           </article>

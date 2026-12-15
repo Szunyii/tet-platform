@@ -66,6 +66,7 @@ export default async function AttekintesPage() {
             leiras={`A hálózat térképe: Budapestről ${posztok.length} attasé, ${halozat.length} ország.`}
             cimke={`Budapest → ${posztok.length} attasé · ${halozat.length} ország`}
             dontesek={nezet.dontesek}
+            kiemeles={nezet.kiemeles}
           />
           <Csempek csempek={nezet.csempek} />
         </div>

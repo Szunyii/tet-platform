@@ -2,12 +2,12 @@ import 'server-only';
 import { adminAttekintes, attaseAttekintes } from '../../../db/queries/attekintes';
 import type { TerkepOrszag } from '../../../db/queries/orszagprofil';
 import {
-  adminTeendok, attaseTeendok, napokKozott, type FelevAllas, type HianyzoProfil, type PosztPont, type Teendo,
+  adminTeendok, attaseTeendok, eredmenyUrl, napokKozott, type FelevAllas, type HianyzoProfil, type PosztPont, type Teendo,
 } from '../../../lib/attekintes';
 import { szuroUrl } from '../../../lib/ertekeles-szuro';
 import { TERV_STATUSZ_CIMKE } from '../../../lib/munkaterv-szotar';
 import { munkatervUrl } from '../../../lib/munkaterv-szuro';
-import { orszagNev } from '../../../lib/orszagok';
+import { orszagByKod, orszagNev } from '../../../lib/orszagok';
 import type { AppSession } from '../../../lib/session';
 import { szakaszCimke } from '../../../lib/tevekenyseg-szotar';
 import { tevekenysegUrl } from '../../../lib/tevekenyseg-szuro';
@@ -26,12 +26,19 @@ export interface Nezet {
   merfoldkovek: Merfoldko[];
   profilMondat: string;
   linkek: { href: string; felirat: string; kiemelt?: boolean }[];
-  /** A térkép döntés-kártyái (legfeljebb `DONTES_MAX`), a legrégebbi kéréssel kezdve; attasénak üres. */
+  /**
+   * A térkép kártyái: adminnál a függő igazoláskérések (legfeljebb `DONTES_MAX`) a legrégebbivel kezdve, attasénál
+   * a legutóbb módosított saját visszaküldött vagy kifogásolt ügye (`SAJAT_KARTYA_MAX`).
+   */
   dontesek: DontesKartya[];
+  /** Attasénál a saját posztja (pinje) és országai, amelyeket a térkép külön színnel emel ki; adminnál `null`. */
+  kiemeles: { pinKulcsok: string[]; geok: string[] } | null;
 }
 
 /** Ennyi függő igazoláskérés kap egyszerre döntés-kártyát a térképen. */
 const DONTES_MAX = 2;
+/** Attasénál egy kártya: mind a saját pinje mellé kerülne, kettő egymás alatt kilógna a térképről. */
+const SAJAT_KARTYA_MAX = 1;
 
 /** A design csempeszínei (gyűrű-ív): profil, munkaterv, értékelés, ticket. */
 const SZIN = { profil: '#5BD08F', terv: '#8FB6FF', ertekeles: '#FFC845', ticket: '#B79CFF' };
@@ -110,6 +117,7 @@ export function adminNezet(session: AppSession, k: Kozos): Nezet {
           ? `${k.attaseNev} · ${szakaszCimke(k.szakasz)} → ${szakaszCimke(k.kertSzakasz)}`
           : k.attaseNev,
         href: tevekenysegUrl({}),
+        gomb: 'Döntés megnyitása',
       }];
     })
     .slice(0, DONTES_MAX);
@@ -125,11 +133,11 @@ export function adminNezet(session: AppSession, k: Kozos): Nezet {
         ? `Minden országprofil ${ev}. évi (${profilDb} ország).`
         : `${friss} ország profilja ${ev}. évi, ${profilDb - friss} még frissítésre vár.`;
 
-  return { teendok: adminTeendok(a, ev, ma, posztDb), csempek, merfoldkovek, profilMondat, linkek, dontesek };
+  return { teendok: adminTeendok(a, ev, ma, posztDb), csempek, merfoldkovek, profilMondat, linkek, dontesek, kiemeles: null };
 }
 
 export function attaseNezet(session: AppSession, k: Kozos): Nezet {
-  const { ev, adatok } = k;
+  const { ev, ma, adatok, pontok } = k;
   const a = attaseAttekintes(session, ev);
   const rekord = new Map(adatok.map((o) => [o.kod, o]));
   const sajat = session.orszagok;
@@ -185,7 +193,34 @@ export function attaseNezet(session: AppSession, k: Kozos): Nezet {
         ? `Minden országodnak van ${ev}. évi profilja.`
         : `Országaid közül ${sajatFriss}/${sajat.length} profilja ${ev}. évi.`;
 
+  // A térképen a saját poszt pinje és a saját (székhely és regionális) országok külön színt kapnak; a rendezendő
+  // ügyek (a teendők közül a legsürgősebbek) kártyaként a saját pin mellett állnak.
+  const sajatPont = pontok.find((p) => p.attaseIdk.includes(session.userId));
+  const kiemeles = {
+    pinKulcsok: sajatPont ? [sajatPont.kulcs] : [],
+    geok: sajat.map((o) => orszagByKod(o.kod)?.geo ?? '').filter((g) => g !== ''),
+  };
+  const dontesek: DontesKartya[] = sajatPont
+    ? a.ugyek.slice(0, SAJAT_KARTYA_MAX).map((u) => {
+        const n = napokKozott(u.modositvaNap, ma);
+        return {
+          id: u.id,
+          pinKulcs: sajatPont.kulcs,
+          fejlec: `${sajatPont.felirat} · ${u.visszakuldott ? 'visszaküldve' : 'kifogásolva'}`,
+          varakozas: n <= 0 ? 'ma' : `${n} napja`,
+          cim: u.megnevezes,
+          reszlet: u.visszakuldott
+            ? `${szakaszCimke(u.szakasz)} · a központ visszaküldte az igazoláskérést; a megjegyzése az ügy adatlapján olvasható.`
+            : `${szakaszCimke(u.szakasz)} · a központ kifogást fűzött az ügyhöz; módosítással rendezhető.`,
+          href: eredmenyUrl(u.id),
+          gomb: 'Ügy megnyitása',
+        };
+      })
+    : [];
+
   return {
+    kiemeles,
+    dontesek,
     teendok: attaseTeendok(a, ev, hianyzo),
     csempek,
     merfoldkovek,
@@ -194,6 +229,5 @@ export function attaseNezet(session: AppSession, k: Kozos): Nezet {
       { href: '/uj-jelentes', felirat: 'Új jelentés' },
       { href: tervUrl, felirat: 'Éves munkaterv' },
     ],
-    dontesek: [],
   };
 }

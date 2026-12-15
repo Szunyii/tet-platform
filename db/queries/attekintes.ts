@@ -141,8 +141,11 @@ export function adminAttekintes(nezo: Nezo, ev: number, ma: string): AdminAtteki
 export interface SajatUgy {
   id: string;
   megnevezes: string;
+  szakasz: Szakasz;
   visszakuldott: boolean;
   kifogasolt: boolean;
+  /** Az ügy utolsó módosításának budapesti naptári napja (a térkép-kártya „N napja” felirata). */
+  modositvaNap: string;
 }
 
 export interface AttaseAttekintes {
@@ -161,7 +164,10 @@ export interface AttaseAttekintes {
 /** Az attasé kezdőlapjának adatai: csak a saját ügyei, terve és a neki címzett ticketek. */
 export function attaseAttekintes(session: Nezo, ev: number): AttaseAttekintes {
   const ugyek = db
-    .select({ id: eredmeny.id, megnevezes: eredmeny.megnevezes, igazolas: eredmeny.igazolas, kifogas: eredmeny.kifogas })
+    .select({
+      id: eredmeny.id, megnevezes: eredmeny.megnevezes, szakasz: eredmeny.szakasz, igazolas: eredmeny.igazolas,
+      kifogas: eredmeny.kifogas, updatedAt: eredmeny.updatedAt,
+    })
     .from(eredmeny)
     .where(
       and(
@@ -171,7 +177,14 @@ export function attaseAttekintes(session: Nezo, ev: number): AttaseAttekintes {
     )
     .orderBy(desc(eredmeny.updatedAt), desc(eredmeny.id))
     .all()
-    .map((u) => ({ id: u.id, megnevezes: u.megnevezes, visszakuldott: u.igazolas === 'visszakuldott', kifogasolt: u.kifogas !== null }));
+    .map((u) => ({
+      id: u.id,
+      megnevezes: u.megnevezes,
+      szakasz: u.szakasz,
+      visszakuldott: u.igazolas === 'visszakuldott',
+      kifogasolt: u.kifogas !== null,
+      modositvaNap: naptariNap(u.updatedAt),
+    }));
   // A menü-számláló ugyanezeket az ügyeket és a rendezhető kifogásolt tevékenységeket számolja: a különbség a tevékenységeké.
   const kifogasoltTevekenysegDb = Math.max(0, countTevekenysegTeendo(session) - ugyek.length);
   const t = getTerv(session.userId, ev);
