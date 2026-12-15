@@ -1,6 +1,7 @@
 'use client';
 
-import { unstable_rethrow } from 'next/navigation';
+import { PlusIcon } from 'lucide-react';
+import { unstable_rethrow, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import type { FormAction, MuveletAction } from '../../../../components/form/useMuveletForm';
@@ -8,6 +9,7 @@ import { useNyitas } from '../../../../components/form/useNyitas';
 import { Button } from '../../../../components/ui/button';
 import type { TervNezet } from '../../../../db/queries/munkaterv';
 import { CEL_MAX, CEL_MIN, szerkeszthetoTerv } from '../../../../lib/munkaterv-szotar';
+import { munkatervUrl } from '../../../../lib/munkaterv-szuro';
 import { cn } from '../../../../lib/utils';
 import {
   bekuldAction,
@@ -105,8 +107,11 @@ function celSzamSzoveg(celDb: number): string {
   return `${celDb} cél van a tervben (${CEL_MIN}–${CEL_MAX} lehet).`;
 }
 
-/** „Munkaterv elkezdése”: a létrejövő tervbe a rá vonatkozó központi célok is bekerülnek. */
-export function TervKezdesGomb({ ev }: { ev: number }) {
+/**
+ * „Munkaterv elkezdése”: a létrejövő tervbe a rá vonatkozó központi célok is bekerülnek. `attaseId` megadásával a
+ * központ hozza létre az attasé helyett.
+ */
+export function TervKezdesGomb({ ev, attaseId = null }: { ev: number; attaseId?: string | null }) {
   const { pending, hiba, futtat } = useAzonnali();
 
   function fokuszACimre() {
@@ -124,10 +129,10 @@ export function TervKezdesGomb({ ev }: { ev: number }) {
         disabled={pending}
         focusableWhenDisabled
         aria-busy={pending}
-        className={AZONNALI_GOMB}
-        onClick={() => futtat(() => kezdTervAction(ev), 'A munkaterv elkészült.', fokuszACimre)}
+        className={cn(AZONNALI_GOMB, 'min-h-9 px-4')}
+        onClick={() => futtat(() => kezdTervAction(ev, attaseId), 'A munkaterv elkészült.', fokuszACimre)}
       >
-        {pending ? 'Létrehozás…' : 'Munkaterv elkezdése'}
+        {pending ? 'Létrehozás…' : attaseId ? 'Munkaterv létrehozása' : 'Munkaterv elkezdése'}
       </Button>
       {hiba && (
         <p role="alert" className="text-xs text-destructive">
@@ -138,34 +143,83 @@ export function TervKezdesGomb({ ev }: { ev: number }) {
   );
 }
 
+/**
+ * A központ áttekintő táblájának sorában: a terv nélküli attasé tervének létrehozása, majd átlépés a részletoldalra,
+ * ahol a célok felvehetők.
+ */
+export function SorTervKezdesGomb({ ev, attaseId, nev }: { ev: number; attaseId: string; nev: string }) {
+  const { pending, hiba, futtat } = useAzonnali();
+  const router = useRouter();
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={pending}
+        focusableWhenDisabled
+        aria-busy={pending}
+        aria-label={`Munkaterv létrehozása: ${nev}`}
+        className="whitespace-nowrap aria-disabled:pointer-events-none aria-disabled:opacity-50"
+        onClick={() =>
+          futtat(() => kezdTervAction(ev, attaseId), 'A munkaterv elkészült.', () => router.push(munkatervUrl(ev, attaseId)))
+        }
+      >
+        <PlusIcon aria-hidden="true" />
+        {pending ? 'Létrehozás…' : 'Létrehozás'}
+      </Button>
+      {hiba && (
+        <p role="alert" className="max-w-48 text-xs text-destructive">
+          {hiba}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** A beküldés gombja a célszám feltételével; az attasé és a központ (az attasé helyett) is ezt használja. */
+function BekuldesSor({
+  terv,
+  pending,
+  futtat,
+  felirat,
+}: {
+  terv: TervNezet;
+  pending: boolean;
+  futtat: ReturnType<typeof useAzonnali>['futtat'];
+  felirat: string;
+}) {
+  const celDb = terv.celok.length;
+  const bekuldheto = celDb >= CEL_MIN && celDb <= CEL_MAX;
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <Button
+        type="button"
+        disabled={pending || !bekuldheto}
+        focusableWhenDisabled
+        aria-busy={pending}
+        aria-describedby="terv-celszam"
+        className={AZONNALI_GOMB}
+        onClick={() => futtat(() => bekuldAction(terv.id, terv.verzio), 'A terv jóváhagyásra elküldve.')}
+      >
+        {pending ? 'Beküldés…' : felirat}
+      </Button>
+      <Megjegyzes id="terv-celszam">{celSzamSzoveg(celDb)}</Megjegyzes>
+    </div>
+  );
+}
+
 /** Az attasé műveletei a saját tervén, a terv állapota szerint. */
 export function AttaseTervMuveletek({ terv, tartalomNyitva }: { terv: TervNezet; tartalomNyitva: boolean }) {
   const { pending, hiba, futtat } = useAzonnali();
   const modositas = useNyitas();
 
-  const celDb = terv.celok.length;
-  const bekuldheto = celDb >= CEL_MIN && celDb <= CEL_MAX;
   const szerkesztheto = tartalomNyitva && szerkeszthetoTerv(terv.statusz);
   const kerheto = tartalomNyitva && terv.statusz === 'jovahagyott' && terv.modositasiKerelem === null;
 
   return (
     <MuveletSzakasz verzio={terv.verzio} hiba={hiba}>
-      {szerkesztheto && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <Button
-            type="button"
-            disabled={pending || !bekuldheto}
-            focusableWhenDisabled
-            aria-busy={pending}
-            aria-describedby="terv-celszam"
-            className={AZONNALI_GOMB}
-            onClick={() => futtat(() => bekuldAction(terv.id, terv.verzio), 'A terv jóváhagyásra elküldve.')}
-          >
-            {pending ? 'Beküldés…' : 'Beküldés jóváhagyásra'}
-          </Button>
-          <Megjegyzes id="terv-celszam">{celSzamSzoveg(celDb)}</Megjegyzes>
-        </div>
-      )}
+      {szerkesztheto && <BekuldesSor terv={terv} pending={pending} futtat={futtat} felirat="Beküldés jóváhagyásra" />}
       {kerheto && (
         <div>
           <Button type="button" variant="outline" className={TORDELHETO_GOMB} onClick={modositas.nyit}>
@@ -235,10 +289,18 @@ export function AdminTervMuveletek({ terv, tartalomNyitva }: { terv: TervNezet; 
 
   const varJovahagyasra = terv.statusz === 'jovahagyasra_var';
   const vanKerelem = terv.statusz === 'jovahagyott' && terv.modositasiKerelem !== null;
+  const szerkesztheto = tartalomNyitva && szerkeszthetoTerv(terv.statusz);
 
   return (
     <MuveletSzakasz verzio={terv.verzio} hiba={hiba}>
-      {varJovahagyasra || vanKerelem ? (
+      {szerkesztheto ? (
+        <>
+          <Megjegyzes>
+            A terv még nincs beküldve: a célokat az attasé helyett is felveheted, majd beküldheted jóváhagyásra.
+          </Megjegyzes>
+          <BekuldesSor terv={terv} pending={pending} futtat={futtat} felirat="Beküldés jóváhagyásra" />
+        </>
+      ) : varJovahagyasra || vanKerelem ? (
         <div className="flex flex-wrap items-center gap-2">
           {varJovahagyasra && (
             <Button

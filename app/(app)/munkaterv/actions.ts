@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import type { MuveletState } from '../../../components/form/useMuveletForm';
 import {
+  aktivTervAttaseE,
   allitCelAllapot,
   bekuld,
   elutasitModositast,
@@ -16,10 +17,12 @@ import {
   torolCel,
   torolKozpontiCel,
   tervEve,
+  tervTulajdonosa,
   visszakuldTerv,
   visszanyit,
   type TervEredmeny,
 } from '../../../db/queries/munkaterv';
+import { listAttaseOrszagok } from '../../../db/queries/attase-orszag';
 import { aktualisEv } from '../../../lib/datum';
 import { canJovahagy, canSzerkesztTerv } from '../../../lib/munkaterv-jog';
 import { KOZPONTI_MAX, tervEvek } from '../../../lib/munkaterv-szotar';
@@ -88,10 +91,21 @@ async function kozpont(): Promise<AppSession | null> {
   return canJovahagy(session) ? session : null;
 }
 
-/** A saját tervén dolgozó attasé munkamenete; más szerepkörnél `null`. */
+/** A saját tervén dolgozó attasé munkamenete; más szerepkörnél (a központnál is) `null`. */
 async function tervTulajdonos(): Promise<AppSession | null> {
   const session = await requireSession();
-  return canSzerkesztTerv(session, session.userId) ? session : null;
+  return session.role === 'attase' ? session : null;
+}
+
+/**
+ * A terv szerkesztője: az attasé a saját tervén, vagy a központ bármely attasé tervén. A tulajdonos a DB-ből jön, nem a
+ * klienstől; a lekérdezés ezzel ellenőrzi, hogy a terv az övé. Ismeretlen tervnél vagy jog hiányában `null`.
+ */
+async function tervSzerkeszto(tervId: string): Promise<{ attaseId: string } | null> {
+  const session = await requireSession();
+  const attaseId = tervTulajdonosa(tervId);
+  if (attaseId === null || !canSzerkesztTerv(session, attaseId)) return null;
+  return { attaseId };
 }
 
 export async function mentKozpontiCelAction(
@@ -135,11 +149,18 @@ export async function kozzeteszAction(ev: number): Promise<MuveletState> {
   return { errors: { form: `A célok nem tehetők közzé. ${reszek.join(' ')}` } };
 }
 
-export async function kezdTervAction(ev: number): Promise<MuveletState> {
-  const session = await tervTulajdonos();
-  if (!session) return hiba('ervenytelen');
+/**
+ * A terv létrehozása. Az attasé a sajátját kezdi (`attaseId` nélkül vagy a saját azonosítójával), a központ egy aktív
+ * attaséét, az attasé helyett.
+ */
+export async function kezdTervAction(ev: number, attaseId: string | null = null): Promise<MuveletState> {
+  const session = await requireSession();
+  if (attaseId !== null && !ervenyesId(attaseId)) return HIBAS_KERES;
+  const cel = attaseId ?? session.userId;
+  if (!canSzerkesztTerv(session, cel)) return hiba('ervenytelen');
+  if (canJovahagy(session) && (attaseId === null || !aktivTervAttaseE(cel))) return hiba('ervenytelen');
   if (!tervezhetoEv(ev)) return hiba('ervenytelen');
-  return azonnaliEredmeny(kezdTerv(session.userId, ev).eredmeny);
+  return azonnaliEredmeny(kezdTerv(cel, ev).eredmeny);
 }
 
 export async function mentCelAction(
@@ -149,30 +170,31 @@ export async function mentCelAction(
   _prev: MuveletState,
   fd: FormData,
 ): Promise<MuveletState> {
-  const session = await tervTulajdonos();
-  if (!session) return hiba('ervenytelen');
   if (!ervenyesId(tervId) || !ervenyesVerzio(verzio) || (celId !== null && !ervenyesId(celId))) return HIBAS_KERES;
+  const szerkeszto = await tervSzerkeszto(tervId);
+  if (!szerkeszto) return hiba('ervenytelen');
   if (tartalomZarolt(tervId)) return hiba('ervenytelen');
 
-  const parsed = parseCelForm(fd, session.orszagok.map((o) => o.kod));
+  // Az ország a terv tulajdonosáé (a központ az attasé helyett is az attasé országai közül választ).
+  const parsed = parseCelForm(fd, listAttaseOrszagok(szerkeszto.attaseId).map((o) => o.kod));
   if (!parsed.ok) return { errors: parsed.errors };
-  return urlapEredmeny(mentCel(tervId, session.userId, parsed.data, verzio, celId ?? undefined));
+  return urlapEredmeny(mentCel(tervId, szerkeszto.attaseId, parsed.data, verzio, celId ?? undefined));
 }
 
 export async function torolCelAction(tervId: string, verzio: number, celId: string): Promise<MuveletState> {
-  const session = await tervTulajdonos();
-  if (!session) return hiba('ervenytelen');
   if (!ervenyesId(tervId) || !ervenyesVerzio(verzio) || !ervenyesId(celId)) return HIBAS_KERES;
+  const szerkeszto = await tervSzerkeszto(tervId);
+  if (!szerkeszto) return hiba('ervenytelen');
   if (tartalomZarolt(tervId)) return hiba('ervenytelen');
-  return azonnaliEredmeny(torolCel(tervId, session.userId, celId, verzio));
+  return azonnaliEredmeny(torolCel(tervId, szerkeszto.attaseId, celId, verzio));
 }
 
 export async function bekuldAction(tervId: string, verzio: number): Promise<MuveletState> {
-  const session = await tervTulajdonos();
-  if (!session) return hiba('ervenytelen');
   if (!ervenyesId(tervId) || !ervenyesVerzio(verzio)) return HIBAS_KERES;
+  const szerkeszto = await tervSzerkeszto(tervId);
+  if (!szerkeszto) return hiba('ervenytelen');
   if (tartalomZarolt(tervId)) return hiba('ervenytelen');
-  return azonnaliEredmeny(bekuld(tervId, session.userId, verzio));
+  return azonnaliEredmeny(bekuld(tervId, szerkeszto.attaseId, verzio));
 }
 
 export async function jovahagyAction(tervId: string, verzio: number): Promise<MuveletState> {
@@ -248,7 +270,7 @@ export async function visszanyitAction(
 export async function allitCelAllapotAction(celId: string, _prev: MuveletState, fd: FormData): Promise<MuveletState> {
   const session = await requireSession();
   const kozponti = canJovahagy(session);
-  if (!kozponti && !canSzerkesztTerv(session, session.userId)) return hiba('ervenytelen');
+  if (!kozponti && session.role !== 'attase') return hiba('ervenytelen');
   if (!ervenyesId(celId)) return HIBAS_KERES;
 
   const parsed = parseCelAllapotForm(fd);

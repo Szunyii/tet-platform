@@ -1,8 +1,11 @@
 import type { AppSession } from './session';
 
-/** A saját tervét csak az attasé szerkeszti és küldi be; az admin nem szerkeszt helyette. */
+/**
+ * A terv létrehozása, céljainak szerkesztése és beküldése: az attasé a sajátját, a központ (admin) bármely attaséét
+ * – az attasé helyett is. A módosítás kérése és a célállapot attasé-oldali rögzítése csak az attaséé.
+ */
 export function canSzerkesztTerv(session: AppSession, attaseId: string): boolean {
-  return session.role === 'attase' && session.userId === attaseId;
+  return session.role === 'admin' || (session.role === 'attase' && session.userId === attaseId);
 }
 
 /** Központi cél, jóváhagyás, visszaküldés, visszanyitás és célállapot-felülírás: csak a központ (admin). */
