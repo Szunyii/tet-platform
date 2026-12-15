@@ -20,12 +20,12 @@ const SAV_SZIN = SKALA_SZINEK[3];
 /** A legkisebb érték sávja se tűnjön el: a térképen a minimum is kap (a legvilágosabb) színt. */
 const SAV_MIN_SZAZALEK = 2;
 
-/** A lista szegmensei (a design `.seg.l`-je): a három csoportosítás és a számszerű mutatók. */
+/** A lista szegmensei (a design `.seg.l`-je): a számszerű mutatók és a három csoportosítás. */
 const SZEGMENSEK: readonly { kulcs: MutatoKulcs | 'szam'; cimke: string }[] = [
+  { kulcs: 'szam', cimke: 'Mutató' },
   { kulcs: 'iparag', cimke: 'Iparág' },
   { kulcs: 'regio', cimke: 'Régió' },
   { kulcs: 'allapot', cimke: 'Állapot' },
-  { kulcs: 'szam', cimke: 'Mutató' },
 ];
 
 /** Kis- és ékezet-érzéketlen keresőkulcs. */
