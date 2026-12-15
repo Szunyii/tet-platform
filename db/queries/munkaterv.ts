@@ -246,6 +246,16 @@ export function tervEve(tervId: string): number | null {
   return db.select({ ev: munkaterv.ev }).from(munkaterv).where(eq(munkaterv.id, tervId)).get()?.ev ?? null;
 }
 
+/** A terv tulajdonosa (az attasé azonosítója); ismeretlen tervnél `null`. */
+export function tervTulajdonosa(tervId: string): string | null {
+  return db.select({ attaseId: munkaterv.attaseId }).from(munkaterv).where(eq(munkaterv.id, tervId)).get()?.attaseId ?? null;
+}
+
+/** Aktív attasé (nem tiltott, székhellyel): a központ csak neki hozhat létre tervet. */
+export function aktivTervAttaseE(attaseId: string): boolean {
+  return listCimzettJeloltek().some((j) => j.id === attaseId);
+}
+
 /** A munkaterv-oldalon megnyitható attasé: aktív, vagy már nem aktív, de van terve. Más azonosítóra `null`. */
 export function tervAttase(attaseId: string): { nev: string; varos: string | null } | null {
   const aktiv = listCimzettJeloltek().find((j) => j.id === attaseId);

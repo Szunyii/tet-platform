@@ -4,6 +4,7 @@ import type { TervAttekintesSor } from '../../../../db/queries/munkaterv';
 import { munkatervUrl } from '../../../../lib/munkaterv-szuro';
 import { monogram } from '../../../../lib/nev';
 import { cn } from '../../../../lib/utils';
+import { SorTervKezdesGomb } from './TervMuveletek';
 import { KARTYA, KARTYA_CIM, TablaDoboz, TervStatuszJelveny } from './TervReszek';
 
 /** Egy számdoboz a kártya fejlécében: a tervek darabszáma állapot szerint (tájékoztatás, nem rangsor). */
@@ -16,8 +17,12 @@ function SzamDoboz({ szam, felirat }: { szam: number; felirat: string }) {
   );
 }
 
-/** Az aktív attasék névsorban, az év tervének állapotával. Pontszám és rangsor nincs. */
-export function TervAttekintes({ sorok, ev }: { sorok: readonly TervAttekintesSor[]; ev: number }) {
+/**
+ * Az aktív attasék névsorban, az év tervének állapotával. Pontszám és rangsor nincs. Ha az év terve már elkezdhető
+ * (`kezdheto`: közzétett központi célok, folyó vagy következő év), a terv nélküli attasé sorában a központ létrehozhatja
+ * a tervet az attasé helyett.
+ */
+export function TervAttekintes({ sorok, ev, kezdheto }: { sorok: readonly TervAttekintesSor[]; ev: number; kezdheto: boolean }) {
   const db = (felt: (s: TervAttekintesSor) => boolean) => sorok.filter(felt).length;
   return (
     <section aria-labelledby="terv-attekintes-cim" className={KARTYA}>
@@ -74,6 +79,7 @@ export function TervAttekintes({ sorok, ev }: { sorok: readonly TervAttekintesSo
                       <div className="flex flex-col items-start gap-1">
                         <TervStatuszJelveny statusz={s.statusz} />
                         {s.modositasKerve && <span className="text-[12px] font-medium text-highlight-ink">Módosítást kért</span>}
+                        {kezdheto && s.statusz === null && <SorTervKezdesGomb ev={ev} attaseId={s.attaseId} nev={s.nev} />}
                       </div>
                     </TableCell>
                     <TableCell className={cn('align-middle tabular-nums', s.statusz === null && 'text-muted-foreground')}>

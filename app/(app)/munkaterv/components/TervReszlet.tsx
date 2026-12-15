@@ -1,26 +1,65 @@
 import Link from 'next/link';
 import type { TervNezet } from '../../../../db/queries/munkaterv';
-import { CEL_MAX, CEL_MIN } from '../../../../lib/munkaterv-szotar';
+import { CEL_MAX, CEL_MIN, szerkeszthetoTerv } from '../../../../lib/munkaterv-szotar';
 import { munkatervUrl } from '../../../../lib/munkaterv-szuro';
-import { CelTabla } from './CelTabla';
+import { CelTabla, type CelTablaMod } from './CelTabla';
 import { EvValaszto } from './EvValaszto';
-import { AdminTervMuveletek } from './TervMuveletek';
+import { AdminTervMuveletek, TervKezdesGomb } from './TervMuveletek';
 import { Tajekoztato, TervFejlec, TervUzenetek } from './TervReszek';
 
-/** A központ nézete egy attasé tervéről: döntések és célállapot-felülírás. */
+/** A terv nélküli attasé lapjának oka: évfüggő hiány, ezért tájékoztató kártya, nem 404. */
+export type AdminTervHiany = 'kezdheto' | 'nincs_kozzeteve' | 'mult' | 'inaktiv';
+
+function HianySzoveg({ hiany, ev, attaseId }: { hiany: AdminTervHiany; ev: number; attaseId: string }) {
+  if (hiany === 'kezdheto') {
+    return (
+      <>
+        <p>
+          Az attasénak erre az évre még nincs munkaterve. Létrehozhatod helyette: a rá vonatkozó központi célok
+          automatikusan bekerülnek, a többi célt itt veheted fel.
+        </p>
+        <TervKezdesGomb ev={ev} attaseId={attaseId} />
+      </>
+    );
+  }
+  if (hiany === 'nincs_kozzeteve') {
+    return (
+      <p>
+        Az attasénak erre az évre még nincs munkaterve. Tervet a(z) {ev}. évi központi célok közzététele után lehet
+        létrehozni.{' '}
+        <Link href={munkatervUrl(ev)}>Központi célok</Link>
+      </p>
+    );
+  }
+  if (hiany === 'inaktiv') return <p>Az attasénak erre az évre nincs munkaterve, és már nem aktív, ezért új terv nem hozható létre.</p>;
+  return <p>Az attasénak erre az évre nincs munkaterve.</p>;
+}
+
+function tablaMod(terv: TervNezet, tartalomNyitva: boolean): CelTablaMod {
+  if (tartalomNyitva && szerkeszthetoTerv(terv.statusz)) return 'szerkeszt';
+  return terv.statusz === 'jovahagyott' ? 'felulir' : 'olvas';
+}
+
+/** A központ nézete egy attasé tervéről: létrehozás és szerkesztés az attasé helyett, döntések, célállapot-felülírás. */
 export function TervReszlet({
   terv,
+  hiany,
   attaseId,
   nev,
   varos,
+  orszagok,
   ev,
   evek,
   tartalomNyitva,
 }: {
   terv: TervNezet | null;
+  /** Terv nélkül: miért nincs, és létrehozható-e. */
+  hiany: AdminTervHiany;
   attaseId: string;
   nev: string;
   varos: string | null;
+  /** Az attasé országainak kódjai, a székhely elöl: a cél országa ezek közül választható. */
+  orszagok: readonly string[];
   ev: number;
   evek: readonly number[];
   /** A folyó és a következő év terve szerkesztésre visszaadható; a múltbelié már nem. */
@@ -41,16 +80,12 @@ export function TervReszlet({
       {terv ? (
         <>
           <TervUzenetek terv={terv} />
-          <CelTabla
-            celok={terv.celok}
-            mod={terv.statusz === 'jovahagyott' ? 'felulir' : 'olvas'}
-            terv={{ id: terv.id, verzio: terv.verzio }}
-          />
+          <CelTabla celok={terv.celok} mod={tablaMod(terv, tartalomNyitva)} terv={{ id: terv.id, verzio: terv.verzio }} orszagok={orszagok} />
           <AdminTervMuveletek terv={terv} tartalomNyitva={tartalomNyitva} />
         </>
       ) : (
         <Tajekoztato>
-          <p>Az attasénak erre az évre nincs munkaterve.</p>
+          <HianySzoveg hiany={hiany} ev={ev} attaseId={attaseId} />
         </Tajekoztato>
       )}
     </div>
