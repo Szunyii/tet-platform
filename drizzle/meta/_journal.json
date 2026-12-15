@@ -127,6 +127,13 @@
       "when": 1795029918891,
       "tag": "0017_riport_minosites",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1797332508502,
+      "tag": "0018_admin_atnevezes",
+      "breakpoints": true
     }
   ]
 }
