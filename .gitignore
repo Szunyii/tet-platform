@@ -16,3 +16,6 @@ data/tet-ertekeles-teszt.db
 
 # brainstorming vizuális segítő munkafájljai
 .superpowers/
+
+# Claude Code személyes beállításai (a .claude/settings.json közös, commitolandó)
+.claude/settings.local.json
