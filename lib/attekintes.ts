@@ -441,3 +441,13 @@ export function attaseTeendok(a: AttaseAttekintes, ev: number, hianyzoProfilok: 
   }
   return [...t, ...olvasatlanTeendo(a.olvasatlan)];
 }
+
+/**
+ * A napszaknak megfelelő köszönés az óra (0–23) szerint: 4–9 óra „Jó reggelt”, 9–18 óra „Jó napot”,
+ * különben „Jó estét” (a „Jó éjszakát” búcsúzás, nem köszönés).
+ */
+export function napszakKoszones(ora: number): string {
+  if (ora >= 4 && ora < 9) return 'Jó reggelt';
+  if (ora >= 9 && ora < 18) return 'Jó napot';
+  return 'Jó estét';
+}

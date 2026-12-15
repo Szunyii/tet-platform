@@ -63,9 +63,9 @@ export default async function AttekintesPage() {
             halozatGeok={halozat.map((o) => o.geo).filter((g) => g !== '')}
             hazaiGeo={hazai?.geo ?? 'Hungary'}
             budapest={hazai?.lonlat ?? [19.04, 47.5]}
-            leiras={`A hálózat térképe: Budapestről ${posztok.length} attasé-poszt, ${halozat.length} ország.`}
-            cimke={`Budapest → ${posztok.length} poszt · ${halozat.length} ország`}
-            dontes={nezet.dontes}
+            leiras={`A hálózat térképe: Budapestről ${posztok.length} attasé, ${halozat.length} ország.`}
+            cimke={`Budapest → ${posztok.length} attasé · ${halozat.length} ország`}
+            dontesek={nezet.dontesek}
           />
           <Csempek csempek={nezet.csempek} />
         </div>

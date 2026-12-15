@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { memo, useMemo } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { buttonVariants } from '../../../../components/ui/button';
 import { cn } from '../../../../lib/utils';
 import { useVilagAtlasz } from '../../terkep/components/useVilagAtlasz';
@@ -11,8 +11,8 @@ import { GOMB_D, ivUtvonal, proj, RACS_D } from '../../terkep/components/vetulet
 // hálózat országai kiemelve, Magyarország sötéten. A vetület és a poligonok a /terkep-pel közösek (`vetulet.ts`,
 // `useVilagAtlasz` – modulszinten egyszer töltődnek, internet nélkül); a nézet egy rögzített kivágás, zoom nincs.
 // A színek Tailwind-osztályokból jönnek (világos és `.dark` változat), nem JS-ből, így a téma váltása CSS-ben
-// történik. Ha van függő igazoláskérés (csak admin kapja meg a propot), a legrégebbihez döntés-kártya kerül a
-// poszt mellé; a gombja a /tevekenysegek oldalra visz, itt mutáló művelet nincs.
+// történik. Ha van függő igazoláskérés (csak admin kapja meg a propot), a legrégebbiekhez (legfeljebb kettő)
+// döntés-kártya kerül a poszt mellé; a gombjuk a /tevekenysegek oldalra visz, itt mutáló művelet nincs.
 
 /** A kivágás a 960×505-ös vetületi síkon: a lakott szélességek Kaliforniától Japánig. */
 const VB = { x: 120, y: 18, w: 760, h: 380 };
@@ -27,6 +27,8 @@ export interface TerkepPin {
 }
 
 export interface DontesKartya {
+  /** Az ügy azonosítója (a kártya kulcsa; egy poszthoz több kártya is tartozhat). */
+  id: string;
   pinKulcs: string;
   fejlec: string;
   varakozas: string;
@@ -43,7 +45,7 @@ interface Props {
   budapest: [number, number];
   leiras: string;
   cimke: string;
-  dontes: DontesKartya | null;
+  dontesek: readonly DontesKartya[];
 }
 
 interface Pont extends TerkepPin {
@@ -75,6 +77,48 @@ function feliratokkal(pinek: readonly TerkepPin[], bp: [number, number]): Pont[]
   return pontok;
 }
 
+/** A döntés-kártya mérete és térközei px-ben (md fölött, abszolút kártyánál). */
+const KARTYA = { szel: 300, perem: 12, pinTav: 16, koz: 10, fel: 30 };
+
+interface Hely {
+  x: number;
+  y: number;
+}
+
+/**
+ * A kártyák helye a térképen (px). Alapból a pin mellé: a térkép bal felén lévő pinnél jobbra, különben balra, a
+ * kártya teteje kicsivel a pin fölött, a dobozon belül tartva. A későbbi kártya, ha egy korábbiba lógna, a pinje
+ * másik oldalára, vagy egy korábbi kártya alá/fölé kerül – a jelöltek közül az alaphelyéhez legközelebbi, ütközés
+ * nélküli helyre; ha egyik sem fér el, az alaphelyén marad.
+ */
+function kartyaHelyek(pinek: readonly { px: number; py: number }[], magassagok: readonly number[], W: number, H: number): Hely[] {
+  const { szel, perem, pinTav, koz, fel } = KARTYA;
+  const xKorlat = (x: number) => Math.min(Math.max(x, perem), W - szel - perem);
+  const yKorlat = (y: number, h: number) => Math.max(perem, Math.min(y, H - h - perem));
+  const helyek: Hely[] = [];
+  pinek.forEach(({ px, py }, i) => {
+    const h = magassagok[i];
+    const x = px * W;
+    const balra = px > 0.45;
+    const alap = { x: xKorlat(balra ? x - szel - pinTav : x + pinTav), y: yKorlat(py * H - fel, h) };
+    const utkozik = (c: Hely) =>
+      helyek.some((q, j) => c.x < q.x + szel + koz && q.x < c.x + szel + koz && c.y < q.y + magassagok[j] + koz && q.y < c.y + h + koz);
+    if (!utkozik(alap)) {
+      helyek.push(alap);
+      return;
+    }
+    const jeloltek: Hely[] = [{ x: xKorlat(balra ? x + pinTav : x - szel - pinTav), y: alap.y }];
+    helyek.forEach((q, j) => {
+      jeloltek.push({ x: alap.x, y: q.y + magassagok[j] + koz }, { x: alap.x, y: q.y - h - koz });
+    });
+    const jo = jeloltek
+      .filter((c) => c.y >= perem && c.y + h <= H - perem && !utkozik(c))
+      .sort((a, b) => Math.hypot(a.x - alap.x, a.y - alap.y) - Math.hypot(b.x - alap.x, b.y - alap.y));
+    helyek.push(jo[0] ?? alap);
+  });
+  return helyek;
+}
+
 const Orszagok = memo(function Orszagok({ halozatGeok, hazaiGeo }: { halozatGeok: readonly string[]; hazaiGeo: string }) {
   const { poligonok } = useVilagAtlasz();
   const halozat = useMemo(() => new Set(halozatGeok), [halozatGeok]);
@@ -99,17 +143,53 @@ const Orszagok = memo(function Orszagok({ halozatGeok, hazaiGeo }: { halozatGeok
   );
 });
 
-export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, cimke, dontes }: Props) {
+export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, cimke, dontesek }: Props) {
   const bp = useMemo(() => proj(budapest) ?? [0, 0], [budapest]) as [number, number];
   const pontok = useMemo(() => feliratokkal(pinek, bp), [pinek, bp]);
-  const dontesPont = dontes ? pontok.find((p) => p.kulcs === dontes.pinKulcs) ?? null : null;
-  const px = dontesPont ? ((dontesPont.x - VB.x) / VB.w) * 100 : 0;
-  const py = dontesPont ? ((dontesPont.y - VB.y) / VB.h) * 100 : 0;
-  // A kártya a pin bal oldalára kerül, a térkép bal felén lévő pinnél a jobbra.
-  const balra = px > 45;
+  const forroKulcsok = useMemo(() => new Set(dontesek.map((d) => d.pinKulcs)), [dontesek]);
+  // A kártyák pinjének helye a térkép arányában (0–1); a nézet md fölött pontosan a 2:1-es kivágás, ezért a
+  // vetületi koordináta egyenesen arányos a doboz méretével.
+  const kartyaPinek = useMemo(
+    () =>
+      dontesek.map((d) => {
+        const p = pontok.find((q) => q.kulcs === d.pinKulcs);
+        return p ? { px: (p.x - VB.x) / VB.w, py: (p.y - VB.y) / VB.h } : null;
+      }),
+    [dontesek, pontok],
+  );
+
+  // A végleges helyet a mért méretekből a `kartyaHelyek` adja (a kártyák ne fedjék egymást); a mérésig – és a
+  // szerveren – a CSS-es becslés áll. md alatt a kártyák a térkép alatt, folyásban vannak: ott nincs hely.
+  const dobozRef = useRef<HTMLDivElement>(null);
+  const kartyaRefek = useRef<(HTMLElement | null)[]>([]);
+  const [helyek, setHelyek] = useState<Hely[] | null>(null);
+  useLayoutEffect(() => {
+    const doboz = dobozRef.current;
+    if (!doboz || dontesek.length === 0) return;
+    const szamol = () => {
+      const kartyak = kartyaRefek.current.slice(0, dontesek.length);
+      const absz = kartyak.every((k) => k && getComputedStyle(k).position === 'absolute');
+      if (!absz || kartyaPinek.some((p) => p === null)) {
+        setHelyek(null);
+        return;
+      }
+      setHelyek(
+        kartyaHelyek(
+          kartyaPinek as { px: number; py: number }[],
+          kartyak.map((k) => k!.offsetHeight),
+          doboz.clientWidth,
+          doboz.clientHeight,
+        ),
+      );
+    };
+    szamol();
+    const figyelo = new ResizeObserver(szamol);
+    figyelo.observe(doboz);
+    return () => figyelo.disconnect();
+  }, [dontesek, kartyaPinek]);
 
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-[18px] bg-[#E3EBF6] shadow-[inset_0_0_0_1px_rgba(11,29,58,.06),0_30px_60px_-40px_rgba(11,29,58,.45)] md:block md:aspect-[2/1] md:rounded-[24px] dark:bg-[#0E2348] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,.07),0_30px_80px_-40px_rgba(0,0,0,.8)]">
+    <div ref={dobozRef} className="relative flex flex-col overflow-hidden rounded-[18px] bg-[#E3EBF6] shadow-[inset_0_0_0_1px_rgba(11,29,58,.06),0_30px_60px_-40px_rgba(11,29,58,.45)] md:block md:aspect-[2/1] md:rounded-[24px] dark:bg-[#0E2348] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,.07),0_30px_80px_-40px_rgba(0,0,0,.8)]">
       <svg
         viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
         preserveAspectRatio="xMidYMid slice"
@@ -126,7 +206,7 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
               szerint: a `non-scaling-stroke` a `pathLength`-es animációt elrontaná (a szaggatás képernyő-egységben
               számolódna). md alatt a rajz kb. 0,5×, fölötte kb. 1,5× méretű. */}
           {pontok.map((p, i) => {
-            const forro = dontesPont?.kulcs === p.kulcs;
+            const forro = forroKulcsok.has(p.kulcs);
             return (
               <path
                 key={p.kulcs}
@@ -153,7 +233,7 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
         />
         <g>
           {pontok.map((p) => {
-            const forro = dontesPont?.kulcs === p.kulcs;
+            const forro = forroKulcsok.has(p.kulcs);
             return (
               // `Link` SVG-n belül is SVG-<a>-t ad (a React a szülő névterét örökli): kliens-oldali navigáció.
               <Link key={p.kulcs} href={`/orszagprofil/${encodeURIComponent(p.kod)}`} className="group outline-none">
@@ -204,38 +284,50 @@ export function HalozatTerkep({ pinek, halozatGeok, hazaiGeo, budapest, leiras, 
         {cimke}
       </p>
 
-      {dontes && (
-        <article
-          aria-labelledby="attekintes-dontes-cim"
-          className="relative m-2.5 mt-0 flex flex-col gap-1.5 rounded-[14px] bg-white px-[18px] pt-4 pb-4 text-[#0B1A33] shadow-felugro md:absolute md:top-(--dontes-y) md:left-(--dontes-x) md:m-0 md:w-[300px] md:rounded-2xl"
-          // A pozíció csak md fölött (abszolút kártya) érvényes; alatta a kártya a térkép alatt, folyásban áll,
-          // és egy inline `left`/`top` relatív eltolásként kitolná a dobozból.
-          style={
-            (dontesPont
-              ? {
-                  '--dontes-x': balra ? `clamp(12px, calc(${px}% - 316px), calc(100% - 312px))` : `clamp(12px, calc(${px}% + 16px), calc(100% - 312px))`,
-                  '--dontes-y': `clamp(12px, calc(${py}% - 30px), calc(100% - 200px))`,
-                }
-              : { '--dontes-x': '18px', '--dontes-y': '16px' }) as React.CSSProperties
-          }
-        >
-          <i aria-hidden className="absolute top-0 left-[18px] h-1 w-11 rounded-b-[4px] bg-highlight" />
-          <div className="flex justify-between gap-2.5 text-[12.5px] whitespace-nowrap text-[#5B6880]">
-            <span className="truncate">{dontes.fejlec}</span>
-            <b className="font-semibold text-[#7A5300]">{dontes.varakozas}</b>
-          </div>
-          <h2 id="attekintes-dontes-cim" className="text-[16px] leading-[1.3] font-semibold">{dontes.cim}</h2>
-          <p className="text-[13px] text-[#3A4760]">{dontes.reszlet}</p>
-          <div className="mt-1.5 flex gap-2">
-            <Link
-              href={dontes.href}
-              className={cn(buttonVariants({ size: 'sm' }), 'h-8 bg-[#0B1D3A] px-3 text-white hover:bg-[#0B1D3A]/85 hover:text-white')}
-            >
-              Döntés megnyitása
-            </Link>
-          </div>
-        </article>
-      )}
+      {dontesek.map((dontes, i) => {
+        const pin = kartyaPinek[i];
+        const hely = helyek?.[i];
+        const cimId = `attekintes-dontes-cim-${i}`;
+        // Becslés a mérésig: a CSS a pin felé igazít, 200 px-es kártyamagassággal.
+        const becsles = pin
+          ? {
+              '--dontes-x':
+                pin.px > 0.45
+                  ? `clamp(12px, calc(${pin.px * 100}% - 316px), calc(100% - 312px))`
+                  : `clamp(12px, calc(${pin.px * 100}% + 16px), calc(100% - 312px))`,
+              '--dontes-y': `clamp(12px, calc(${pin.py * 100}% - 30px), calc(100% - 200px))`,
+            }
+          : { '--dontes-x': '18px', '--dontes-y': `${16 + i * 210}px` };
+        return (
+          <article
+            key={dontes.id}
+            ref={(el) => {
+              kartyaRefek.current[i] = el;
+            }}
+            aria-labelledby={cimId}
+            className="relative m-2.5 mt-0 flex flex-col gap-1.5 rounded-[14px] bg-white px-[18px] pt-4 pb-4 text-[#0B1A33] shadow-felugro md:absolute md:top-(--dontes-y) md:left-(--dontes-x) md:m-0 md:w-[300px] md:rounded-2xl"
+            // A pozíció csak md fölött (abszolút kártya) érvényes; alatta a kártya a térkép alatt, folyásban áll,
+            // és egy inline `left`/`top` relatív eltolásként kitolná a dobozból.
+            style={(hely ? { '--dontes-x': `${hely.x}px`, '--dontes-y': `${hely.y}px` } : becsles) as React.CSSProperties}
+          >
+            <i aria-hidden className="absolute top-0 left-[18px] h-1 w-11 rounded-b-[4px] bg-highlight" />
+            <div className="flex justify-between gap-2.5 text-[12.5px] whitespace-nowrap text-[#5B6880]">
+              <span className="truncate">{dontes.fejlec}</span>
+              <b className="font-semibold text-[#7A5300]">{dontes.varakozas}</b>
+            </div>
+            <h2 id={cimId} className="text-[16px] leading-[1.3] font-semibold">{dontes.cim}</h2>
+            <p className="text-[13px] text-[#3A4760]">{dontes.reszlet}</p>
+            <div className="mt-1.5 flex gap-2">
+              <Link
+                href={dontes.href}
+                className={cn(buttonVariants({ size: 'sm' }), 'h-8 bg-[#0B1D3A] px-3 text-white hover:bg-[#0B1D3A]/85 hover:text-white')}
+              >
+                Döntés megnyitása
+              </Link>
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }

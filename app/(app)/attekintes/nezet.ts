@@ -26,8 +26,12 @@ export interface Nezet {
   merfoldkovek: Merfoldko[];
   profilMondat: string;
   linkek: { href: string; felirat: string; kiemelt?: boolean }[];
-  dontes: DontesKartya | null;
+  /** A térkép döntés-kártyái (legfeljebb `DONTES_MAX`), a legrégebbi kéréssel kezdve; attasénak üres. */
+  dontesek: DontesKartya[];
 }
+
+/** Ennyi függő igazoláskérés kap egyszerre döntés-kártyát a térképen. */
+const DONTES_MAX = 2;
 
 /** A design csempeszínei (gyűrű-ív): profil, munkaterv, értékelés, ticket. */
 const SZIN = { profil: '#5BD08F', terv: '#8FB6FF', ertekeles: '#FFC845', ticket: '#B79CFF' };
@@ -89,24 +93,26 @@ export function adminNezet(session: AppSession, k: Kozos): Nezet {
       : { kulcs: 'ertekeles', cimke: 'Félévi értékelés', ertek: 'nincs megnyitva', allapot: 'nyitott' },
   ];
 
-  const elso = a.keresek[0];
-  const pont = elso ? pontok.find((p) => p.attaseIdk.includes(elso.attaseId)) : undefined;
-  const dontes: DontesKartya | null =
-    elso && pont
-      ? {
-          pinKulcs: pont.kulcs,
-          fejlec: `${elso.varos || orszagNev(elso.orszagKod)} · igazolásra vár`,
-          varakozas: (() => {
-            const n = napokKozott(elso.keresNap, ma);
-            return n <= 0 ? 'ma' : `${n} napja`;
-          })(),
-          cim: elso.megnevezes,
-          reszlet: elso.kertSzakasz
-            ? `${elso.attaseNev} · ${szakaszCimke(elso.szakasz)} → ${szakaszCimke(elso.kertSzakasz)}`
-            : elso.attaseNev,
-          href: tevekenysegUrl({}),
-        }
-      : null;
+  // A térképen a legrégebbi DONTES_MAX függő kérés áll, mindegyik a kérő posztjának pinje mellett; a pin nélküli
+  // kérést (pl. székhely nélküli attasé) a következő váltja.
+  const dontesek: DontesKartya[] = a.keresek
+    .flatMap((k) => {
+      const pont = pontok.find((p) => p.attaseIdk.includes(k.attaseId));
+      if (!pont) return [];
+      const n = napokKozott(k.keresNap, ma);
+      return [{
+        id: k.id,
+        pinKulcs: pont.kulcs,
+        fejlec: `${k.varos || orszagNev(k.orszagKod)} · igazolásra vár`,
+        varakozas: n <= 0 ? 'ma' : `${n} napja`,
+        cim: k.megnevezes,
+        reszlet: k.kertSzakasz
+          ? `${k.attaseNev} · ${szakaszCimke(k.szakasz)} → ${szakaszCimke(k.kertSzakasz)}`
+          : k.attaseNev,
+        href: tevekenysegUrl({}),
+      }];
+    })
+    .slice(0, DONTES_MAX);
 
   const linkek: Nezet['linkek'] = [];
   if (a.keresek.length > 0) linkek.push({ href: tevekenysegUrl({}), felirat: 'Döntés megnyitása', kiemelt: true });
@@ -119,7 +125,7 @@ export function adminNezet(session: AppSession, k: Kozos): Nezet {
         ? `Minden országprofil ${ev}. évi (${profilDb} ország).`
         : `${friss} ország profilja ${ev}. évi, ${profilDb - friss} még frissítésre vár.`;
 
-  return { teendok: adminTeendok(a, ev, ma, posztDb), csempek, merfoldkovek, profilMondat, linkek, dontes };
+  return { teendok: adminTeendok(a, ev, ma, posztDb), csempek, merfoldkovek, profilMondat, linkek, dontesek };
 }
 
 export function attaseNezet(session: AppSession, k: Kozos): Nezet {
@@ -188,6 +194,6 @@ export function attaseNezet(session: AppSession, k: Kozos): Nezet {
       { href: '/uj-jelentes', felirat: 'Új jelentés' },
       { href: tervUrl, felirat: 'Éves munkaterv' },
     ],
-    dontes: null,
+    dontesek: [],
   };
 }

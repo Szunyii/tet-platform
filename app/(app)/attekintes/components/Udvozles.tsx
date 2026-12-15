@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { buttonVariants } from '../../../../components/ui/button';
 import { cn } from '../../../../lib/utils';
+import { Koszones } from './Koszones';
 
 // Az oldal teteje (a design `.hgrid`): nagy üdvözlés (h2 – a lap h1-e a fejlécsávé), alatta az összefoglaló
 // mondat a teendők számával (a sürgős kiemelve), jobbra a gyors linkek.
@@ -19,7 +20,7 @@ export function Udvozles({ nev, teendoDb, surgosDb, profilMondat, linkek }: Prop
     <div className="flex flex-wrap items-end justify-between gap-6">
       <div className="min-w-0">
         <h2 className="bg-linear-to-r from-[#0B1D3A] to-[#2F5BEA] bg-clip-text pb-[.06em] text-[clamp(34px,4.2vw,54px)] leading-[1.15] font-semibold tracking-[-.03em] text-transparent dark:from-white dark:to-[#C9D8F5]">
-          Jó napot{nev ? `, ${nev}` : ''}.
+          <Koszones />{nev ? `, ${nev}` : ''}.
         </h2>
         <p className="mt-3 max-w-[60ch] text-[16px] text-foreground/80 sm:text-[18px]">
           {teendoDb > 0 ? (
