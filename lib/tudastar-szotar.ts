@@ -121,7 +121,7 @@ export function kategoriaIndex(slug: string): number {
 }
 
 /**
- * A tudástár-oldalak lapcíme (a gyökér-sablon még hozzáfűzi: „ · NIÜ · Science and Technology Network”); kliens-navigációnál a Next
+ * A tudástár-oldalak lapcíme (a gyökér-sablon még hozzáfűzi: „ · Science and Technology Network”); kliens-navigációnál a Next
  * útvonal-bemondója ezt mondja be, ha a streamelt cím időben megérkezik. Rész nélkül a nyitólapé, és az ismeretlen
  * kategóriájú, kártyájú vagy típusú (404-es) oldalé.
  */

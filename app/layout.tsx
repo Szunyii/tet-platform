@@ -5,7 +5,7 @@ import { Toaster } from '../components/ui/sonner';
 import { RENDSZER_TEMA_SZKRIPT, TEMA_COOKIE, temaCookiebol } from '../lib/tema';
 
 export const metadata: Metadata = {
-  title: { default: 'NIÜ · Science and Technology Network', template: '%s · NIÜ · Science and Technology Network' },
+  title: { default: 'Science and Technology Network', template: '%s · Science and Technology Network' },
   description: 'TéT attasé hálózat belső munkakörnyezet',
 };
 
