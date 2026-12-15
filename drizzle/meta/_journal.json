@@ -134,6 +134,13 @@
       "when": 1797332508502,
       "tag": "0018_admin_atnevezes",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1797336860620,
+      "tag": "0019_admin_email",
+      "breakpoints": true
     }
   ]
 }
